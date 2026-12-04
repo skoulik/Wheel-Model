@@ -142,4 +142,6 @@ On that chain `model.py` runs the same depth walk as before, a lot's state being
 
 What the sections that follow set beside their constant-σ figures: how long a lot is held ([the holding-time section](#sec:holding)), how many are held ([the inventory section](#sec:inventory)), what the book earns and how it moves with the market ([the returns section](#sec:returns)), where the boundaries fall ([the stability section](#para:boundaries-as-eigenvalues)) and what a finite account survives ([the constrained section](#sec:constrained)).
 
-What the section hands on is a walk and two readings of it: a depth drifting at ν against a jostle of σ·√τ_c, an exit probability q(x) that collapses within a few points of the strike, and a premium c_c(x) that collapses with it — and the same walk on a volatility that moves, carried beside it from here on. What none of the three says is how long a lot waits — q answers one period at a time, and a lot lives through many of them. [The holding-time section](#sec:holding) puts that question to the walk as a whole.
+## What this section produced
+
+A walk and two readings of it: a depth drifting at ν against a jostle of σ·√τ_c, an exit probability q(x) that collapses within a few points of the strike, and a premium c_c(x) that collapses with it — and the same walk on a volatility that moves. What none of the three says is how long a lot waits — q answers one period at a time, and a lot lives through many of them. [The holding-time section](#sec:holding) puts that question to the walk as a whole.
