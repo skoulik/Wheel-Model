@@ -201,6 +201,32 @@ def _check_moving_volatility():
                       x["econ_excess"] - (dbar * (fit.mu - fit.r) - leak), 0.0, tol)
     else:
         print("  skipped: the fitted lattice is not built (python code/lattice.py)")
+    # Section 06: "halving either spacing moves nothing the sections that follow quote"
+    # (decision 2's fallback, measured 2026-11-23).  Each figure is held to one unit of the
+    # last digit Part II quotes its constant-sigma twin to: lots to 0.01 (section 11's
+    # 11.52), shares, deltas and betas to 0.001, the excess to 0.1bp.
+    for name, flag, half in (("h_slow", "--hs", Config(vol="fitted", vol_hs=0.05)),
+                             ("h_fast", "--hf", Config(vol="fitted", vol_hf=0.05))):
+        if not (have(fit) and have(half)):
+            print(f"  skipped: the fitted lattice at {name} 0.05 is not built "
+                  f"(python code/lattice.py {flag} 0.05)")
+            continue
+        occ, occ_h = occupation(fit, "P"), occupation(half, "P")
+        what = f"sec06: halving {name}'s spacing moves"
+        check(f"{what} the share left at first expiry", occ_h["q(x0)"] - occ["q(x0)"], 0.0, 0.001)
+        for H in (5.0, 10.0, 30.0):
+            a, b = economics(fit, "P", occ, horizon=H), economics(half, "P", occ_h, horizon=H)
+            check(f"{what} inventory at {H:.0f}y", b["I"] - a["I"], 0.0, 0.01)
+            check(f"{what} the excess at {H:.0f}y", b["econ_excess"] - a["econ_excess"], 0.0, 1e-5)
+        dbar = []
+        for cfg, o in ((fit, occ), (half, occ_h)):
+            x = economics(cfg, "P", o, horizon=30.0)
+            inv, put = book_delta_life(cfg, "P", horizon=30.0, channel="exact")
+            dbar.append((x["I"] * inv + put) / x["mv_capital"])
+        check(f"{what} the book's delta at 30y", dbar[1] - dbar[0], 0.0, 0.001)
+        for side, b0, b1 in zip(("up", "down"), model.split_beta(fit, "P", horizon=30.0),
+                                model.split_beta(half, "P", horizon=30.0)):
+            check(f"{what} the {side}-beta at 30y", b1 - b0, 0.0, 0.001)
     if have(fit_q):
         occ_q = occupation(fit_q, "P")
         for H in (5.0, 10.0, 30.0):
@@ -244,6 +270,48 @@ def _check_moving_volatility():
             h5, _, h95, _ = lr["h quantiles"]
             check("sec11: h at the 5th percentile, 0.98", h5, 0.98, 0.005)
             check("sec11: h at the 95th percentile, 1.03", h95, 1.03, 0.005)
+
+
+def _check_gaps():
+    """Section 06's gap at assignment, read from the still and fitted lattices' exact
+    entries; each row skipped where its lattice is not cached."""
+    try:
+        import numpy  # noqa: F401
+        import lattice
+        import model as mo
+    except ImportError:
+        print("  skipped: the gaps need numpy")
+        return
+
+    def have(cfg):
+        return lattice.cached(mo._vol_run(cfg))
+
+    # Section 06's gap at assignment (para:gap-at-assignment), from each lattice's exact
+    # entry: the share of lots assigned more than 5% and 10% below the strike, and the
+    # average gap, at one sigma (the still lattice) and under the fitted process.  Quoted
+    # from the plan's 2026-11-23 table; TODO II-43 reruns them.
+    gaps = {}
+    for vol, p, b5, b10, tol10, mean in (("still", 0.20, 0.018, 0.00001, 0.000005, 0.015),
+                                         ("fitted", 0.20, 0.054, 0.006, 0.0005, 0.017),
+                                         ("still", 0.10, 0.009, 0.0, 0.000005, None),
+                                         ("fitted", 0.10, 0.054, 0.007, 0.0005, None)):
+        cfg = Config(vol=vol, p_star=p)
+        if not have(cfg):
+            print(f"  skipped: the {vol} lattice at p* = {p:.0%} is not built")
+            continue
+        g = gaps[vol, p] = mo.vol_gaps(cfg)
+        tag = f"sec06: {vol}, p* {p:.0%}, assigned more than"
+        check(f"{tag} 5% below the strike", g["beyond 5%"], b5, 0.0005)
+        check(f"{tag} 10% below the strike", g["beyond 10%"], b10, tol10)
+        if mean is not None:
+            check(f"sec06: {vol}, p* {p:.0%}, the average gap", g["mean"], mean, 0.0005)
+    if all(k in gaps for k in (("still", 0.20), ("fitted", 0.20), ("still", 0.10), ("fitted", 0.10))):
+        check("sec06: three times as many Standard lots beyond 5%",
+              gaps["fitted", 0.20]["beyond 5%"] / gaps["still", 0.20]["beyond 5%"], 3.0, 0.25)
+        check("sec06: six times as many Conservative ones",
+              gaps["fitted", 0.10]["beyond 5%"] / gaps["still", 0.10]["beyond 5%"], 6.0, 0.5)
+        check("sec06: about one in 160 beyond 10%", gaps["fitted", 0.20]["beyond 10%"],
+              1 / 160, 0.0003)
 
 
 def main():
@@ -1479,6 +1547,8 @@ def main():
     _check_volatility_process()
     print("--- Structural: the moving volatility's lattice ---")
     _check_moving_volatility()
+    print("--- Section 06: the gap at assignment ---")
+    _check_gaps()
 
     # ------------------------------------------------------------------
     # The worked examples: one runnable script per numbered formula, each

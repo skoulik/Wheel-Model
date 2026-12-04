@@ -954,6 +954,11 @@ RUNNING = {"sigma": 0.20, "mu": 0.07, "r": 0.05, "delta": 0.025, "p_star": 0.20,
 
 if __name__ == "__main__":
     run = dict(RUNNING, still=True) if "--still" in sys.argv else RUNNING
+    # --hs / --hf STEP: one factor's spacing in place of 0.1, as Config.vol_hs / vol_hf
+    # ask -- decision 2's fallback, which section 06's spacing check reads.
+    for flag, key in (("--hs", "hs step"), ("--hf", "hf step")):
+        if flag in sys.argv:
+            run = dict(run, **{key: float(sys.argv[sys.argv.index(flag) + 1])})
     t = time.time()
     data = load(run)
     print(f"loaded in {time.time() - t:.0f}s; sigma-bar {float(data['sig bar']):.6f}; "
