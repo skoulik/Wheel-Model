@@ -288,13 +288,13 @@ def _check_gaps():
 
     # Section 06's gap at assignment (para:gap-at-assignment), from each lattice's exact
     # entry: the share of lots assigned more than 5% and 10% below the strike, and the
-    # average gap, at one sigma (the still lattice) and under the fitted process.  Quoted
-    # from the plan's 2026-11-23 table; TODO II-43 reruns them.
+    # average gap, at one sigma (the still lattice) and under the fitted process.  Rerun
+    # on 2026-12-04 (TODO II-43), replacing the plan's 2026-11-23 table.
     gaps = {}
     for vol, p, b5, b10, tol10, mean in (("still", 0.20, 0.018, 0.00001, 0.000005, 0.015),
-                                         ("fitted", 0.20, 0.054, 0.006, 0.0005, 0.017),
-                                         ("still", 0.10, 0.009, 0.0, 0.000005, None),
-                                         ("fitted", 0.10, 0.054, 0.007, 0.0005, None)):
+                                         ("fitted", 0.20, 0.054, 0.006, 0.0005, 0.016),
+                                         ("still", 0.10, 0.009, 0.0, 0.000005, 0.013),
+                                         ("fitted", 0.10, 0.054, 0.006, 0.0005, 0.016)):
         cfg = Config(vol=vol, p_star=p)
         if not have(cfg):
             print(f"  skipped: the {vol} lattice at p* = {p:.0%} is not built")
@@ -303,8 +303,7 @@ def _check_gaps():
         tag = f"sec06: {vol}, p* {p:.0%}, assigned more than"
         check(f"{tag} 5% below the strike", g["beyond 5%"], b5, 0.0005)
         check(f"{tag} 10% below the strike", g["beyond 10%"], b10, tol10)
-        if mean is not None:
-            check(f"sec06: {vol}, p* {p:.0%}, the average gap", g["mean"], mean, 0.0005)
+        check(f"sec06: {vol}, p* {p:.0%}, the average gap", g["mean"], mean, 0.0005)
     if all(k in gaps for k in (("still", 0.20), ("fitted", 0.20), ("still", 0.10), ("fitted", 0.10))):
         check("sec06: three times as many Standard lots beyond 5%",
               gaps["fitted", 0.20]["beyond 5%"] / gaps["still", 0.20]["beyond 5%"], 3.0, 0.25)

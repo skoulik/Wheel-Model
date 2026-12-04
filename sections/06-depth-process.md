@@ -146,9 +146,9 @@ On that chain `model.py` runs the same depth walk as before, a lot's state being
 | more than … below the strike | Standard, one σ | Standard, fitted | Conservative, one σ | Conservative, fitted |
 |---|---|---|---|---|
 | 5% | 1.8% | 5.4% | 0.9% | 5.4% |
-| 10% | 0.001% | 0.6% | 0% | 0.7% |
+| 10% | 0.001% | 0.6% | 0% | 0.6% |
 
-Three times as many Standard lots land more than 5% down, six times as many Conservative ones, and a landing 10% down goes from about one in a hundred thousand to about one in 160. The average gap barely moves, 1.5% against 1.7%, because the moves that make the difference are rare. What moves is the tail an operator sizing for the worst case has to plan for.
+Three times as many Standard lots land more than 5% down, six times as many Conservative ones, and a landing 10% down goes from about one in a hundred thousand to about one in 160. The average gap moves far less — 1.5% to 1.6% for Standard lots, 1.3% to 1.6% for Conservative ones — because the moves that make the difference are rare. What moves is the tail an operator sizing for the worst case has to plan for.
 
 What the sections that follow set beside their constant-σ figures: how long a lot is held ([the holding-time section](#sec:holding)), how many are held ([the inventory section](#sec:inventory)), what the book earns and how it moves with the market ([the returns section](#sec:returns)), where the boundaries fall ([the stability section](#para:boundaries-as-eigenvalues)) and what a finite account survives ([the constrained section](#sec:constrained)).
 

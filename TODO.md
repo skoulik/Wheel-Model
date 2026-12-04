@@ -610,19 +610,6 @@ as one current way to rebuild it), and committed **unreviewed**. To do:
   fraction) and the fit's distance D (§11's debit balance). Align it with §06's ℓ, η, κ and ξ,
   and give the rest symbols §00 does not hold.
 
-**II-43. Rerun §06's gap figures on the current lattices.** (Opened 2026-12-04, Sergei: "add a todo
-item to rerun the numbers".) §06's "The gap at assignment" (`para:gap-at-assignment`) quotes the
-share of lots assigned more than 5% and 10% below the strike, at one σ and under the fitted
-process, Standard and Conservative, and the average gap, from the 2026-11-23 side-by-side table
-in `drafts/2026-11-22-model-moving-volatility-plan.md` — older than the code it came from
-(`lattice.py`, `fairprice.py` have changed since). `model.vol_gaps` on the still and fitted
-lattices gives them; `verify_examples.py` checks each against the text, skipped where a lattice
-is not cached. Two things to settle when they are in:
-- **"The average gap barely moves, 1.5% against 1.7%"** was read off the table's entry depth
-  E[x₀] (1.548% and 1.675%), not the gap's own mean, the average of 1 − e^(−x₀); the check reads
-  `vol_gaps`'s mean, which may round differently.
-- Every figure that moves takes its prose with it: "three times", "six times", "one in 160".
-
 ## Part III — Many assets
 
 Neither file exists. This is Stage 3 of the restructure and the largest single block of
