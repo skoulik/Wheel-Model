@@ -5,6 +5,7 @@
     python -m examples --run         every example's CLI output at defaults
     python -m examples --figures     write the article's figures to figures/
     python -m examples --figures-check   fail if a committed figure is stale
+    python -m examples --appendix    write sections/99-reproduction.md, LF
     python -m examples --appendix-check  fail if the committed appendix is stale
     python -m examples --claims      fail if a signed claim has been reworded
     python -m examples --sign CITING TARGET   sign one claim, after reading both
@@ -36,7 +37,8 @@ def main():
     ap.add_argument("--derivations", action="store_true",
                     help="every #drv: linked in sections/ is a derivations entry")
     ap.add_argument("--appendix", action="store_true",
-                    help="print the reproduction appendix as markdown")
+                    help="write the reproduction appendix, sections/99-reproduction.md, "
+                         "with LF endings")
     ap.add_argument("--appendix-check", action="store_true",
                     help="fail if the committed appendix differs from a fresh one")
     ap.add_argument("--figures", action="store_true",
@@ -99,7 +101,9 @@ def main():
 
     if args.appendix:
         from examples import _report
-        print(_report.appendix(mods))
+        # Written here rather than printed for a redirect: PowerShell's `>` writes
+        # CRLF whatever Python sends, and every file in the repository is LF.
+        print(f"  wrote {_report.write_appendix(mods)}")
 
     if args.appendix_check:
         from examples import _report

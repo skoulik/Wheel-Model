@@ -1,3 +1,7 @@
+# Every text file is LF (CLAUDE.md, Cautions); git stores and checks out LF on
+# every platform, so a Windows checkout with core.autocrlf off stays LF too.
+* text=auto eol=lf
+
 # Figures are generated with LF line endings on every platform (code/figures.py),
 # and verify_examples.py compares them byte for byte; keep git from converting them.
 figures/*.svg text eol=lf

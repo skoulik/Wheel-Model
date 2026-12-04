@@ -605,8 +605,8 @@ def figure_drift(mods=None):
 def appendix_drift(mods=None, ctx=None):
     """The committed appendix against a fresh one.  Failures.
 
-    Compared line by line with line endings ignored: the file is CRLF, and
-    whether it stays so is the line-endings check's business, not this one's.
+    Compared line by line with line endings ignored: that the file is LF is the
+    line-endings check's business, not this one's.
     `ctx` lets `verify_examples.py` pass the solve it has already done.
     """
     path = os.path.join(SECTIONS, APPENDIX)
@@ -622,7 +622,18 @@ def appendix_drift(mods=None, ctx=None):
         return []
     shown = ", ".join(str(n) for n in stale[:8]) + (" ..." if len(stale) > 8 else "")
     return [f"{APPENDIX} is stale against the model at line(s) {shown}: "
-            f"python -m examples --appendix, written with the file's CRLF endings"]
+            f"python -m examples --appendix"]
+
+
+def write_appendix(mods=None, ctx=None):
+    """Write the appendix to sections/ as UTF-8 with LF endings: bytes, through a
+    temporary file, so a failed run leaves the committed one whole.  Its path."""
+    path = os.path.join(SECTIONS, APPENDIX)
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as fh:
+        fh.write((appendix(mods, ctx) + "\n").encode("utf-8"))
+    os.replace(tmp, path)
+    return os.path.relpath(path, ROOT)
 
 
 def appendix(mods=None, ctx=None):

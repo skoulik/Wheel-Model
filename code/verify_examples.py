@@ -672,35 +672,40 @@ def main():
           trapped_zero_depth(hi_vol, "P"), 0.005)
 
     # ------------------------------------------------------------------
-    # Line endings, because a whole-file rewrite that silently flips them
-    # produces a diff in which every line has changed and the real edit is
-    # invisible inside it.  That happened twice on 2026-08-05, both times from
-    # reading a section with universal newlines and writing it back with
-    # newline="" -- the Edit tooling preserves endings and an ad-hoc rewrite
-    # does not.
-    #
-    # The repo is genuinely mixed and has been since before this check: the
-    # body sections are CRLF and the earliest files and stubs are LF, with no
-    # .gitattributes and core.autocrlf off.  That is nobody's decision to
-    # relitigate here, so this does NOT demand one convention.  What it catches
-    # is a file *flipping*, which is the actual failure -- so LF_SECTIONS is a
-    # baseline, and a new section is expected to match the body.
-    print("--- Structural: section files keep their line endings ---")
-    import glob as _glob
+    # Line endings, because a whole-file rewrite that flips them produces a
+    # diff in which every line has changed and the real edit is invisible inside
+    # it -- twice on 2026-08-05.  The check before this one held each file to
+    # its own baseline, CRLF or LF, and would have passed a file holding both.
+    # Every text file has been LF since 2026-12-04 (CLAUDE.md, Cautions), and
+    # .gitattributes keeps git from converting them on checkout, so one carriage
+    # return anywhere is a write that did not go through the tooling -- most
+    # often PowerShell's `>`, which writes CRLF whatever Python sends.  The
+    # files are git's list where git is present, so data/ and caches are never
+    # read; without it, every text file under the tracked directories.
+    print("--- Structural: every text file is LF ---")
     import os as _os
-    LF_SECTIONS = {"00-notation.md", "01-abstract.md", "02-introduction.md",
-                   "03-prior-work.md", "15-outlook.md", "98-bibliography.md"}
-    _here = _os.path.dirname(_os.path.abspath(__file__))
-    _flipped = []
-    for _p in sorted(_glob.glob(_os.path.join(_os.path.dirname(_here),
-                                              "sections", "*.md"))):
-        _name = _os.path.basename(_p)
+    import subprocess as _sp
+    _root = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+    _TEXT = (".md", ".py", ".svg", ".tsv", ".txt", ".csv", ".json",
+             ".gitignore", ".gitattributes")
+    try:
+        _files = _sp.run(["git", "ls-files", "-z"], cwd=_root, check=True,
+                         capture_output=True).stdout.decode().split("\0")
+    except (OSError, _sp.CalledProcessError):
+        _files = []
+        for _d in ("", "sections", "code", "code/examples", "drafts", "figures"):
+            _files += [_os.path.join(_d, _n)
+                       for _n in _os.listdir(_os.path.join(_root, _d))]
+    _crlf = []
+    for _rel in sorted(f for f in _files if f.endswith(_TEXT)):
+        _p = _os.path.join(_root, _rel)
+        if not _os.path.isfile(_p):
+            continue                  # deleted in the work tree, not yet staged
         with open(_p, "rb") as _fh:
-            _is_crlf = b"\r\n" in _fh.read()
-        if _is_crlf is (_name in LF_SECTIONS):
-            _flipped.append(f"{_name} is now {'CRLF' if _is_crlf else 'LF'}")
-    check("no section file has flipped its line endings", not _flipped, True, 0)
-    for _msg in _flipped:
+            if b"\r" in _fh.read():
+                _crlf.append(_rel)
+    check("no text file holds a carriage return", not _crlf, True, 0)
+    for _msg in _crlf:
         print(f"      {_msg}")
 
     # ------------------------------------------------------------------
@@ -745,7 +750,6 @@ def main():
     # reproduces these to the digit.
     print("--- Section 09 / 14: BXM's published betas from the index's own history ---")
     import bxm_real
-    _root = _os.path.dirname(_here)
     if not bxm_real.available(_root):
         print("SKIP  data/market/ not present; see bxm_real.py for the three downloads")
     else:
