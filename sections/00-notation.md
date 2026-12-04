@@ -30,7 +30,7 @@ This file is the single source of truth for every symbol used in the article. Wh
 | σ_t | Under the moving volatility, a session's diffusive volatility, σ_t = σ̄ · e^(ℓ_f + ℓ_s); a session is a fifth of a week. See [the depth section](#para:volatility-that-moves) |
 | σ̄ | The scale of σ_t: set, not fitted, so that the year's whole variance averages σ² over the long run ([the depth section](#para:set-not-fitted)) |
 | ℓ_f, ℓ_s | The fast and slow parts of the log volatility, each fading toward zero with its own half-life t_f, t_s (about six sessions and five months) and pushed by the session's move |
-| z̃, D | A session's move in its own standard deviations, and 1 on a session bringing a downward jump (0 otherwise) — the two things that push ℓ_f and ℓ_s |
+| z̃, ξ | A session's move in its own standard deviations, and 1 on a session bringing a downward jump (0 otherwise) — the two things that push ℓ_f and ℓ_s |
 | η, η_f, η_s | How far one standard deviation of the session's move pushes log volatility (fitted: −0.029), and its split between the two parts |
 | κ, κ_f, κ_s | The further push a downward jump gives log volatility, the kick (fitted: 0.63), and its split between the two parts |
 | σ_IV | Implied volatility: the number the market quotes option prices in. The article's results assume σ_IV = σ (no volatility risk premium) unless stated, and [the returns section](#sec:returns) computes what spread would be needed to change the verdict. **A single scalar**: one value for both legs, every strike and every lot depth. Real surfaces are flat in neither direction, and [the returns section](#sec:returns) names what that costs and why it is not carried |

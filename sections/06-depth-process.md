@@ -113,9 +113,9 @@ The article carries both models. One σ stays the model that explains: every mec
 
 where ℓ_f and ℓ_s are two parts of the log volatility, a fast one and a slow one, and σ̄ is a scale set below. Neither part moves on its own. Each fades toward zero, and each is pushed by what the price just did:
 
-ℓ_i′  =  2^(−1/t_i) · ℓ_i  +  η_i · z̃  +  κ_i · D,    i = f, s
+ℓ_i′  =  2^(−1/t_i) · ℓ_i  +  η_i · z̃  +  κ_i · ξ,    i = f, s
 
-Here t_i is the part's half-life in sessions; z̃ is the session's move measured in its own standard deviations, so a fall of one standard deviation is z̃ = −1; D is 1 on a session that brings a downward jump and 0 otherwise; η_i is how far one standard deviation of move pushes the part, and κ_i the extra push of a downward jump. Their sums, η = η_f + η_s and κ = κ_f + κ_s, are the whole push on log volatility.
+Here t_i is the part's half-life in sessions; z̃ is the session's move measured in its own standard deviations, so a fall of one standard deviation is z̃ = −1; ξ is 1 on a session that brings a downward jump and 0 otherwise; η_i is how far one standard deviation of move pushes the part, and κ_i the extra push of a downward jump. Their sums, η = η_f + η_s and κ = κ_f + κ_s, are the whole push on log volatility.
 
 Fitted on the Dividend Aristocrats' daily returns, the fast part halves in about six sessions and the slow one in about five months. η is −0.029: a fall of one standard deviation raises volatility by about 3% and a rise lowers it as much, seven tenths of the push going to the fast part. κ is 0.63: a downward jump nearly doubles volatility at a stroke, and two thirds of that is gone within a few weeks.
 
