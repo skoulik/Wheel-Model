@@ -1226,3 +1226,54 @@ weighted over the window, 6.5% servicing against 5.3% for the stationary draw, i
 two stages: how often the debt gets high (retention rarely), and whether, once high, it keeps
 climbing. Retaining and servicing continue to the barrier equally often within the errors (±1.1
 points on retention's 500 paths), though their drifts there differ.
+
+**§07 side by side, on the current lattices, 2026-12-04** (cloud; `holding_time.py --vol
+fitted`, an hour, against the article's Richardson near grid). The Part II table above
+predates II-32 and the lattice's later changes, so §07's figures were rerun. Standard:
+
+| figure | one σ | fitted |
+|---|---|---|
+| leaves on call 1 / 2 / 8 | 0.407 / 0.235 / 0.068 | 0.429 / 0.244 / 0.069 |
+| still held at 4 wk / 8 wk / 1 y / 2 y | 0.593 / 0.454 / 0.178 / 0.119 | 0.572 / 0.432 / 0.166 / 0.112 |
+| still held at 5 / 10 / 20 y | 0.0654 / 0.0391 / 0.0215 | 0.0627 / 0.0382 / 0.0215 |
+| mean depth of those held, 2 y / 20 y | 0.30 / 0.90 | 0.33 / 0.97 |
+| call premium at entry / 1 y, bp | 160.8 / 0.011 | 155.8 / 0.002 |
+| E[W] (stationary) / median | 2.0985 y / 2 periods | 2.1102 y / 2 periods |
+| mean life of lots closing inside 2 y | 0.30 y | 0.28 y |
+| E[x₀] / overshoot off the absorbed mass | 1.548% / 0.667 steps | 1.675% / 0.603 steps |
+
+The fitted overshoot is not the grid's: at one σ a single h = 0.01 reads 0.6657 against the
+extrapolated 0.6675. **Wald for a Markov additive process** ([`asmussen-2003`] Cor. XI.2.6,
+E_i S_τ = κ′·E_i τ + k_i − E_i k_(J_τ)) accounts for the mean: at one σ the hole
+E[x₀] + overshoot = 5.25 points, over ν = 0.025, gives 2.100 years against 2.0985; fitted,
+the hole is 1.67 + 3.34 = 5.02 points (2.01 years), and ν·E[W] = 5.27, so the state term
+E k(exit) − k(entry) is **0.26 points** (4.9% of E[W]). Three changes nearly cancel: deeper
+entry (+0.13), a smaller overshoot (−0.36), the state term (+0.26). Checked on the kernel
+(scratch `wald_map.py`): m_i, the mean log return of a period from node i, from `kern fine`'s
+offsets (−h·Σ(d−W)·K); k from (I − P + 1π)k = m − κ′, π·k = 0 (κ′ 0.0271 a year without
+earnings, which the kernel leaves out); k is +0.0067 at a calm node (σ 8%), −0.0035 typical
+(14%), −0.032 turbulent (31%). Assignment states (`entry fine`, the put weeks weighted 12:1)
+average σ **19.2%** against **16.3%** stationary, k_entry −0.0012; exit states, from the
+stationary census and the first period's (`first census`) through the kernel's cumulative
+exit mass, average σ **15.0%** at the period's end (17.6% at its start), E k_exit +0.0006.
+So k gives a state term of 0.0018 against the 0.0026 Wald implies: the right sign and most
+of the size, the rest the earnings the kernel omits and the first period run on the grid.
+Lots are assigned in turbulent spells and leave in calm ones: the rise that takes a lot out
+is what calms the volatility (θ < 0).
+
+**Agreed with Sergei the same day** ("I approve the other suggestions"): (1) brackets for the
+fitted figures that agree — E[W], the median, the survival readings, the per-call exit odds,
+the closed-lots bias; (2) a paragraph "When the volatility moves" at the end of "The survival
+curve" carrying the decomposition, drafted as
+> Under [the fitted process](#para:volatility-that-moves) these figures barely change — a mean of 2.11 years, a median of eight weeks — and the bracketed numbers above are its. That is not because nothing moved. Wald's identity survives a volatility that moves, with one term added ([Asmussen](#ref:asmussen-2003)): E[S_τ] = κ′·E[τ] + k(entry state) − E[k(exit state)], where κ′ is the average step, ν·τ_c as before, and k is how far the drift from a given state runs ahead of the average before the volatility settles back — negative in a turbulent state, where the drag σ²/2 is larger. Three things move, and they nearly cancel. A lot is assigned deeper, 1.67% against 1.55%, since a large fall now and then carries the price well past the strike in one step. The overshoot is smaller, 0.60 of a step against 0.67: most periods run calmer than σ, and a calm period carries a lot less far past its strike. And the state term adds what the drag costs: lots are assigned in turbulent spells — the volatility at assignment averages 19%, against 16% over the long run — and leave in calm ones, at 15%, since the rise that takes a lot out is also what calms the volatility. The hole comes to 1.67 + 3.34 = 5.02 points against 1.55 + 3.70 = 5.25, and the state term adds 0.26: 5.27 points to climb at the same drift, against 5.25.
+
+(3) a clause on the trapped-lots subsection and the pricing-drift figure saying they are
+one σ's — the lattice is built only at the running example, and its walk is the real
+world's; (4) the closing's "Both figures hold σ at one value; [the returns section] measures
+what a volatility that moves does to each" rewritten, §07 now carrying both; (5) the survival
+figure left as it is, the fitted curve 1–2 points below. **And the Conservative regime
+covered too** (Sergei: "I think we should cover the conservative, too. 1 hour run is ok"):
+§07 quotes only Standard, but the 11-23 table had Conservative's E[T] up 6% (2.02 → 2.14),
+which the paragraph should carry once rerun (`holding_time.py --vol fitted --p-star 0.1`).
+The 19% / 15% need two small `model.py` functions so that `verify_examples.py` can check
+them, written with the text. **Next session:** the Conservative run, then the five changes.
