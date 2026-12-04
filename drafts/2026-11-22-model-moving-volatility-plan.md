@@ -1276,4 +1276,30 @@ covered too** (Sergei: "I think we should cover the conservative, too. 1 hour ru
 §07 quotes only Standard, but the 11-23 table had Conservative's E[T] up 6% (2.02 → 2.14),
 which the paragraph should carry once rerun (`holding_time.py --vol fitted --p-star 0.1`).
 The 19% / 15% need two small `model.py` functions so that `verify_examples.py` can check
-them, written with the text. **Next session:** the Conservative run, then the five changes.
+them, written with the text.
+
+**The Conservative run, 2026-12-04** (same command with `--p-star 0.1`, 63 minutes; one σ
+from the same script without `--vol`). The script prints these to two decimals:
+
+| figure | one σ | fitted |
+|---|---|---|
+| leaves on call 1 / 2 / 8 | 0.422 / 0.239 / 0.069 | 0.436 / 0.241 / 0.068 |
+| still held at 4 wk / 8 wk / 1 y / 2 y | 0.58 / 0.44 / 0.17 / 0.11 | 0.56 / 0.43 / 0.17 / 0.11 |
+| still held at 5 / 10 / 20 y | 0.06 / 0.04 / 0.02 | 0.06 / 0.04 / 0.02 |
+| mean depth of those held, 2 y / 20 y | 0.30 / 0.90 | 0.34 / 0.97 |
+| call premium at entry / 1 y, bp | 170.4 / 0.011 | 158.2 / 0.0015 |
+| E[W] / median | 2.02 y / 2 periods | 2.14 y / 2 periods |
+| mean life of lots closing inside 2 y | 0.29 y | 0.28 y |
+| E[x₀] / overshoot off the absorbed mass | 1.31% / 0.674 steps | 1.61% / 0.623 steps |
+
+So Conservative is where the mean moves: +6% against Standard's +0.6%. The same three terms,
+at one step σ·√τ_c = 5.55 points: entry deeper by **+0.30** points (Standard +0.13, matching
+II-43's mean gaps, 1.30 → 1.58% against 1.53 → 1.64%), the overshoot smaller by −0.051 steps,
+**−0.28** points (Standard −0.36), and the state term ν·E[W] − hole = 5.35 − 5.07 ≈ **+0.28**
+(Standard +0.26; ±0.01 from E[W]'s two decimals). Standard's terms nearly cancel; Conservative's
+entry term is twice the size and they do not. Under the fitted process the two regimes' gaps
+nearly coincide (beyond 5%: 5.35% and 5.38%), while at one σ Conservative's are the smaller, so
+the moving volatility lifts Conservative's entry the more. The paragraph's last sentences should carry this. Not yet measured: the
+Conservative assignment and exit volatilities (Standard's 19% / 15%), which the two `model.py`
+functions will give for both regimes. **Next session:** the five changes, with Conservative in
+the paragraph.
