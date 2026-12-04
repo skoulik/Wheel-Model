@@ -137,6 +137,7 @@ def _check_volatility_process():
     for name, part, quoted in zip(("diffusion", "unscheduled jumps", "earnings"), parts,
                                   (0.81, 0.07, 0.12)):
         check(f"sec06: {name} carries {quoted:.0%} of the variance", part / total, quoted, 0.005)
+    check("sec06: which leaves the diffusion 18%", run["sigma"] * sqrt(parts[0] / total), 0.18, 0.005)
     sb = FP.sig_bar(run["sigma"], mom)
     q = mom["H quantiles"]
     for label, key, quoted in (("5%", "5%", 0.09), ("typical", "50%", 0.14), ("95%", "95%", 0.31)):
