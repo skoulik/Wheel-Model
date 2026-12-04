@@ -9,6 +9,11 @@ evaluation of N(.) and c_c(x) one Black-Scholes call -- so there is nothing
 expensive to declare.  Both are functions of depth, so the fields are
 sequences: pass your own depths with --depths, which defaults to the depths the
 section quotes.  fig:depth-exit-premium draws both as curves (--figure).  See `holding_time.py` for the other sequence-valued module.
+
+fig:depth-states draws both again under the moving volatility, in three of its
+states (`model.vol_depth_curves`), read off the fitted lattice; it is skipped
+where the lattice is not cached or numpy is missing, and `verify_examples.py`
+checks the readings section 06 quotes from it.
 """
 
 import os
@@ -16,7 +21,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from examples._harness import Case, Figure, run_cli            # noqa: E402
+from dataclasses import replace                                # noqa: E402
+
+from examples._harness import Case, Figure, FigureUnavailable, run_cli   # noqa: E402
 import model                                                   # noqa: E402
 
 TITLE = "Depth: exit probability and call premium"
@@ -96,7 +103,59 @@ def _draw(fig, ax, cfg=None, measure="P", **kw):
     fig.subplots_adjust(wspace=0.28)
 
 
-FIGURES = [Figure("depth-exit-premium", _draw)]
+# fig:depth-states: the diffusion's volatility at these quantiles of its long-run law,
+# the 9%, 14% and 31% section 06 quotes, light to dark (an ordinal ramp of one blue).
+STATES = (("5%", "calm"), ("50%", "typical"), ("95%", "turbulent"))
+RAMP = ("#84b9f3", "#2a78d6", "#0f4a96")
+
+
+def _draw_states(fig, ax, cfg=None, measure="P", **kw):
+    """fig:depth-states -- q(x) and c_c(x) under the moving volatility, in a calm, a
+    typical and a turbulent state, beside one sigma.
+
+    The panels are fig:depth-exit-premium's.  Each state is the diffusion's
+    volatility at a quantile of its long-run law, split between the fast and slow
+    factors as that law splits it on average (`model.vol_state`), over a call period
+    with the earnings calendar averaged.  One sigma is dotted and muted, a reference
+    rather than a fourth state.
+    """
+    import figures
+    cfg = cfg if cfg is not None else model.Config()
+    fitted = replace(cfg, vol="fitted")
+    try:
+        import numpy  # noqa: F401
+        import lattice
+    except ImportError:
+        raise FigureUnavailable("the moving volatility needs numpy")
+    if not lattice.cached(model._vol_run(fitted)):
+        raise FigureUnavailable("the fitted lattice is not built (python code/lattice.py)")
+    fig.delaxes(ax)
+    fig.set_size_inches(figures.WIDTH_IN, 2.8)
+    left, right = fig.subplots(1, 2)
+    xs = [0.005 + 0.0025 * i for i in range(99)]
+    X = [100.0 * x for x in xs]
+    curves = [model.vol_depth_curves(fitted, key, xs) for key, _ in STATES]
+    one = ([model.q_exit(cfg, measure, x) for x in xs],
+           [model.call_premium(cfg, x) for x in xs])
+    for a, field, scale, title in ((left, "q", 1.0, "exit probability at the next call"),
+                                   (right, "cc", 100.0, "call premium, % of the share price")):
+        ref = one[0] if field == "q" else one[1]
+        a.plot(X, [scale * v for v in ref], color=figures.MUTED, linewidth=1.0,
+               linestyle=(0, (1, 1.6)), zorder=1, label=f"one σ, {cfg.sigma:.0%}")
+        for (_, name), c, colour in zip(STATES, curves, RAMP):
+            a.plot(X, [scale * v for v in c[field]], color=colour, zorder=2,
+                   label=f"{name}, {c['sigma']:.0%}")
+        figures.reference_line(a, x=10.0)
+        a.set_xlim(0, 25)
+        a.set_ylim(0, None)
+        a.set_title(title, color=figures.INK, fontsize=9, loc="left")
+        a.set_xlabel("depth below the strike, log-points")
+    right.legend(loc="upper right", frameon=False, fontsize=8,
+                 title="the volatility now", title_fontsize=8)
+    fig.subplots_adjust(wspace=0.28)
+
+
+FIGURES = [Figure("depth-exit-premium", _draw), Figure("depth-states", _draw_states)]
 
 
 CASES = [

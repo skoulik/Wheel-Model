@@ -149,6 +149,38 @@ def _check_volatility_process():
           1 - own / float(data["sig bar"]), 0.005, 0.001)
 
 
+def _check_depth_states():
+    """Section 06's fig:depth-states, read where the prose reads it: q(x) and c_c(x) in a
+    calm, a typical and a turbulent state of the fitted process (`model.vol_depth_curves`),
+    skipped where the lattice is not cached."""
+    try:
+        import numpy  # noqa: F401
+        import lattice
+        import model as mo
+    except ImportError:
+        print("  skipped: the states need numpy")
+        return
+    fitted = Config(vol="fitted")
+    if not lattice.cached(mo._vol_run(fitted)):
+        print("  skipped: the fitted lattice is not built (python code/lattice.py)")
+        return
+    # A fresh lot is read where section 06's first figure reads one, at one sigma's E[x0].
+    fresh = mo.entry_mean(Config(), "P")
+    calm, typical, turbulent = (mo.vol_depth_curves(fitted, key, [fresh, 0.10])
+                                for key in ("5%", "50%", "95%"))
+    for name, c, quoted in (("calm", calm, 0.09), ("typical", typical, 0.14),
+                            ("turbulent", turbulent, 0.31)):
+        check(f"sec06: the {name} state's diffusion at {quoted:.0%}", c["sigma"], quoted, 0.005)
+    check("sec06: a fresh lot's odds of leaving from 0.37, calm...", calm["q"][0], 0.37, 0.005)
+    check("  ...to 0.45, turbulent", turbulent["q"][0], 0.45, 0.005)
+    check("sec06: the turbulent state's call pays more than three times the calm one's",
+          turbulent["cc"][0] / calm["cc"][0] > 3, True, 0)
+    check("sec06: ten points down, one in 250 leaves in a calm spell",
+          1 / calm["q"][1], 250, 25)
+    check("  ...one in sixty in a typical one", 1 / typical["q"][1], 60, 5)
+    check("  ...one in ten in a turbulent one", 1 / turbulent["q"][1], 10, 1)
+
+
 def _check_moving_volatility():
     """The lattice behind Config.vol, on what the cache holds (see main()).
 
@@ -1552,6 +1584,8 @@ def main():
     _check_moving_volatility()
     print("--- Section 06: the gap at assignment ---")
     _check_gaps()
+    print("--- Section 06: exit and premium in three volatility states ---")
+    _check_depth_states()
 
     # ------------------------------------------------------------------
     # The worked examples: one runnable script per numbered formula, each

@@ -2118,6 +2118,48 @@ def vol_gaps(C):
             "beyond 5%": float(hist[mids > 0.05].sum()), "beyond 10%": float(hist[mids > 0.10].sum())}
 
 
+def vol_state(C, quantile):
+    """A state of the moving volatility named by where its level sits in the long run:
+    (h_fast, h_slow, the diffusion's annual volatility there).  The level is H = h_fast +
+    h_slow at the stationary law's `quantile` -- a key of `fairprice.moments`'s "H
+    quantiles", such as "5%" -- and it is split between the two factors as the lattice's
+    stationary law splits that level on average: nodes weighted by their share and by
+    their nearness in H, linearly, so that on the grid's diagonals it is the
+    interpolation between the two around the level."""
+    import fairprice as FP
+    import volprocess as VP
+    L, _ = _vol_lattice(C)
+    HF, HS = L["hf"], L["hs"]
+    Ht = FP.moments(*VOL_PROCESSES[C.vol])["H quantiles"][quantile]
+    Hn = (HF[:, None] + HS[None, :]).ravel()
+    width = max(HF[1] - HF[0] if HF.size > 1 else 0.0, HS[1] - HS[0] if HS.size > 1 else 0.0)
+    w = L["pi"] * _np.maximum(0.0, 1.0 - _np.abs(Hn - Ht) / width)
+    hf = float(w @ _np.repeat(HF, HS.size) / w.sum())
+    return hf, Ht - hf, float(L["sig bar"]) * exp(Ht) * sqrt(VP.SESSIONS)
+
+
+def vol_depth_curves(C, quantile, xs):
+    """Section 06's q(x) and c_c(x) under the moving volatility, in the state `vol_state`
+    names, over a call period with the earnings calendar averaged: {"q": [...], "cc":
+    [...], "sigma": the diffusion's annual volatility in that state}.  Real-world exits and
+    the fair premium per unit of spot, from the near grid's cells (`_vol_cells`), cubic in
+    the state and linear in depth between the cells' centres."""
+    import lattice
+    L, _ = _vol_lattice(C)
+    h, xmax = lattice.GRIDS["near"]
+    n = int(round(xmax / h))
+    x, cells = _vol_cells(C, L, "near", n, h)
+    hf, hs, sig = vol_state(C, quantile)
+    out = {"sigma": sig}
+    for name, key in (("q", "exits"), ("cc", "prem")):
+        table = cells[key].mean(axis=0)                  # (nodes, n), the calendar averaged
+        cell = _np.arange(n)
+        curve = lattice._at_state(table, L["hf"], L["hs"], _np.full(n, hf), _np.full(n, hs),
+                                  cell)
+        out[name] = [float(v) for v in _np.interp(xs, x, curve)]
+    return out
+
+
 def _vol_cells(C, L, g, n, h):
     """Each phase's per-cell figures on grid g: {name: (13, nodes, n)}."""
     x = (_np.arange(n) + 0.5) * h

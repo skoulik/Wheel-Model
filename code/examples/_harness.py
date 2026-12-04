@@ -314,27 +314,42 @@ def run_cli(mod, argv=None):
         # `python -m examples --figures` writes.
         for f in mod.FIGURES:
             path = draw_figure(f, os.getcwd(), params)
-            print(f"  wrote {os.path.basename(path)}")
+            if path is not None:
+                print(f"  wrote {os.path.basename(path)}")
 
 
 # ----------------------------------------------------------------------
 # Figures
 # ----------------------------------------------------------------------
 
+class FigureUnavailable(Exception):
+    """Raised by a Figure's draw when what it reads is not on this machine -- the
+    moving volatility's lattice, which takes an hour to build, or numpy -- so that
+    the figure is skipped, and said to be, rather than failed."""
+
+
 def draw_figure(f, outdir, params, ctx=None):
-    """Draw one Figure at `params` into `outdir`; returns the path written."""
+    """Draw one Figure at `params` into `outdir`; returns the path written, or None
+    when the figure cannot be drawn here (FigureUnavailable)."""
     import figures
     fig, ax = figures.new()
-    f.draw(fig, ax, ctx=ctx, **params)
+    try:
+        f.draw(fig, ax, ctx=ctx, **params)
+    except FigureUnavailable as e:
+        figures.pyplot().close(fig)
+        print(f"  SKIP  figures/{f.name}.svg: {e}")
+        return None
     path = os.path.join(outdir, f"{f.name}.svg")
     figures.save(fig, path)
     return path
 
 
 def draw_figures(mods, outdir, ctx=None):
-    """Every module's article figures, at their own flags.  Paths written."""
-    return [draw_figure(f, outdir, params_from(mod, f.flags), ctx)
-            for mod in mods for f in getattr(mod, "FIGURES", [])]
+    """Every module's article figures, at their own flags.  Paths written, which
+    leaves out any figure skipped."""
+    paths = [draw_figure(f, outdir, params_from(mod, f.flags), ctx)
+             for mod in mods for f in getattr(mod, "FIGURES", [])]
+    return [p for p in paths if p is not None]
 
 
 # ----------------------------------------------------------------------
