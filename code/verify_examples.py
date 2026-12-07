@@ -345,6 +345,111 @@ def _check_gaps():
               1 / 160, 0.0003)
 
 
+def _check_holding_fitted():
+    """Section 07 under the fitted process, both regimes: the bracketed readings, and "When
+    the volatility moves" (para:holding-moving-volatility) -- Wald's identity with the
+    state term read as its residual, and the volatility lots are assigned and leave in.
+    The one-sigma "one in N" readings first, which no module pins beyond the survival
+    curve's two decimals.  Each regime skipped where its lattice is not cached."""
+    from examples import holding_time as HT
+
+    one = HT.compute(Config())
+    for col, n in ((6, 15), (7, 26), (8, 46)):
+        check(f"sec07: one lot in {n} still held at {HT.COLUMNS[col]:.0f} years",
+              1 / one["columns"][col], n, 0.5)
+    try:
+        import numpy  # noqa: F401
+        import lattice
+        import model as mo
+    except ImportError:
+        print("  skipped: the fitted holding times need numpy")
+        return
+    fig = {}
+    for p in (0.20, 0.10):
+        fit = Config(vol="fitted", p_star=p)
+        if not lattice.cached(mo._vol_run(fit)):
+            print(f"  skipped: the fitted lattice at p* = {p:.0%} is not built")
+            continue
+        step = fit.sigma * sqrt(fit.tau_c)
+        nu = fit.mu - fit.delta - fit.sigma ** 2 / 2
+        for name, cfg in (("one", Config(p_star=p)), ("fit", fit)):
+            r = HT.compute(cfg)
+            r["over"] = r["over_measured"] * step
+            r["hole"] = r["x0"] + r["over"]
+            fig[name, p] = r
+        o, f = fig["one", p], fig["fit", p]
+        f["state"] = nu * f["EW"] - f["hole"]
+        f["assigned"] = mo.vol_sigma_assigned(fit)
+        f["exit"] = mo.vol_sigma_exit(fit)
+    if ("fit", 0.20) in fig:
+        o, f = fig["one", 0.20], fig["fit", 0.20]
+        tag = "sec07 fitted"
+        # The brackets: where the fitted reading differs at the precision quoted.
+        check(f"{tag}: E[W] 2.11 [against 2.10]", f["EW"], 2.11, 0.005)
+        check(f"{tag}: the median, eight weeks either way", float(f["median"]), 2.0, 0)
+        check(f"{tag}: leaves on the first call, 0.43", f["haz"][0], 0.43, 0.005)
+        check(f"{tag}: ...on the second, 0.24", f["haz"][1], 0.24, 0.005)
+        check(f"{tag}: ...by the eighth, 0.07 as at one sigma", f["haz"][2], 0.07, 0.005)
+        check(f"{tag}: fifty-seven of a hundred held at four weeks", 100 * f["columns"][0], 57, 0.5)
+        check(f"{tag}: eleven at two years", 100 * f["columns"][5], 11, 0.5)
+        check(f"{tag}: two at twenty", 100 * f["columns"][8], 2, 0.5)
+        check(f"{tag}: one in sixteen held at five years", 1 / f["columns"][6], 16, 0.5)
+        check(f"{tag}: one in twenty-six at ten, as at one sigma", 1 / f["columns"][7], 26, 0.5)
+        # "One in forty-six" either way: 46.5 against 46.6, the same 2.15% held.
+        check(f"{tag}: at twenty years the same share as at one sigma",
+              f["columns"][8] / o["columns"][8] - 1, 0.0, 0.01)
+        check(f"{tag}: those held at two years 33% below the strike", f["depth_cols"][5], 0.33, 0.005)
+        check(f"{tag}: ...at twenty years 97%", f["depth_cols"][8], 0.97, 0.005)
+        check(f"{tag}: a fresh lot's call 156bp", f["cc_age"][0], 156, 0.5)
+        check(f"{tag}: a year-old lot's, a five-hundredth of a bp", f["cc_age"][1], 0.002, 0.0005)
+        check(f"{tag}: lots closing inside two years, mean 0.28 y", f["closed_mean"], 0.28, 0.005)
+        check(f"{tag}: ...median eight weeks", float(f["closed_median"]), 2.0, 0)
+        # The paragraph: Wald's identity, term by term, in points of depth.
+        check("sec07: entry 1.55% at one sigma", 100 * o["x0"], 1.55, 0.005)
+        check(f"{tag}: entry 1.67%", 100 * f["x0"], 1.67, 0.005)
+        check("sec07: overshoot 0.67 of a step at one sigma", o["over_measured"], 0.67, 0.005)
+        check(f"{tag}: overshoot 0.60 of a step", f["over_measured"], 0.60, 0.005)
+        check("sec07: the overshoot 3.70 points at one sigma", 100 * o["over"], 3.70, 0.005)
+        check(f"{tag}: the overshoot 3.34 points", 100 * f["over"], 3.34, 0.005)
+        check("sec07: the hole 5.25 points at one sigma", 100 * o["hole"], 5.25, 0.005)
+        check(f"{tag}: the hole 5.02 points", 100 * f["hole"], 5.02, 0.005)
+        check(f"{tag}: the state term adds 0.26 points", 100 * f["state"], 0.26, 0.005)
+        check(f"{tag}: 5.28 points to climb", 100 * nu * f["EW"], 5.28, 0.005)
+        check("sec07: one sigma's Wald needs no state term",
+              100 * (nu * o["EW"] - o["hole"]), 0.0, 0.01)
+        check(f"{tag}: lots assigned at 19% volatility", f["assigned"]["assigned"], 0.19, 0.005)
+        check(f"{tag}: against 16% over the long run", f["assigned"]["long run"], 0.16, 0.005)
+        check(f"{tag}: and leaving at 15%", f["exit"]["exit"], 0.15, 0.005)
+        # Every lot leaves (nu > 0), so the exits the volatility is read over must sum to
+        # one but for the kernel's own error.
+        check(f"{tag}: the kernel carries every lot out, to a percent",
+              f["exit"]["mass"], 1.0, 0.01)
+    if ("fit", 0.10) in fig:
+        o, f = fig["one", 0.10], fig["fit", 0.10]
+        tag = "sec07 fitted, Conservative"
+        check("sec07: Conservative E[W] 2.02 at one sigma", o["EW"], 2.02, 0.005)
+        check(f"{tag}: E[W] 2.14", f["EW"], 2.14, 0.005)
+        check(f"{tag}: six percent more", f["EW"] / o["EW"] - 1, 0.06, 0.005)
+        check("sec07: Conservative entry 1.31% at one sigma", 100 * o["x0"], 1.31, 0.005)
+        check(f"{tag}: entry deepens by 0.30 points", 100 * (f["x0"] - o["x0"]), 0.30, 0.005)
+        check(f"{tag}: the overshoot gives back 0.28", 100 * (o["over"] - f["over"]), 0.28, 0.005)
+        check(f"{tag}: the state term adds 0.29", 100 * f["state"], 0.29, 0.005)
+        check(f"{tag}: 5.36 points to climb", 100 * nu * f["EW"], 5.36, 0.005)
+        check("sec07: against 5.05 at one sigma", 100 * o["hole"], 5.05, 0.005)
+        check(f"{tag}: lots assigned at 21% volatility", f["assigned"]["assigned"], 0.21, 0.005)
+        check(f"{tag}: and leaving at 15%", f["exit"]["exit"], 0.15, 0.005)
+        if ("fit", 0.20) in fig:
+            s = fig["fit", 0.20]
+            check("sec07 fitted: Standard's entry deepens by 0.13 points",
+                  100 * (s["x0"] - fig["one", 0.20]["x0"]), 0.13, 0.005)
+            check("sec07 fitted: ...and its overshoot gives back 0.36",
+                  100 * (fig["one", 0.20]["over"] - s["over"]), 0.36, 0.005)
+            check("sec07 fitted: Conservative's entry deepens more than twice as much",
+                  float((f["x0"] - o["x0"]) > 2 * (s["x0"] - fig["one", 0.20]["x0"])), 1.0, 0)
+            check("sec07 fitted: the two regimes land almost equally deep",
+                  abs(f["x0"] - s["x0"]) / s["x0"], 0.0, 0.05)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--full", action="store_true",
@@ -1586,6 +1691,8 @@ def main():
     _check_gaps()
     print("--- Section 06: exit and premium in three volatility states ---")
     _check_depth_states()
+    print("--- Section 07: the holding time under the fitted process ---")
+    _check_holding_fitted()
 
     # ------------------------------------------------------------------
     # The worked examples: one runnable script per numbered formula, each

@@ -7,10 +7,12 @@
 04-strategy.md	sec:portfolio	pending	pending	2026-10-23
 05-entry.md	para:gap-at-assignment	9f1e01917db4	c9702576f06b	2026-12-04
 05-entry.md	sec:live	pending	pending	2026-10-23
-06-depth-process.md	para:holding-median	7c027d671c70	d2bd4a7c3949	2026-10-22
+06-depth-process.md	para:holding-median	7c027d671c70	a6d6fb460501	2026-12-07
 06-depth-process.md	para:no-room-for-jumps	c9702576f06b	9f1e01917db4	2026-12-04
 06-depth-process.md	para:sticky-dividend-four-bp	7c027d671c70	7d302c530ed3	2026-10-22
 06-depth-process.md	para:track-b	56add975824a	244328b117e3	2026-12-04
+07-holding-time.md	para:gap-at-assignment	df088a51065e	c9702576f06b	2026-12-07
+07-holding-time.md	para:holding-moving-volatility	72efd3ac5804	ca15c83950ee	2026-12-07
 07-holding-time.md	sec:verification	pending	pending	2026-10-23
 08-inventory.md	sec:portfolio	pending	pending	2026-10-23
 08-inventory.md	sec:verification	pending	pending	2026-10-23
@@ -20,7 +22,7 @@
 09-returns.md	para:census-thirty-years	88fe690c632b	b32fa76ec7b7	2026-11-24
 09-returns.md	para:inventory-window-average	ec025d77fed7	ee9146fe72e4	2026-11-24
 09-returns.md	para:track-a	648b1fde53e5	52ccb24cac88	2026-11-13
-09-returns.md	para:when-lots-never-leave	62cedcd1c48a	7b2aafc3b676	2026-10-22
+09-returns.md	para:when-lots-never-leave	62cedcd1c48a	b5a0f713de90	2026-12-07
 09-returns.md	sec:live	pending	pending	2026-10-23
 09-returns.md	sec:portfolio	pending	pending	2026-10-23
 09-returns.md	sec:verification	pending	pending	2026-10-23
@@ -38,7 +40,7 @@ para:answers-entry	eq:x0-mean	b231b797af89	8faeaf09b38b	2026-10-22
 para:answers-entry	para:entry-shallower-than-intuition	b231b797af89	74911bc3e543	2026-10-22
 para:answers-finite-account	para:capacity-from-equity	d2d2ca13b464	1c88a5a88caf	2026-10-22
 para:answers-finite-account	para:margin-call-permission	d2d2ca13b464	a8e8db8e7cd9	2026-10-22
-para:answers-holding	eq:holding	3ad2c1c271c8	2950ea42eb9a	2026-10-22
+para:answers-holding	eq:holding	3ad2c1c271c8	43a0bdc49a86	2026-12-07
 para:answers-holding	para:holding-ten-weeks-against-two-years	3ad2c1c271c8	63bc60b97995	2026-10-22
 para:answers-inventory	para:length-bias	19f47f70cfd0	07f84c0b3829	2026-10-22
 para:answers-inventory	para:warehouse-fills-with-slow-lots	19f47f70cfd0	fbc5dbbb9f6e	2026-10-22

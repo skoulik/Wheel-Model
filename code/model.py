@@ -2160,6 +2160,81 @@ def vol_depth_curves(C, quantile, xs):
     return out
 
 
+def _vol_node_sigma(L):
+    """The diffusion's annual volatility at each of the lattice's nodes, as vol_state
+    reads a state's: sigma-bar * e^H a session, H = h_fast + h_slow."""
+    import volprocess as VP
+    H = _np.clip(_np.add.outer(L["hf"], L["hs"]).ravel(), -VP.H_CLIP, VP.H_CLIP)
+    return float(L["sig bar"]) * _np.exp(H) * sqrt(VP.SESSIONS)
+
+
+def vol_sigma_assigned(C):
+    """Section 07's volatility at assignment: the diffusion's annual volatility averaged
+    over the lots assigned, in the state each is in at the end of its put's week -- the
+    exact entry's first-period census, by node -- and, beside it, over the chain's
+    stationary law: {"assigned": ..., "long run": ...}."""
+    import lattice
+    L, _ = _vol_lattice(C)
+    sig = _vol_node_sigma(L)
+    w = lattice.spread_tables(_vol_run(C), L, verbose=False)["first census"].sum(axis=(1, 2))
+    return {"assigned": float(w @ sig / w.sum()), "long run": float(L["pi"] @ sig)}
+
+
+def vol_sigma_exit(C):
+    """Section 07's volatility at exit: the diffusion's annual volatility averaged over the
+    lots called away, in the state at the end of the call period each leaves in ("exit")
+    and at its start ("start"), and the exit mass it is read over ("mass", which falls
+    short of the walk's P[exit] by the kernel's own error, half a percent at the running
+    example).  A lot's first period is read from the exact entry's census on the near grid,
+    every later one from the stationary walk's on the fine grid, and both are carried
+    through the kernel, the one table that keeps where the volatility goes with the step
+    in depth; in the four call kinds that hold an earnings release, each node's jump is
+    laid over the step as the walk lays it (_vol_earnings).  The kernel's exits are the
+    tables' to that half percent, so the averages are the walk's to well inside the
+    whole points section 07 quotes."""
+    import lattice
+    L, _ = _vol_lattice(C)
+    sig = _vol_node_sigma(L)
+    earnings = bool(_vol_run(C)["earnings"])
+    first = lattice.spread_tables(_vol_run(C), L, verbose=False)["first census"]
+    first = _np.moveaxis(first.astype(_np.float64), 1, 0) / float(L["first"][0])
+    later = stationary(C, "P")["census"][None]           # (kinds, nodes, cells), per lot
+    mass = start = end = 0.0
+    for g, census in (("near", first), ("fine", later)):
+        h = lattice.GRIDS[g][0]
+        cumK = _np.cumsum(L[f"kern {g}"].astype(_np.float64), axis=2)   # (a, b, D)
+        D = cumK.shape[2]
+        W = (D - 1) // 2
+        # From cell c a step d leaves the lot in cell c + d - W, so it exits to node b
+        # with probability cumK[a, b, W - c - 1]; past the kernel's reach, all of it.
+        if earnings:
+            shift, wy = _vol_earnings(L, h)
+            E = int(_np.abs(shift).max()) + 2
+        for kd in range(census.shape[0]):
+            for a in range(census.shape[1]):
+                u = census[kd, a]
+                if not u.any():
+                    continue
+                if earnings and kd > 0:
+                    f = _np.floor(shift[a]).astype(int)
+                    t = shift[a] - f
+                    law = (_np.bincount(f + E, wy * (1 - t), 2 * E + 2)
+                           + _np.bincount(f + 1 + E, wy * t, 2 * E + 2))
+                    u = _np.convolve(u[:W + 2 * E + 2], law)
+                    cell = _np.arange(u.size) - E
+                else:
+                    u = u[:W]
+                    cell = _np.arange(u.size)
+                i = W - cell - 1
+                keep = i >= 0
+                to_b = u[keep] @ cumK[a][:, _np.minimum(i[keep], D - 1)].T
+                m = float(to_b.sum())
+                mass += m
+                start += m * float(sig[a])
+                end += float(to_b @ sig)
+    return {"exit": end / mass, "start": start / mass, "mass": mass}
+
+
 def _vol_cells(C, L, g, n, h):
     """Each phase's per-cell figures on grid g: {name: (13, nodes, n)}."""
     x = (_np.arange(n) + 0.5) * h

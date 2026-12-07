@@ -328,7 +328,10 @@ parameter drop lands in the article's prose"). Each item points to where its num
    - §07, in the side-by-side holding time: Wald's identity for a Markov additive process
      ([`asmussen-2003`], Cor. XI.2.6), E_i S_τ = κ′(0)·E_i τ + k_i − E_i k_(J_τ), as why the
      mean holding time moves — lots enter in turbulent states and leave in calm ones. An
-     explanation, not a computation: the lattice gives E[W] exactly;
+     explanation, not a computation: the lattice gives E[W] exactly. **Written 2026-12-07**
+     as §07's "When the volatility moves", in the article's symbols — ν·E[W] for
+     κ′(0)·E_i τ, ψ for k (κ is the volatility model's kick and k the log strike) — with the
+     Conservative regime beside Standard;
    - §10: both boundaries read off the lattice as a Markov additive process
      ([`asmussen-2003`] XI.2, [`ney-nummelin-1987`] for the continuous state). c1 is the
      stationary mean of one step (Cor. XI.2.9(a)): the volatility's persistence and feedback

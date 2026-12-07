@@ -1303,3 +1303,21 @@ the moving volatility lifts Conservative's entry the more. The paragraph's last 
 Conservative assignment and exit volatilities (Standard's 19% / 15%), which the two `model.py`
 functions will give for both regimes. **Next session:** the five changes, with Conservative in
 the paragraph.
+
+**§07 written, 2026-12-07** (desktop, every walk read from the cache). The two functions are
+`model.vol_sigma_assigned` — the exact entry's first-period census by node, 19.2% Standard and
+20.8% Conservative against 16.3% stationary — and `model.vol_sigma_exit`, the first census and
+the stationary walk's carried through the kernel with each node's earnings jump laid over the
+step in the four call kinds that hold one: 15.0% and 15.3% at the period's end (17.5% and 18.3%
+at its start); the earnings move neither by 0.1 point, and the kernel's exit mass is 0.995.
+With E[W] at full precision Conservative's state term is 0.29, not 0.28 (ν·E[W] = 5.360
+against the hole's 5.068); Standard's is 0.257, and ν·E[W] = 5.2750, so 5.28, not the draft's
+5.27. Asmussen reread at p. 313: Corollary 2.6 as cited. Departures from the agreed draft, all
+put to Sergei with the diff: the identity written in the section's own terms, E[x₀] +
+E[overshoot] = ν·E[W] + ψ(state at assignment) − E[ψ(state at exit)], since S_j is the
+survival sequence, κ the volatility kick and k the log strike (ψ registered in §00); the
+paragraph placed after the subsection's recap under a run-in head; Conservative as a second
+paragraph; brackets only where the fitted reading differs at the precision quoted (Sergei's
+choice, 2026-12-07), which added the survivors' depths and the calls' premiums to the agreed
+set; and the one-σ "one in twenty-five after ten years" corrected to twenty-six (1/0.0391 =
+25.55). `verify_examples.py` checks every figure, skipping a regime whose lattice is not cached.
