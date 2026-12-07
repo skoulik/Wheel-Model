@@ -7,7 +7,9 @@ the live account's measured parameters and checks the spine link by link.
     entry law  ->  survival  ->  E[W]  ->  Little's law  ->  depth census
 
 Every one of these tests needs the spot price on a particular day, which is why
-none of them was possible from the cash statement alone.
+none of them was possible from the cash statement alone. Each counts options by
+`analyze_statement.units`: one name x strike x expiry is one outcome, however
+many contracts were written on it, as one lot is one lot in T3 and T5.
 
     T1  the entry law      does the strike policy actually run produce the
                            assignment rate N(-d2) says it should?
@@ -38,7 +40,7 @@ from math import exp, log, sqrt
 
 import prices
 from analyze_statement import (STATEMENTS_GLOB, build_lots,
-                               excluded_symbols, parse)
+                               excluded_symbols, parse, units)
 from live_ledger import realized_vol, wheel_universe
 from model import (N, Config, assign_prob, depth_census, expected_drop,
                    k_star_drift, occupation)
@@ -47,41 +49,42 @@ TRADING_DAYS = 252
 
 
 def measure_parameters(positions, completed, open_lots, px, start, end):
-    """The live account's parameters, measured rather than assumed."""
-    # Volatility: inventory-weighted realised vol of the names actually held.
+    """The live account's parameters, measured rather than assumed.
+
+    Every lot weighs the same, whatever its share count or price, as one
+    lot is one walker in the model and one lot in T3 and T5. Weighting by
+    the lot's dollar value instead let a few expensive names set the drift:
+    on the corpus to 2026-12 it read +54.9% against +41.9% lot by lot.
+    """
+    # Volatility: the mean realised vol of the lots actually held.
     lots = completed + open_lots
-    wsum = vsum = 0.0
+    vols = []
+    for l in lots:
+        ser = px.get(l["sym"])
+        if ser is None or not ser.close_on_or_before(l["in_day"]):
+            continue
+        vols.append(realized_vol(ser, min(end, l.get("out_day") or end),
+                                 days=120))
+    sigma = sum(vols) / len(vols) if vols else 0.20
+
+    # Realised drift, over the days inventory was actually held, each lot-day
+    # one observation. Measuring it from the window's start instead would
+    # answer a different question -- what the held names did over the whole
+    # window, including the falls that caused the assignments in the first
+    # place -- and would feed the depth process a drift the lots never
+    # experienced.
+    num = den = 0
     for l in lots:
         ser = px.get(l["sym"])
         if ser is None:
             continue
-        s = ser.close_on_or_before(l["in_day"])
-        if not s:
-            continue
-        w = s * l["qty"]
-        vsum += w * realized_vol(ser, min(end, l.get("out_day") or end), days=120)
-        wsum += w
-    sigma = vsum / wsum if wsum else 0.20
-
-    # Realised drift, exposure-weighted over the days inventory was actually
-    # held. Measuring it from the window's start instead would answer a
-    # different question -- what the held names did over the whole window,
-    # including the falls that caused the assignments in the first place --
-    # and would feed the depth process a drift the lots never experienced.
-    spans = [(l["sym"], l["in_day"], l.get("out_day") or end, l["qty"])
-             for l in lots]
-    num = den = 0.0
-    for sym, d0, d1, qty in spans:
-        ser = px.get(sym)
-        if ser is None:
-            continue
-        day = d0
+        day, d1 = l["in_day"], l.get("out_day") or end
         while day < d1:
             nxt = day + timedelta(days=1)
             a, b = ser.adj_on_or_before(day), ser.adj_on_or_before(nxt)
             if a and b:
-                num += a * qty * (b / a - 1)
-                den += a * qty
+                num += b / a - 1
+                den += 1
             day = nxt
     # num/den is a per-calendar-day return over held days.
     drift = (num / den) * 365 if den else 0.0
@@ -168,13 +171,13 @@ def test_entry_law(positions, px, universe, sigma_by_sym, drift,
     itm = sum(r["qty"] for r in rows if r["itm"])
     asg = sum(r["qty"] for r in rows if r["assigned"])
     print("\n=== T1: the entry law ===")
-    print(f"  puts priced against a known spot: {len(rows)} positions, "
-          f"{n} contracts")
-    print(f"  model expects assigned          {pred:8.1f} contracts "
+    print(f"  puts priced against a known spot: {n} units "
+          f"(name x strike x expiry)")
+    print(f"  model expects assigned          {pred:8.1f} units "
           f"({pred/n:.1%})")
-    print(f"  finished below the strike       {itm:8.0f} contracts "
+    print(f"  finished below the strike       {itm:8.0f} units "
           f"({itm/n:.1%})   <- the model's own event")
-    print(f"  actually assigned               {asg:8.0f} contracts "
+    print(f"  actually assigned               {asg:8.0f} units "
           f"({asg/n:.1%})")
 
     # The revealed dial: the same strikes, re-priced on the article's clock and
@@ -222,7 +225,7 @@ def test_entry_depth(rows, C, drift):
         print("  no priced assignments")
         return
     n = len(ds)
-    print(f"  realised d = 1 - S(expiry)/K over {n} assigned lots:")
+    print(f"  realised d = 1 - S(expiry)/K over {n} assigned units:")
     print(f"    quartiles {ds[n//4]:+.3f} / {ds[n//2]:+.3f} / {ds[3*n//4]:+.3f}"
           f"   mean {sum(ds)/n:+.3f}")
     print(f"  model E[d | assignment] at the live clocks: "
@@ -334,8 +337,8 @@ def test_q_of_x(positions, px, universe, C, drift):
                          itm=s1 > p["strike"]))
     n = sum(r["qty"] for r in rows)
     print("\n=== T4: q(x), against the calls actually written ===")
-    print(f"  calls priced against a known spot: {len(rows)} positions, "
-          f"{n} contracts (median tenor "
+    print(f"  calls priced against a known spot: {n} units "
+          f"(median tenor "
           f"{sorted(r['tau'] for r in rows)[len(rows)//2]*365:.0f} d)")
     print(f"  model expects exercised   {sum(r['q_pred']*r['qty'] for r in rows):7.1f}"
           f"  ({sum(r['q_pred']*r['qty'] for r in rows)/n:.1%})")
@@ -406,6 +409,7 @@ def main():
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)
+    opts = units(positions)
     end = max(max(p["close"] for p in positions),
               max(d for d, *_ in stock_tx))
     start = min(min(p["open"] for p in positions),
@@ -414,13 +418,13 @@ def main():
     px = prices.load_all(universe)
 
     sigma, drift, tau_p, tau_c = measure_parameters(
-        positions, completed, open_lots, px, start, end)
+        opts, completed, open_lots, px, start, end)
     sigma_by_sym = {s: realized_vol(ser, end, days=120)
                     for s, ser in px.items()}
     delta = 0.025
 
     print(f"\nmeasured live parameters over {start} .. {end} ({horizon:.2f} y):")
-    print(f"  sigma (inventory-weighted realised)   {sigma:.1%}")
+    print(f"  sigma (realised, mean over lots)      {sigma:.1%}")
     print(f"  realised price drift of held names    {drift:+.1%}")
     print(f"  median put tenor                      {tau_p*365:.0f} d")
     print(f"  median call tenor                     {tau_c*365:.0f} d  "
@@ -430,12 +434,12 @@ def main():
     C_art = live_config(sigma, tau_p, tau_c, mu=0.07, delta=delta)
     C_real = live_config(sigma, tau_p, tau_c, mu=drift + delta, delta=delta)
 
-    rows = test_entry_law(positions, px, universe, sigma_by_sym,
+    rows = test_entry_law(opts, px, universe, sigma_by_sym,
                           C_real.mu - delta)
 
     # Attach the realised exit ratio to assigned puts for T2.
     assigned_rows = []
-    for p in positions:
+    for p in opts:
         if p["right"] != "P" or p["how"] != "assigned" or p["sym"] not in universe:
             continue
         ser = px.get(p["sym"])
@@ -450,7 +454,7 @@ def main():
     print(f"\n--- run at the REALISED drift mu = {C_real.mu:.1%} "
           f"(tests the mechanism) ---")
     test_census(depths, C_real, horizon)
-    test_q_of_x(positions, px, universe, C_real, C_real.mu - delta)
+    test_q_of_x(opts, px, universe, C_real, C_real.mu - delta)
     test_survival(completed, open_lots, C_real, end)
 
 

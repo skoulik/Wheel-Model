@@ -9,3 +9,6 @@ __pycache__/
 
 # Downloaded papers for the prior-work pass — reference only, not ours to redistribute
 literature/
+
+# Drafts, plans and the tranche record - kept privately since 2026-12-08, see CLAUDE.md
+drafts/

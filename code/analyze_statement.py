@@ -515,6 +515,40 @@ def all_symbols(positions, stock_tx):
     return {p["sym"] for p in positions} | {sym for _, sym, _, _, _ in stock_tx}
 
 
+def units(positions):
+    """One record per name x right x strike x expiry: what every test counts.
+
+    Every contract at one strike and expiry on one name is exercised or not
+    together, so however many were written they are one outcome, and every
+    statistic that counts options -- the entry law, q(x), the acquisition gap,
+    the volatility panel, the assignment rates below -- counts that outcome
+    once. Counting contracts instead let a cheap name dominate: a thousand
+    shares of a $9 stock are ten contracts and one bet, and the census,
+    survival and entry-depth tests already counted that lot once. Dollar
+    figures -- premium, commissions, the ledger -- still sum over
+    `positions`, since there each contract is money.
+
+    The record is the unit's first sale (its day, and so its spot and
+    tenor), with `qty` 1, `contracts` the unit's total, `open_px` the
+    contract-weighted premium and `comm` the summed commission. Three units
+    in the corpus to 2026-12 were written on more than one day; none has
+    members with different outcomes, which a shared strike and expiry rule
+    out except for a buy-back, so the first sale's outcome stands for all.
+    """
+    groups = {}
+    for p in sorted(positions, key=lambda p: p["open"]):
+        groups.setdefault((p["sym"], p["right"], p["exp"], p["strike"]),
+                          []).append(p)
+    out = []
+    for members in groups.values():
+        n = sum(m["qty"] for m in members)
+        out.append(dict(
+            members[0], qty=1, contracts=n,
+            open_px=sum(m["open_px"] * m["qty"] for m in members) / n,
+            comm=sum(m["comm"] for m in members)))
+    return out
+
+
 def median(sorted_vals):
     return sorted_vals[len(sorted_vals) // 2] if sorted_vals else float("nan")
 
@@ -528,11 +562,11 @@ def option_report(positions, excluded):
                "C": [(1, 7, "<=1wk"), (8, 21, "1-3wk"),
                      (22, 45, "~monthly"), (46, 400, "long")]}
     for right in "PC":
-        ps = [p for p in positions
+        ps = [p for p in units(positions)
               if p["right"] == right and p["sym"] not in excluded]
         outcomes = Counter(p["how"] for p in ps)
         premium = sorted(p["open_px"] / p["strike"] for p in ps)
-        print(f"\n=== {right} options: {len(ps)} closed ===")
+        print(f"\n=== {right} options: {len(ps)} closed units ===")
         print(f"outcomes: {dict(outcomes)}  "
               f"assign rate: {outcomes['assigned'] / len(ps):.3f}  "
               f"premium/strike median: {median(premium) * 100:.2f}%")
@@ -542,7 +576,7 @@ def option_report(positions, excluded):
                 continue
             assigned = sum(1 for p in sub if p["how"] == "assigned")
             prem = sorted(p["open_px"] / p["strike"] for p in sub)
-            comm = sorted(-p["comm"] / (p["open_px"] * 100 * p["qty"])
+            comm = sorted(-p["comm"] / (p["open_px"] * 100 * p["contracts"])
                           for p in sub if p["open_px"])
             print(f"  {name:12s} n={len(sub):4d}  assign rate={assigned / len(sub):.3f}  "
                   f"premium median={median(prem) * 100:.2f}%  "
@@ -642,7 +676,7 @@ def assignment_depth_report(positions, excluded, r=0.05):
     implied spots slightly ABOVE the strike are common and expected), and a
     volatility must be assumed - results are bracketed with sigma 20%/30%.
     """
-    in_universe = [p for p in positions if p["sym"] not in excluded]
+    in_universe = [p for p in units(positions) if p["sym"] not in excluded]
     assigned = [p for p in in_universe
                 if p["right"] == "P" and p["how"] == "assigned"]
     calls = [p for p in in_universe if p["right"] == "C"]

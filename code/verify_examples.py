@@ -829,7 +829,7 @@ def main():
                          capture_output=True).stdout.decode().split("\0")
     except (OSError, _sp.CalledProcessError):
         _files = []
-        for _d in ("", "sections", "code", "code/examples", "drafts", "figures"):
+        for _d in ("", "sections", "code", "code/examples", "figures"):
             _files += [_os.path.join(_d, _n)
                        for _n in _os.listdir(_os.path.join(_root, _d))]
     _crlf = []

@@ -9,7 +9,7 @@ renders as a bracketed number.
 
 **Everything after the anchor on a line is internal apparatus and is dropped at assembly**: the
 read level, the local filename, and the link the copy came from. Read levels are the discipline
-inherited from [the literature pass](../drafts/2026-07-31-prior-work-literature-pass.md) — **[F]**
+inherited from the project's literature pass of 2026-07-31 — **[F]**
 full text read, **[P]** partial, **[A]** abstract or secondary description only. *Do not quote a
 number from an [A] source without opening the paper.* That rule exists because it was broken once:
 both Merton–Scholes–Gladstein papers were carried on secondary summaries that turned out to have

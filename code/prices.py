@@ -16,7 +16,9 @@ cached under `data/` (gitignored, like `statements/`) so that an analysis run
 is reproducible offline and a change upstream cannot silently move a published
 number. The cache refreshes itself when it falls behind the calendar -- see
 `is_stale()` -- so adding statements that run past the cached range fetches the
-missing days instead of quietly dropping those dates from the marks.
+missing days instead of quietly dropping those dates from the marks; and a
+day the source stops serving -- a delisted name's whole history, typically --
+stays in the cache rather than being erased by the refresh (see `merge()`).
 
     python code/prices.py            # every symbol in statements/, plus the indices
     python code/prices.py ABT ACN    # just these
@@ -372,6 +374,54 @@ def is_stale(payload, today=None):
     return last < today - timedelta(days=STALE_AFTER_DAYS)
 
 
+def _write(path, payload):
+    """Write a cache entry whole or not at all: an interrupted write must not
+    leave a truncated file where a good one stood."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", newline="\n") as f:
+        json.dump(payload, f)
+    os.replace(tmp, path)
+
+
+def merge(cached, fresh):
+    """A fresh fetch laid over the cached entry, never losing a cached day.
+
+    A refetch downloads the whole history, and the source does not always
+    serve all of it again: when a company is taken over or delisted, Yahoo
+    withdraws its daily bars and returns the last one alone. AES lost its
+    daily history that way on 2026-12-04, and KVUE on 2026-10-30, and a
+    refresh that simply wrote the fetch over the cache erased six years of
+    each (drafts/tranche-record.md, 2026-12-08). So the fetch wins wherever
+    both have a day -- the source's revisions still arrive -- and a cached
+    day the fetch no longer carries is kept.
+
+    Two cases keep nothing of the fetch's gaps. An entry of an older
+    CACHE_VERSION is wrong in shape or in date, so the fetch replaces it as
+    before. And when the fetch carries a split the cache did not know, its
+    closes are adjusted on a basis the kept rows are not, so the cached
+    entry is served unchanged rather than mixed.
+
+    Returns (payload, lost, unchanged): `lost` the cached days the fetch no
+    longer serves, sorted, empty when the fetch covered everything; and
+    `unchanged` true when the cached entry is served as it was. Such an
+    entry is stamped `attempted`, so the next try is tomorrow.
+    """
+    if cached is None or cached.get("version", 1) < CACHE_VERSION:
+        return fresh, [], False
+    fresh_days = {r[0] for r in fresh["rows"]}
+    lost = sorted(r[0] for r in cached["rows"] if r[0] not in fresh_days)
+    if not lost:
+        return fresh, [], False
+    if sorted(map(tuple, fresh["splits"])) != sorted(map(tuple, cached["splits"])):
+        return dict(cached, attempted=date.today().isoformat()), lost, True
+    keep = [r for r in cached["rows"] if r[0] not in fresh_days]
+    divs = dict(map(tuple, cached["dividends"]))
+    divs.update(map(tuple, fresh["dividends"]))
+    return dict(fresh, rows=sorted(keep + fresh["rows"]),
+                dividends=sorted(map(list, divs.items()))), lost, False
+
+
 def load(sym, refresh=False):
     """Cached history for one symbol, refetching when absent or stale."""
     path = _cache_path(sym)
@@ -398,17 +448,21 @@ def load(sym, refresh=False):
                 # `attempted`, not `fetched`: the entry may be stale in format
                 # as well as in date, and only `attempted` suppresses both.
                 cached["attempted"] = date.today().isoformat()
-                with open(path, "w") as f:
-                    json.dump(cached, f)
+                _write(path, cached)
                 payload = cached
             else:
                 print(f"  {sym}: fetch failed ({type(e).__name__}) — skipped",
                       file=sys.stderr)
                 return None
         else:
-            os.makedirs(CACHE_DIR, exist_ok=True)
-            with open(path, "w") as f:
-                json.dump(payload, f)
+            payload, lost, unchanged = merge(cached, payload)
+            if lost:
+                how = ("served the cache unchanged, since the fetch carries "
+                       "a split it did not know" if unchanged else "kept them")
+                print(f"  {sym}: the source no longer serves {len(lost)} "
+                      f"cached days ({lost[0]} .. {lost[-1]}); {how}",
+                      file=sys.stderr)
+            _write(path, payload)
     return Series(
         sym,
         # Rows are [day, close] in a version-1 cache and [day, close, open] in

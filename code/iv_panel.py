@@ -1,10 +1,10 @@
 """The trade log as an option-price panel: implied volatility, measured.
 
-Every contract the operator wrote is a quote. With the spot price known
+Every option the operator wrote is a quote. With the spot price known
 (`prices.py`) each one becomes an implied-volatility observation at a known
-moneyness and tenor, so 2,112 contracts turn into an IV panel covering 14
-months and ~130 names. Three things the article currently assumes then become
-measurements:
+moneyness and tenor -- one per name x strike x expiry (`analyze_statement.units`),
+however many contracts it carried -- so the trade log becomes an IV panel.
+Three things the article currently assumes then become measurements:
 
   * **the volatility risk premium.** `Config.iv_spread` defaults to 0 -- the
     article deliberately strips the strategy's documented edge out of its
@@ -45,8 +45,8 @@ sale against that afternoon's close. Residual error remains: the trade was not
 at the opening auction either. For the 25-day calls this is minor. For the
 4-day puts written
 3% out of the money at 0.26% of strike it is not: vega is tiny there, so a 1%
-error in the spot moves implied vol by a lot. Per-contract IVs in the short-put
-bucket should be read as noisy; medians over hundreds of contracts survive,
+error in the spot moves implied vol by a lot. Single IVs in the short-put
+bucket should be read as noisy; medians over hundreds of units survive,
 individual values do not. Failures to invert are counted and reported rather
 than dropped silently.
 
@@ -60,7 +60,7 @@ from math import log, sqrt
 
 import prices
 from analyze_statement import (STATEMENTS_GLOB, build_lots,
-                               excluded_symbols, parse)
+                               excluded_symbols, parse, units)
 from live_ledger import RF, wheel_universe
 from model import bs_call, bs_put
 
@@ -188,10 +188,10 @@ def trailing_return(ser, day, days=20):
 
 
 def build_panel(positions, live, px, universe):
-    """One row per contract: implied vol, moneyness, tenor, context."""
+    """One row per unit: implied vol, moneyness, tenor, context."""
     rows, failed = [], defaultdict(int)
     from datetime import timedelta
-    for p in list(positions) + list(live):
+    for p in units(list(positions) + list(live)):
         if p["sym"] not in universe:
             continue
         ser = px.get(p["sym"])
@@ -479,9 +479,7 @@ def main():
     px = prices.load_all(universe)
 
     rows, failed = build_panel(positions, live, px, universe)
-    n = sum(r["qty"] for r in rows)
-    print(f"\nIV panel: {len(rows)} contracts inverted ({n} counting "
-          f"multiplicity)")
+    print(f"\nIV panel: {len(rows)} units inverted (name x strike x expiry)")
     for k, v in sorted(failed.items(), key=lambda kv: -kv[1]):
         print(f"  not inverted, {k}: {v}")
 

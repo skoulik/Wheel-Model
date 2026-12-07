@@ -2,7 +2,7 @@
 
 This repository contains two kinds of material, licensed separately:
 
-- **The article text** — everything under `sections/` and `drafts/`, plus `README.md` and `TODO.md` — is licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
+- **The article text** — everything under `sections/`, plus `README.md` and `TODO.md` — is licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**.
 - **The code** — everything under `code/` — is licensed under the **MIT License**.
 
 ---
