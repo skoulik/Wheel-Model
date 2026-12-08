@@ -145,11 +145,51 @@ KNOWN_MISSING = {
 }
 
 
+# Names that left the market, and how (TODO IV-4, Sergei 2026-12-09). A daily
+# feed cannot be trusted at a name's end: Yahoo withdrew AES's daily bars for
+# days after its last session, and still carries bars dated after trading
+# stopped. So a name's end is taken from the deal, not from the feed.
+#
+#   last       the last session the stock traded. Bars after it are dropped.
+#   how        "cash", a cash takeover; "stock", a stock merger; "failure", a
+#              delisting to OTC, or a bankruptcy.
+#   value      the per-share proceeds on leaving, in as-traded dollars: the
+#              cash consideration; for a stock merger, the exchange ratio times
+#              the acquirer's close on the closing day; for a failure, the first
+#              price obtainable after it, or 0.
+#   own_until  the last day the price was the stock's own. A deal's leak or
+#              announcement moves it onto the deal's terms -- a jump, then a
+#              price pinned near the consideration with the risk of the deal
+#              breaking -- so per-name estimates of the stock's process (its
+#              volatility, its drift) stop here. For a failure, `last`.
+#   source     where the facts come from.
+#
+# Only names in the traded universe belong here: an excluded name is a
+# different universe and is never counted back in (Sergei, 2026-12-08).
+EXITS = {
+    "AES": {"last": "2026-12-01", "how": "cash", "value": 15.00,
+            "own_until": "2025-07-07",
+            "source": "AES 8-K of 2026-12-02: the take-private by GIP and EQT "
+                      "closed before the open, $15.00 a share in cash; agreed "
+                      "2026-03-02; the buyers price their premium off the "
+                      "trading before the report of 2025-07-08, after which "
+                      "AES rose 19.8% in a session"},
+}
+
+
 class Series:
     """One symbol's daily history, with split handling."""
 
-    def __init__(self, sym, rows, splits, divs):
+    def __init__(self, sym, rows, splits, divs, exit=None):
         self.sym = sym
+        # A name that left the market ends on its last session, whatever the
+        # feed carries after it (EXITS).
+        self.exit = exit
+        self.last_session = date.fromisoformat(exit["last"]) if exit else None
+        self.own_until = date.fromisoformat(exit["own_until"]) if exit else None
+        if self.last_session is not None:
+            rows = [r for r in rows if r[0] <= self.last_session]
+            divs = [(d, a) for d, a in divs if d <= self.last_session]
         self.days = [r[0] for r in rows]
         self._close = {r[0]: r[1] for r in rows}
         # Rows from a version-1 cache have no open; those days simply have
@@ -273,6 +313,39 @@ class Series:
             if c is not None:
                 return c
         return None
+
+    def basket_return(self, prev, day):
+        """The simple price return of one share from `prev` to `day`, as an
+        equal-weighted basket holds it; None if either day has no price, or
+        once the name has left the market.
+
+        A name that left (EXITS) pays out its exit value on the first step
+        past its last session -- for AES, $15.00 cash against a last close of
+        15.04 -- and is out of the basket from then on. In a basket that is
+        re-weighted equally every day, dropping it is the same as reinvesting
+        the proceeds across the rest. Without this the name's last close is
+        read on both days of every later step, and it sits in the basket at a
+        0% return for the rest of any window."""
+        last = self.last_session
+        if last is not None and day > last:
+            if prev > last:
+                return None
+            a, b = self.adj_on_or_before(prev), self.adj_on_or_before(last)
+            c = self.close_on_or_before(last)
+            if not (a and b and c):
+                return None
+            return (b / a) * (self.exit["value"] / c) - 1
+        a, b = self.adj_on_or_before(prev), self.adj_on_or_before(day)
+        return b / a - 1 if a and b else None
+
+    def own_day(self, day):
+        """`day`, or the last day the price was the stock's own if that comes
+        first (EXITS' `own_until`). For per-name estimates of the stock's
+        process -- a volatility or a drift measured up to `day` -- and never
+        for outcomes: a lot held through a deal earns what the deal paid."""
+        if self.own_until is not None and day > self.own_until:
+            return self.own_until
+        return day
 
     def window(self, start, end):
         """As-traded closes in [start, end], chronological."""
@@ -429,7 +502,8 @@ def load(sym, refresh=False):
     if os.path.exists(path):
         with open(path) as f:
             cached = json.load(f)
-    if cached is not None and not refresh and not is_stale(cached):
+    if cached is not None and not refresh and (not is_stale(cached)
+                                               or _complete_exit(sym, cached)):
         payload = cached
     else:
         if sym in KNOWN_MISSING and cached is None:
@@ -471,7 +545,16 @@ def load(sym, refresh=False):
         [(date.fromisoformat(r[0]), r[1]) + tuple(r[2:])
          for r in payload["rows"]],
         [(date.fromisoformat(d), f) for d, f in payload["splits"]],
-        [(date.fromisoformat(d), a) for d, a in payload["dividends"]])
+        [(date.fromisoformat(d), a) for d, a in payload["dividends"]],
+        exit=EXITS.get(sym))
+
+
+def _complete_exit(sym, payload):
+    """True when a name that left the market is cached through its last
+    session, so that a refetch can add nothing and is not attempted."""
+    ex = EXITS.get(sym)
+    return (ex is not None and payload.get("version", 1) >= CACHE_VERSION
+            and bool(payload.get("rows")) and payload["rows"][-1][0] >= ex["last"])
 
 
 def load_all(syms, refresh=False):

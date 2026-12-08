@@ -124,6 +124,8 @@ def build_choice_sets(positions, px, universe):
             ser = px.get(sym)
             if ser is None:
                 continue
+            if ser.last_session is not None and monday > ser.last_session:
+                continue                # it no longer trades (prices.EXITS)
             f = features(ser, monday - timedelta(days=1))
             if f is None:
                 continue

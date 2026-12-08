@@ -164,9 +164,9 @@ def basket_report(px, idx, start, end):
     for prev, day in zip(days, days[1:]):
         rs = []
         for ser in px.values():
-            a, b = ser.adj_on_or_before(prev), ser.adj_on_or_before(day)
-            if a and b:
-                rs.append(b / a - 1)
+            r = ser.basket_return(prev, day)     # an exit pays out, then leaves
+            if r is not None:
+                rs.append(r)
         ir = {}
         for s, ser in idx.items():
             a, b = ser.adj_on_or_before(prev), ser.adj_on_or_before(day)

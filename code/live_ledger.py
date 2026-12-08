@@ -89,7 +89,11 @@ def wheel_universe(positions, stock_tx, excluded):
 
 
 def realized_vol(series, end, days=60):
-    """Annualised close-to-close volatility over the trailing `days` sessions."""
+    """Annualised close-to-close volatility over the trailing `days` sessions.
+
+    Ends at `end` as given. A caller estimating the stock's own process passes
+    `series.own_day(end)`, which stops before a takeover's leak (prices.EXITS);
+    a caller marking an option at `end` passes `end` itself."""
     # Adjusted: a ratio of two as-traded prices is meaningless across a split.
     hist = [c for d, c in series.window_adj(end - timedelta(days=days * 2), end)]
     if len(hist) < 10:
@@ -388,10 +392,12 @@ def universe_benchmark(px, universe, completed, open_lots, start, end,
             if ser is None:
                 continue
             # Adjusted: three names reverse-split inside the window, and an
-            # as-traded return across a 1:20 split is a 1,900% daily move.
-            a, b = ser.adj_on_or_before(prev), ser.adj_on_or_before(day)
-            if a and b:
-                rets.append(b / a - 1)
+            # as-traded return across a 1:20 split is a 1,900% daily move. A
+            # name that left the market pays out its exit value and is gone
+            # (prices.EXITS).
+            r = ser.basket_return(prev, day)
+            if r is not None:
+                rets.append(r)
         if not rets:
             continue
         r_uni = sum(rets) / len(rets)

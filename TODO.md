@@ -2023,9 +2023,24 @@ treatment depends on how a name leaves:
   survivorship bites. By Sergei's rule (2026-12-08) it counts only for a current-universe
   aristocrat that stops being one, and AES is not one of the 68.
 
-In every case the bars after the last session are dropped. A table of exits beside `prices.py`
-(symbol, last session, how, consideration) would carry this. The December ingest is the first
-window to reach past 2026-12-01, so the treatment is decided there.
+In every case the bars after the last session are dropped.
+
+**Implemented 2026-12-09, as proposed** (Sergei: "Your suggested treatment of the delisted
+stocks looks correct, let's implement it this way"). `prices.EXITS` holds each name's last
+session, how it left, its per-share proceeds, the last day its price was its own, and the
+source. From it:
+- a `Series` ends on the last session;
+- `Series.basket_return` pays the exit value on the first step past it, then returns nothing;
+  `live_ledger.universe_benchmark` and `market_regime.basket_report` use it;
+- `Series.own_day` stops per-name estimates at the leak. `model_vs_live`'s σ and
+  `per_name_spine`'s σ and window drift use it;
+- `selection_fit` drops a name from the menu after its last session.
+
+Every window to date ends before AES's last session, so the ledger, the spine, the regime, the
+selection fit and the IV panel reproduce the seventh row exactly; only the per-name run moves,
+through AES's window drift. The December ingest is the first window the payout reaches.
+**At each ingest, look for names that left the market and add them to `EXITS` first,** from
+the deal's 8-K or the exchange's Form 25, never from the feed.
 
 **A name under a cash offer is not a diffusion.** From the announcement to the close AES traded
 near the deal price, carrying the risk of the deal breaking rather than a volatility.
@@ -2036,9 +2051,10 @@ near the deal price, carrying the risk of the deal breaking rather than a volati
   `per_name_spine.py`: it mixes the two deal days and the pinned months with the stock's own
   behaviour.
 
-The lean is to keep a target in the basket to the close, as an index does, since that is what
-holding the universe would have earned, and to leave it out of per-name estimates from the leak.
-The price cache's second source is INF-10.
+So a target stays in the basket to the close, as an index keeps it, since that is what holding
+the universe would have earned; and it is left out of per-name estimates from the leak (both
+implemented, above). The menu of `selection_fit` keeps it to its last session too, since it
+could still be traded. The price cache's second source is INF-10.
 
 **One thing to know before scoring.** Appendix A's restated P11 baseline of 56 d cannot be
 reproduced by today's code: the same pre-tranche corpus now gives a Kaplan–Meier median of
@@ -2256,4 +2272,8 @@ to say:
 
 **The lean:** Massive as the second source, read when Yahoo loses days or fails. At each ingest
 it is compared with Yahoo on every overlapping day, and any disagreement is reported rather than
-merged silently. Exits and halts come from the table IV-4 proposes, not from either feed.
+merged silently. Exits and halts come from `prices.EXITS` (IV-4), not from either feed.
+
+**Postponed** (Sergei, 2026-12-09: "Let's postpone the decision on the backup sources, just
+write them down to come to later"). Nothing is registered. Come back to it before another
+name's history is at risk, or before the freeze at the latest.

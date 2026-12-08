@@ -63,7 +63,7 @@ def measure_parameters(positions, completed, open_lots, px, start, end):
         ser = px.get(l["sym"])
         if ser is None or not ser.close_on_or_before(l["in_day"]):
             continue
-        vols.append(realized_vol(ser, min(end, l.get("out_day") or end),
+        vols.append(realized_vol(ser, ser.own_day(min(end, l.get("out_day") or end)),
                                  days=120))
     sigma = sum(vols) / len(vols) if vols else 0.20
 
@@ -438,7 +438,7 @@ def main():
 
     sigma, drift, tau_p, tau_c = measure_parameters(
         opts, completed, open_lots, px, start, end)
-    sigma_by_sym = {s: realized_vol(ser, end, days=120)
+    sigma_by_sym = {s: realized_vol(ser, ser.own_day(end), days=120)
                     for s, ser in px.items()}
     delta = 0.025
 

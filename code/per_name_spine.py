@@ -114,10 +114,18 @@ def main():
     # Per-name parameters.
     vols = defaultdict(list)
     for l in lots:
-        vols[l["sym"]].append(realized_vol(px[l["sym"]],
-                                           min(end, l.get("out_day") or end), days=120))
+        ser = px[l["sym"]]
+        vols[l["sym"]].append(realized_vol(ser, ser.own_day(min(end, l.get("out_day") or end)),
+                                           days=120))
     sigma = {s: sum(v) / len(v) for s, v in vols.items()}
-    window = {s: daily_returns(px[s], start, end) for s in sigma}
+    # The name's drift over the window, stopping where its price stopped being
+    # its own (prices.EXITS: a takeover's leak). Should that come before the
+    # window opens, the year before it stands in.
+    window = {}
+    for s in sigma:
+        stop = px[s].own_day(end)
+        window[s] = daily_returns(px[s], start if stop > start else stop - timedelta(days=365),
+                                  stop)
     drift = {s: sum(r for _, r in w) / len(w) * 365 for s, w in window.items()}
     n_lots = defaultdict(int)
     for l in lots:
