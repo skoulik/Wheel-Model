@@ -889,6 +889,19 @@ are drafted rather than be discovered afterwards.
 
   The live no-news gap, ten times the theory, is untouched.
 
+  **Expiry price pressure is not the first-week bounce** (2026-12-08, same note). On the
+  universe, a large one-day fall on a monthly-expiry Friday gives back about 9% the next session
+  (90% CI +4 .. +14%), and nothing lasts the week. Week-long falls into any Friday do not revert,
+  and the ordinary Fridays where most weekly puts expire show nothing. The bounce needs no extra
+  mechanism. Net of beta × NOBL the live first week is +57% (90% CI −9 .. +125), which is
+  consistent with the theory's fast component at about +13%. The raw first week's +103% is
+  mostly the index's own rebound.
+
+  **Where the two effects sit:**
+  - **Short:** the fast temporary component, plus the index's rebound.
+  - **Long:** the slow component, plus a no-news excess the theory does not reach, which is the
+    operator's selection or the regime.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
