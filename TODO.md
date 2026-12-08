@@ -817,6 +817,13 @@ are drafted rather than be discovered afterwards.
   never counted back in. Survivorship is a concern only if a name in the current universe stops
   being an aristocrat; watch for that at each tranche.
 
+  **News splits the multi-month part** (2026-12-08, the same note). Lots with an earnings date in
+  the month before entry are 30; lots without are 34. Five NVO and TRI lots are left out, since
+  those names file no 8-Ks. After the first week, the no-news lots run +69%/yr above their names'
+  drift and the earnings lots +34%. The difference is −36 points (90% CI −62 .. −7), which is
+  Chan's (2003) no-news reversal. The first-week bounce is larger after earnings, but not
+  distinguishably so.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
