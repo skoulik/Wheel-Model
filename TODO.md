@@ -644,6 +644,24 @@ history does, and nearly four decades still leave μ uncertain by ±3 points. To
   long histories corrected for survivorship (II-41's leavers), since `data/aristocrats/` holds
   only today's members.
 
+**A published figure for the aristocrats is already held** (Sergei asked for published numbers,
+for the aristocrats and for single stocks; read 2026-12-09).
+[Watts et al. (2025)](#ref:watts-et-al-2025), Exhibit 9c, p. 9: the S&P 500 Dividend
+Aristocrats returned **11.6% a year** in total return from 29 December 1989 to 28 February 2025,
+at a volatility of 14.0%, against 10.6% and 14.8% for the S&P 500. Over the last 20 years, nearly
+all of them after the index's launch in May 2005 and so free of the back-test's hindsight
+(p. 16), it returned 10.4% against 10.5%. Three conversions before any of it becomes μ:
+- **The index is equal-weighted** (the methodology, p. 5), and an equal-weighted portfolio's
+  drift is its members' average drift. So the index gives the average single stock's μ
+  directly: its log growth plus σ²/2 at the index's own σ, ln 1.116 + 0.140²/2 ≈ 12.0% since
+  1990, ≈ 10.9% over the 20 years. What a single stock does not share is the index's
+  compounding: at σ = 20% its median growth, μ − σ²/2, sits a point below the index's.
+- **What the wheel earns depends on μ − r, not on μ** (§09). The 3-month bill averaged 2.68%
+  over the first window and 1.61% over the second (`data/market/DTB3.csv`), so both windows
+  give a premium near 9 points; the running example's 7% against r = 5% assumes 2.
+- **35 years still leave about ±2.4 points** (14.0%/√35). A century-long equity premium, from a
+  published long-run study Sergei fetches, is the check on the level.
+
 ## Part III — Many assets
 
 Neither file exists. This is Stage 3 of the restructure and the largest single block of
