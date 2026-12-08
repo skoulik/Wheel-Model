@@ -877,6 +877,18 @@ are drafted rather than be discovered afterwards.
   half of what the event study measures, likely because it treats large smooth drifts as no more
   transient than small ones.
 
+  **Fat-tailed permanent shocks do not close it** (2026-12-08, same note). The refined filter is
+  a two-regime Kalman with jump days at 11.7%, fitted to the universe's tails, and it moves the
+  predictions by a point or two of the fall. Checked event by event on the universe:
+  - **No-news drifts:** the theory has the size of the reversal roughly right, about a tenth
+    over three to six months, but not its timing. The data give back almost nothing in month one
+    and most in months two and three. That delayed reversal is a shape no sum of AR(1)
+    components can make.
+  - **Earnings drifts continue:** −10% of the fall at 42 sessions, which is underreaction to
+    news. The live earnings lots show no such continuation.
+
+  The live no-news gap, ten times the theory, is untouched.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
