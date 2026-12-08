@@ -1071,7 +1071,7 @@ def main():
                                       - x["leak"] / x["mv_capital"]), 0.0, 1e-6)
 
     # ------------------------------------------------------------------
-    print("--- Structural: the temporary components' limit ---")
+    print("--- Structural: the temporary components ---")
     # drafts/2026-12-08-model-temporary-components-plan.md, test 1: with both shares at
     # zero the variant's walk -- on (y, Z2) with the exact first period -- is the constant
     # model's, to floating point, in the walk and in the ledger.
@@ -1084,6 +1084,29 @@ def main():
             check(f"{label} @ {H:.0f}y: temp at zero share, the excess",
                   economics(zero, "P", o1, horizon=H)["econ_excess"]
                   - economics(cfg, "P", o0, horizon=H)["econ_excess"], 0.0, 1e-12)
+    # Tests 2 and 3, the exact ones.  Under the pricing measure the components go with the
+    # drift, so the variant there is the constant walk and nothing beats r.  In the real
+    # world the stock's expected return moves with the components, and Black-Scholes's
+    # identity holds with it inside the integral: every position earns
+    # E[Delta_t S_t (mu_t - r)] (model.temp_delta_excess), computed from the components'
+    # paths through each option's life, where the ledger reads only where each period
+    # ends.  One grid suffices: the identity holds on each, so on their extrapolation.
+    # Measured 2026-12-08 at about 1e-15; dropping a covariance, booking appreciation as
+    # a log moment, or misstating one variance each moved it 6-80bp.
+    for label, cfg in (("Standard", STD), ("Conservative", CON)):
+        tmp = model.replace(cfg, temp="fitted")
+        occ = occupation(tmp, "Q", h=0.01)
+        for H in (1.0, 30.0):
+            x = economics(tmp, "Q", occ, horizon=H)
+            check(f"{label} @ {H:.0f}y: temp, pricing-drift excess = -leak",
+                  x["econ_excess"] + x["leak"] / x["mv_capital"], 0.0, 1e-9)
+        occ = occupation(tmp, "P", h=0.01)
+        for H in (1.0, 5.0, 10.0, 30.0, None):
+            x = economics(tmp, "P", occ, horizon=H)
+            held, put = model.temp_delta_excess(tmp, occ, horizon=H)
+            when = "stationary" if H is None else f"@ {H:.0f}y"
+            check(f"{label} {when}: temp, excess = E[delta (mu_t - r)] - leak",
+                  x["econ_excess"] - (held + put - x["leak"]) / x["mv_capital"], 0.0, 1e-9)
 
     # ------------------------------------------------------------------
     # Section 11 is unwritten, so the working-capital closed forms sit with

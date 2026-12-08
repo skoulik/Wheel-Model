@@ -915,6 +915,11 @@ are drafted rather than be discovered afterwards.
   real-world exact test generalises to the book delta times the stock's conditional excess
   return.
 
+  **Built so far** (2026-12-08): `Config.temp` and its walk, at zero share the constant model to
+  floating point; both exact tests, the real-world one as `model.temp_delta_excess`, holding to
+  about 1e-15 at every horizon. Next: the independent simulation, then the running example's
+  results.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time

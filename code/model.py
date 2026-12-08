@@ -2100,6 +2100,52 @@ def _temp_put(C):
     }
 
 
+def _temp_drift_exposure(C, Pm, x, tau, E1, V1, E2, V2, put=False):
+    """E_P - E_Q of a short option's payoff under the temporary components, per unit of
+    the price at its sale: an option struck at e^x of it, life tau, the components at
+    sale Gaussian, Z_i ~ N(E_i, V_i) (arrays broadcast).  By Black-Scholes's own dynamics,
+    which hold whatever the drift so long as sigma is the diffusion coefficient,
+
+        E_P - E_Q  =  e^(r*tau) * integral_0^tau e^(-r*t) E[ Delta_t * S_t * (mu_t - r) ] dt
+
+    with the stock's conditional expected return mu_t = mu + (s1^2 + s2^2)/2 - kappa1 Z1_t
+    - kappa2 Z2_t.  Given the state at sale, L = ln(S_t/S_0), Z1_t and Z2_t are jointly
+    Gaussian, so E[e^L N(alpha + beta L) Z_i] = E[Z_i,t] G0 + c_i (G0 + beta G1), c_i the
+    covariance of Z_i,t with L (Stein's lemma), G0 = E[e^L N(.)] and G1 = E[e^L phi(.)];
+    across the life, Gauss-Legendre, as life_delta().  For a call it is minus the short
+    call's excess; with `put` it is the short put's excess, its delta N(-d1).  At zero
+    share it is life_delta() * (mu - r) * tau."""
+    kap1, s1, v1 = Pm["fast"]
+    kap2, s2, v2 = Pm["slow"]
+    sp2 = Pm["sp2"]
+    m = C.mu - C.delta
+    A = C.mu - C.r + (s1 + s2) / 2
+    siv, carry = C.sigma_iv, C.r - C.delta + C.sigma_iv ** 2 / 2
+    nodes, weights = _GL
+    acc = 0.0
+    for z, wz in zip(nodes, weights):
+        t = (z + 1) * tau / 2
+        u = tau - t
+        f1, f2 = exp(-kap1 * t), exp(-kap2 * t)
+        a = (m - sp2 / 2) * t + (f1 - 1) * E1 + (f2 - 1) * E2
+        b2 = (sp2 * t + (f1 - 1) ** 2 * V1 + v1 * (1 - f1 * f1)
+              + (f2 - 1) ** 2 * V2 + v2 * (1 - f2 * f2))
+        c1 = f1 * (f1 - 1) * V1 + v1 * (1 - f1 * f1)       # Cov(Z1_t, L)
+        c2 = f2 * (f2 - 1) * V2 + v2 * (1 - f2 * f2)
+        drift = A - kap1 * f1 * E1 - kap2 * f2 * E2         # E[mu_t - r], less the covariances
+        alpha = (-x + carry * u) / (siv * sqrt(u))
+        beta = 1 / (siv * sqrt(u))
+        es = _np.exp(a + b2 / 2)
+        sd = _np.sqrt(1 + beta * beta * b2)
+        arg = (alpha + beta * (a + b2)) / sd
+        g0 = es * _ncdf_v(arg)
+        g1 = es * _np.exp(-arg * arg / 2) / (sqrt(2 * pi) * sd)
+        call = drift * g0 - (kap1 * c1 + kap2 * c2) * (g0 + beta * g1)
+        val = es * (drift - kap1 * c1 - kap2 * c2) - call if put else call
+        acc = acc + wz * exp(-C.r * t - C.delta * u) * val
+    return exp(C.r * tau) * acc * tau / 2
+
+
 def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     """occupation() under the temporary components, on one grid of step h.
 
@@ -2107,8 +2153,8 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     call period is stepped from the entry's exact joint law of (x0, Z1, Z2) at assignment,
     Z1 integrated out in closed form; from the second, Z1 is folded into the noise."""
     Pm = _temp_params(C)
-    kap1, _, v1 = Pm["fast"]
-    kap2, _, v2 = Pm["slow"]
+    kap1, s1, v1 = Pm["fast"]
+    kap2, s2, v2 = Pm["slow"]
     sp2 = Pm["sp2"]
     put = _temp_put(C)
     k, Mp, Vp = put["k"], put["M"], put["V"]
@@ -2118,6 +2164,11 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     f1p, f2p = exp(-kap1 * tp), exp(-kap2 * tp)
     f1c, f2c = exp(-kap1 * tc), exp(-kap2 * tc)
     Mc = (m - sp2 / 2) * tc
+    # The stock's expected return given the components, mu_t = mu + (s1^2 + s2^2)/2 -
+    # kappa1 Z1 - kappa2 Z2; over a period from Z2 = z it accrues the constant part less
+    # z (1 - f2c), and as much for Z1.  The ledger books appreciation at the price ruling
+    # as it accrues (economics()), so that integral is what a held share appreciates.
+    m_bar = m + (s1 + s2) / 2
     n = int(round(x_max / h))
     L = int(ceil(TEMP_NODE_SDS * sqrt(v2) / h)) if v2 > 0 else 0
     zl = _np.arange(-L, L + 1) * h
@@ -2154,7 +2205,12 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     meanR = Mc + (f2c - 1) * zl[:, None]            # E[R | Z2], per node
     p_ex, cost_ex, depth_ex = exit_stats(xstate, meanR, VR)
     p_ex, cost_ex, depth_ex = (_np.where(live, a, 0.0) for a in (p_ex, cost_ex, depth_ex))
-    appr = _np.where(live, (meanR + VR / 2) / tc, 0.0)    # expected appreciation, a rate
+    appr = _np.where(live, m_bar - zl[:, None] * (1 - f2c) / tc, 0.0)   # a rate
+    # Black-Scholes's side, per lot-period: the shares' (mu_t - r) as accrued, less the
+    # short call's E_P - E_Q (_temp_drift_exposure); Z1 at its stationary law (folded).
+    held_x = ((C.mu - C.r + (s1 + s2) / 2) * tc - zl[:, None] * (1 - f2c)
+              - _temp_drift_exposure(C, Pm, xs[None, :], tc, 0.0, v1, zl[:, None], 0.0))
+    dx = _np.where(live, _np.take_along_axis(held_x, _np.clip(ix, 0, n - 1), axis=1), 0.0)
     prem = _np.where(live, cc[_np.clip(ix, 0, n - 1)], 0.0)
     basis = _np.where(live, _np.exp(xstate), 0.0)
     c, sc = -Mc, sqrt(Vy)
@@ -2189,11 +2245,15 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     V1R = V1y + v2 * (1 - f2c * f2c)
     X0 = _np.broadcast_to(x0[:, None], W.shape)
     p1, cost1, depth1 = exit_stats(X0, meanR1, V1R)
+    drag1 = E1 * (1 - f1c) + zl[None, :] * (1 - f2c)      # the components' pull, period 1
+    held1 = ((C.mu - C.r + (s1 + s2) / 2) * tc - drag1
+             - _temp_drift_exposure(C, Pm, X0, tc, E1, Var1, zl[None, :], 0.0))
     seq = {"surv": [1.0], "prem": [float(W.sum(axis=1) @ cc)],
            "basis": [float((W * _np.exp(X0)).sum())], "exitcost": [float((W * cost1).sum())],
            "exits": [float((W * p1).sum())], "depth": [float((W * X0).sum())],
            "exitdepth": [float((W * depth1).sum())],
-           "appr": [float((W * (meanR1 + V1R / 2)).sum()) / tc]}
+           "appr": [float((W * (m_bar - drag1 / tc)).sum())],
+           "dx": [float((W * held1).sum())]}
 
     # The first step, source by source: y1 = y0 - Mc - (f1c - 1) E1 - xi1, then Z2 by T.
     sd1 = sqrt(V1y)
@@ -2226,6 +2286,7 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         seq["depth"].append(float((U * xstate).sum()) / S if S > 0 else float("nan"))
         seq["exitdepth"].append(float((U * depth_ex).sum()))
         seq["appr"].append(float((U * appr).sum()))
+        seq["dx"].append(float((U * dx).sum()))
         if S < eps and j >= min_steps:
             break
         conv = _np.stack([_np.convolve(U[li], kern)[D:D + ny] for li in range(nz)])
@@ -2249,20 +2310,44 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     Eexits, _ = close(seq["exits"])
     Edepth, _ = close(seq["exitdepth"])
     Eappr, _ = close(seq["appr"])
+    Edx, _ = close(seq["dx"])
     c_p = bs_put(k, tp, C.sigma_iv, C.r, C.delta)
     return {
         "nu": m - C.sigma ** 2 / 2, "m": m, "sigma": C.sigma, "steps": len(seq["surv"]),
         "surv": seq["surv"], "prem": seq["prem"], "basis": seq["basis"],
         "exitcost": seq["exitcost"], "exitdepth": seq["exitdepth"], "depth": seq["depth"],
-        "appr": seq["appr"], "E[appr]": Eappr,
+        "appr": seq["appr"], "E[appr]": Eappr, "dx": seq["dx"], "E[dx]": Edx,
         "E[overshoot]": -Edepth / Eexits if Eexits > 0 else float("nan"),
         "E[J]": EJ, "E[prem]": Eprem, "E[basis]": Ebasis, "E[exitcost]": Ecost,
         "P[exit]": Eexits, "ratio": (r_s, r_p, r_b), "escaped": escaped,
         "h": h, "x_max": x_max, "q(x0)": 1 - seq["surv"][1] if len(seq["surv"]) > 1 else float("nan"),
         "temp": C.temp,
         "entry": {"k": k, "p": C.p_star, "x0": put["x0"], "c_p": c_p,
-                  "mark": k - 1.0 + put["d"], "d": put["d"]},
+                  "mark": k - 1.0 + put["d"], "d": put["d"],
+                  # the short put's E_Q - E_P, from a sale at a stationary state
+                  "dx": float(_temp_drift_exposure(C, Pm, lnk, tp, 0.0, v1, 0.0, v2, put=True))},
     }
+
+
+def temp_delta_excess(C, occ, horizon=None):
+    """Black-Scholes's side of the real-world identity under the temporary components.
+
+    Under a constant drift the wheel's excess is its delta times mu - r (book_delta_life).
+    Here the stock's expected return moves with the components, and the identity holds
+    with it inside the integral: every position earns E[Delta_t S_t (mu_t - r)].  Returns
+    (held, put): the lots' -- shares less their calls -- and the short puts', per year in
+    economics()'s units, so that econ_pnl - r * mv_capital = held + put - leak exactly, at
+    every horizon and stationary.  The lots' terms take the premiums' weights, as the
+    upside surrendered does."""
+    if not occ.get("temp"):
+        raise ValueError("temp_delta_excess reads the temporary components' walk")
+    lam = occ["entry"]["p"] / C.cadence
+    if horizon is None:
+        total = occ["E[dx]"]
+    else:
+        w = _time_avg_weights(occ["surv"], C.tau_c, horizon)
+        total = sum(f * wi for f, wi in zip(occ["dx"], w)) / C.tau_c
+    return lam * total, occ["entry"]["dx"] / C.cadence
 
 
 # ----------------------------------------------------------------------
