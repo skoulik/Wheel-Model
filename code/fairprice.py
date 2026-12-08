@@ -67,6 +67,15 @@ VERSION = 7                     # 7: a call at every tenor, for its delta read e
 PATHS = 200_000                 # a chunk of draws
 CHUNKS = 4                      # chunks pooled at every node: 800,000 paths
 BUILD_WORKERS = 8               # rows built at once; each holds its own draws, ~1.6 GB
+
+
+def _cores():
+    """The processes a pool here may take: model.available_workers(), nine tenths of the
+    machine's cores unless WHEEL_WORKERS says otherwise."""
+    from model import available_workers
+    return available_workers()
+
+
 SEED = 20261122
 TP, TC = 5, 20                  # sessions: the weekly put, the four-week call
 CALL_TENORS = (5, 10, 15, 20)   # a call's life left at each put sale; the sale is the last
@@ -566,7 +575,7 @@ def build(run, verbose=True):
     from multiprocessing import parent_process
     if parent_process() is None:
         from model import pmap
-        rows = pmap(_build_row, jobs, workers=min(BUILD_WORKERS, os.cpu_count() or 1))
+        rows = pmap(_build_row, jobs, workers=min(BUILD_WORKERS, _cores()))
     else:
         rows = [_build_row(job) for job in jobs]
     for i, row in enumerate(rows):

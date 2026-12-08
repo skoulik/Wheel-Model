@@ -89,6 +89,15 @@ EARN_WEEKS = 13                       # the earnings calendar, in weeks
 EXACT_PATHS = 2_000_000               # decision 10: stationary paths for the exact entry,
 EXACT_READS = 4                       # ...each read this many times (8 million sales),
 EXACT_CHUNKS = 8                      # ...in this many workers
+
+
+def _cores():
+    """The processes a pool here may take: model.available_workers(), nine tenths of the
+    machine's cores unless WHEEL_WORKERS says otherwise."""
+    from model import available_workers
+    return available_workers()
+
+
 PUT_KINDS = TP + 1                    # 0: no earnings in the week; 1 + o: on its session o
 CALL_KINDS = 5                        # 0: none in the period; 1 + w: in its week w
 # The put's row: what each column of data["put"][node, kind] holds.
@@ -712,7 +721,7 @@ def _long_run_at(run, hs_step, verbose=True, seed=SEED + 7):
     sig_bar = float(data["sig bar"])
     HF, HS = long_run_grid(run, hs_step)
     rows = pmap(_long_run_row, [(run, sig_bar, i, seed, hs_step) for i in range(HF.size)],
-                workers=min(BUILD_WORKERS, os.cpu_count() or 1, HF.size))
+                workers=min(BUILD_WORKERS, _cores(), HF.size))
     F = np.concatenate(rows, axis=2)             # (theta + 1, kind, node a, node b)
     del rows
     tc = TC * VP.DT
@@ -815,7 +824,7 @@ def build(run, verbose=True):
     t0 = time.time()
     HF, HS = grid(run)
     nodes = HF.size * HS.size
-    workers = min(BUILD_WORKERS, os.cpu_count() or 1, HF.size)
+    workers = min(BUILD_WORKERS, _cores(), HF.size)
     res = pmap(_chain_row, [(run, i) for i in range(HF.size)], workers=workers)
     P = np.array([r for rows, _ in res for r in rows])
     V = np.array([v for _, vs in res for v in vs])
@@ -855,7 +864,7 @@ def build_exact(run, data, verbose=True):
     prem_near = exp(-run["r"] * TC * VP.DT) * (call[:, :, 6, :] - np.exp(x) * call[:, :, 5, :])
     jobs = [(run, float(data["sig bar"]), SEED + 100 * (c + 1), EXACT_PATHS // EXACT_CHUNKS,
              data["put"][:, :, 0], prem_near) for c in range(EXACT_CHUNKS)]
-    parts = pmap(_exact_chunk, jobs, workers=min(EXACT_CHUNKS, os.cpu_count() or 1))
+    parts = pmap(_exact_chunk, jobs, workers=min(EXACT_CHUNKS, _cores()))
     out = {"exact put": np.array([sum(p["put"][c] for p in parts) for c in EXACT_PUT_COLS]),
            "exact gaps": np.sum([p["gaps"] for p in parts], axis=0),
            "first": np.array([sum(p["first"][c] for p in parts) for c in FIRST_COLS]),
@@ -911,7 +920,7 @@ def spread_tables(run, data, verbose=True):
         prem = exp(-run["r"] * TC * VP.DT) * (call[:, :, 6, :] - np.exp(x) * call[:, :, 5, :])
         rows = np.array_split(np.arange(prem.shape[0]), min(BUILD_WORKERS, prem.shape[0]))
         ivs = pmap(_iv_rows, [(prem[rr], x, run["r"], run["delta"]) for rr in rows],
-                   workers=min(BUILD_WORKERS, os.cpu_count() or 1, len(rows)))
+                   workers=min(BUILD_WORKERS, _cores(), len(rows)))
         out = {"call iv near": np.concatenate(ivs)}
         if "first census" in data:
             out["first census"] = data["first census"]
@@ -919,7 +928,7 @@ def spread_tables(run, data, verbose=True):
             jobs = [(run, float(data["sig bar"]), SEED + 100 * (c + 1),
                      EXACT_PATHS // EXACT_CHUNKS, data["put"][:, :, 0], prem)
                     for c in range(EXACT_CHUNKS)]
-            parts = pmap(_exact_chunk, jobs, workers=min(EXACT_CHUNKS, os.cpu_count() or 1))
+            parts = pmap(_exact_chunk, jobs, workers=min(EXACT_CHUNKS, _cores()))
             out["first census"] = np.sum([p["first census"] for p in parts], axis=0)
         if verbose:
             print(f"  lattice: spread tables [{time.time() - t0:.0f}s]", file=sys.stderr,

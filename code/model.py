@@ -64,6 +64,20 @@ from dataclasses import dataclass, field, replace
 from math import ceil, cos, exp, floor, log, pi, sqrt
 from statistics import NormalDist
 
+
+def available_workers():
+    """The processes a pool may take: WHEEL_WORKERS when it is set, otherwise nine tenths
+    of the machine's cores, a tenth being left for other work (Sergei, 2026-12-08)."""
+    env = int(os.environ.get("WHEEL_WORKERS", 0))
+    return env if env > 0 else max(1, (os.cpu_count() or 1) * 9 // 10)
+
+
+# numpy's linear algebra threads, under the same cap.  Read when numpy is first imported,
+# so a script that imports numpy before this module keeps its own.
+_BLAS_VARS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
+for _v in _BLAS_VARS:
+    os.environ.setdefault(_v, str(available_workers()))
+
 try:                                   # optional accelerator, see module docstring
     import numpy as _np
 except ImportError:                    # pragma: no cover - the stdlib fallback
@@ -82,12 +96,24 @@ def pmap(fn, jobs, workers=None):
     """
     jobs = list(jobs)
     if workers is None:
-        workers = int(os.environ.get("WHEEL_WORKERS", 0)) or (os.cpu_count() or 1)
+        workers = available_workers()
     workers = min(workers, len(jobs))
     if workers <= 1:
         return [fn(j) for j in jobs]
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        return list(ex.map(fn, jobs))
+    # Each worker's numpy threads take its share of the cap, so the pool as a whole stays
+    # inside available_workers(); the workers inherit the setting when they start.
+    saved = {v: os.environ.get(v) for v in _BLAS_VARS}
+    for v in _BLAS_VARS:
+        os.environ[v] = str(max(1, available_workers() // workers))
+    try:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            return list(ex.map(fn, jobs))
+    finally:
+        for v, val in saved.items():
+            if val is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = val
 
 N = NormalDist().cdf
 Ninv = NormalDist().inv_cdf
@@ -868,7 +894,7 @@ def occupation(C, measure, h=None, x_max=None, j_max=None, eps=1e-9,
     x_max = 4.0 if x_max is None else x_max
     j_max = 8000 if j_max is None else j_max
     if _temp_on(C, measure):
-        return _temp_walk(C, h, x_max, j_max, eps, min_steps)
+        return _temp_walk_cached(C, h, x_max, j_max, eps, min_steps)
     m, s = C.world(measure)
     nu = m - s**2 / 2
     _, _, _, dens = entry_law(C, measure)
@@ -2012,19 +2038,22 @@ def time_to_inventory(C, occ, lam, target):
 # measure the drift goes, and the mean reversion with it, so the walk there is the
 # constant one: the variant is the real world's.
 #
-# Depth measured against the permanent price separates the walk.  With y = x + Z2,
-# a call period moves y by an ordinary Gaussian step and Z2 by its own AR(1),
-# independently; the two meet only at the exit, x' = y' - Z2' <= 0.  So the
-# lattice is the depth walk run once per Z2 node, mixed by Z2's transition, with
-# the nodes on multiples of the depth step so that the exit falls on cell edges.
-# The fast component (a week's half-life) is carried exactly through the put's week
-# and the lot's first call period, then folded into each period's noise (decision
-# B): by then about 92% of it has decayed.  The strike is set from the put week's
-# unconditional law (decision C), so p* is exactly the long-run assignment rate.
+# Depth measured against the permanent price separates the walk.  With y = x + Z1 + Z2,
+# a call period moves y by an ordinary Gaussian step and each component by its own
+# AR(1), independently; they meet only at the exit, x' = y' - Z1' - Z2' <= 0.  So the
+# lattice is the depth walk run once per node pair, mixed by the components'
+# transitions, with the nodes on multiples of the depth step so that the exit falls on
+# cell edges.  Both components are carried exactly.  Decision B folded the fast one
+# into each period's noise from the second period on, and wheel_sim.py --scenario
+# temporary rejected it: the folded increments' variance piles up where the true ones
+# telescope, and a lot still held at a call date is one whose fast component sat low,
+# which comes back in the next period -- 15bp of excess at 30 years (TODO III-1).  The
+# strike is set from the put week's unconditional law (decision C), so p* is exactly
+# the long-run assignment rate.
 # ----------------------------------------------------------------------
 
 TEMP_SESSIONS = 252.0          # sessions a year: the half-lives are measured in sessions
-TEMP_NODE_SDS = 4.5            # Z2's nodes reach this many stationary sds
+TEMP_NODE_SDS = 4.5            # each component's nodes reach this many stationary sds
 _ERFC_V = None
 
 
@@ -2146,12 +2175,26 @@ def _temp_drift_exposure(C, Pm, x, tau, E1, V1, E2, V2, put=False):
     return exp(C.r * tau) * acc * tau / 2
 
 
+def _temp_tauchen(zl, v, f):
+    """Node-to-node transition of an AR(1) z' = f z + N(0, v (1 - f^2)) on nodes zl, edges
+    midway between them (Tauchen)."""
+    if zl.size == 1:
+        return _np.ones((1, 1))
+    sd = sqrt(v * (1 - f * f))
+    edges = _np.concatenate(([-_np.inf], (zl[:-1] + zl[1:]) / 2, [_np.inf]))
+    return _np.diff(_ncdf_v((edges[None, :] - f * zl[:, None]) / sd), axis=1)
+
+
 def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     """occupation() under the temporary components, on one grid of step h.
 
-    The state is (y, Z2) with y = x + Z2; Z2 on nodes l*h, l = -L..L.  The lot's first
-    call period is stepped from the entry's exact joint law of (x0, Z1, Z2) at assignment,
-    Z1 integrated out in closed form; from the second, Z1 is folded into the noise."""
+    The state is (Z1, Z2, y), y = x + Z1 + Z2 the depth measured against the permanent
+    price, and both components on nodes l*h so that the exit, x' = y' - Z1' - Z2' <= 0,
+    falls on cell edges.  Over a call period y takes an ordinary Gaussian step, the
+    permanent one, and each component its own AR(1) (Tauchen), all independently: the
+    walk is the constant one's convolution, on every node pair, mixed by two small
+    transitions.  With every component carried, each period's figures are closed forms
+    in the state, and both exact tests hold on it."""
     Pm = _temp_params(C)
     kap1, s1, v1 = Pm["fast"]
     kap2, s2, v2 = Pm["slow"]
@@ -2165,29 +2208,25 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     f1c, f2c = exp(-kap1 * tc), exp(-kap2 * tc)
     Mc = (m - sp2 / 2) * tc
     # The stock's expected return given the components, mu_t = mu + (s1^2 + s2^2)/2 -
-    # kappa1 Z1 - kappa2 Z2; over a period from Z2 = z it accrues the constant part less
-    # z (1 - f2c), and as much for Z1.  The ledger books appreciation at the price ruling
-    # as it accrues (economics()), so that integral is what a held share appreciates.
+    # kappa1 Z1 - kappa2 Z2; over a period from (z1, z2) it accrues the constant part less
+    # z1 (1 - f1c) + z2 (1 - f2c).  The ledger books appreciation at the price ruling as it
+    # accrues (economics()), so that integral is what a held share appreciates.
     m_bar = m + (s1 + s2) / 2
     n = int(round(x_max / h))
-    L = int(ceil(TEMP_NODE_SDS * sqrt(v2) / h)) if v2 > 0 else 0
-    zl = _np.arange(-L, L + 1) * h
-    nz, ny = zl.size, n + 2 * L
-    ya = (_np.arange(ny) - L + 0.5) * h             # y cell centres: i = a - L in [-L, n + L)
-    ix = _np.arange(ny)[None, :] - L - _np.arange(-L, L + 1)[:, None]   # x's cell, per (l, a)
+    L1 = int(ceil(TEMP_NODE_SDS * sqrt(v1) / h)) if v1 > 0 else 0
+    L2 = int(ceil(TEMP_NODE_SDS * sqrt(v2) / h)) if v2 > 0 else 0
+    z1, z2 = _np.arange(-L1, L1 + 1) * h, _np.arange(-L2, L2 + 1) * h
+    n1, n2 = z1.size, z2.size
+    off = L1 + L2
+    ny = n + 2 * off                                  # y cell a holds y in [(a - off) h, ...)
+    ix = (_np.arange(ny)[None, None, :] - off - _np.arange(-L1, L1 + 1)[:, None, None]
+          - _np.arange(-L2, L2 + 1)[None, :, None])  # x's cell, per (l1, l2, a)
     live = (ix >= 0) & (ix < n)
     above = ix >= n
+    cell = _np.clip(ix, 0, n - 1)
     xs = (_np.arange(n) + 0.5) * h
     cc = _np.array([call_premium(C, x) for x in xs])
-    xstate = _np.where(live, (ix + 0.5) * h, 0.0)
-
-    # Z2's transition over a call period, node to node, edges midway between nodes.
-    if nz > 1:
-        sd_eta = sqrt(v2 * (1 - f2c * f2c))
-        edges = _np.concatenate(([-_np.inf], (zl[:-1] + zl[1:]) / 2, [_np.inf]))
-        T = _np.diff(_ncdf_v((edges[None, :] - f2c * zl[:, None]) / sd_eta), axis=1)
-    else:
-        T = _np.ones((1, 1))
+    T1, T2 = _temp_tauchen(z1, v1, f1c), _temp_tauchen(z2, v2, f2c)
 
     def exit_stats(x, meanR, varR):
         """(P exit, E[e^x (e^-X - 1); exit], E[X; exit]) with X = x - R, R ~ N(meanR, varR),
@@ -2199,84 +2238,77 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         depth = mu_x * p - sc * _np.exp(-(mu_x / sc) ** 2 / 2) / sqrt(2 * pi)
         return p, cost, depth
 
-    # From the second period: y moves by N(-Mc, Vy), Z2 by T, independently.
-    Vy = sp2 * tc + 2 * v1 * (1 - f1c)
-    VR = Vy + v2 * (1 - f2c * f2c)
-    meanR = Mc + (f2c - 1) * zl[:, None]            # E[R | Z2], per node
-    p_ex, cost_ex, depth_ex = exit_stats(xstate, meanR, VR)
-    p_ex, cost_ex, depth_ex = (_np.where(live, a, 0.0) for a in (p_ex, cost_ex, depth_ex))
-    appr = _np.where(live, m_bar - zl[:, None] * (1 - f2c) / tc, 0.0)   # a rate
+    # Each period's figures as closed forms in (z1, z2, x), then laid on the walk's cells.
+    Z1g, Z2g, Xg = z1[:, None, None], z2[None, :, None], xs[None, None, :]
+    meanR = Mc + (f1c - 1) * Z1g + (f2c - 1) * Z2g     # E[R | Z1, Z2] over the period
+    VR = sp2 * tc + v1 * (1 - f1c * f1c) + v2 * (1 - f2c * f2c)
+    drag = Z1g * (1 - f1c) + Z2g * (1 - f2c)          # the components' pull over it
+    shape = (n1, n2, n)
+    p_g, cost_g, depth_g = (_np.broadcast_to(a, shape) for a in exit_stats(Xg, meanR, VR))
     # Black-Scholes's side, per lot-period: the shares' (mu_t - r) as accrued, less the
-    # short call's E_P - E_Q (_temp_drift_exposure); Z1 at its stationary law (folded).
-    held_x = ((C.mu - C.r + (s1 + s2) / 2) * tc - zl[:, None] * (1 - f2c)
-              - _temp_drift_exposure(C, Pm, xs[None, :], tc, 0.0, v1, zl[:, None], 0.0))
-    dx = _np.where(live, _np.take_along_axis(held_x, _np.clip(ix, 0, n - 1), axis=1), 0.0)
-    prem = _np.where(live, cc[_np.clip(ix, 0, n - 1)], 0.0)
+    # short call's E_P - E_Q (_temp_drift_exposure), the components known at the start.
+    dx_g = ((C.mu - C.r + (s1 + s2) / 2) * tc - drag
+            - _temp_drift_exposure(C, Pm, Xg, tc, Z1g, 0.0, Z2g, 0.0))
+
+    def lay(g):
+        return _np.where(live, _np.take_along_axis(_np.broadcast_to(g, shape), cell, axis=2), 0.0)
+
+    p_ex, cost_ex, depth_ex, dx = lay(p_g), lay(cost_g), lay(depth_g), lay(dx_g)
+    appr = _np.where(live, m_bar - drag / tc, 0.0)
+    prem = _np.where(live, cc[cell], 0.0)
+    xstate = _np.where(live, (ix + 0.5) * h, 0.0)
     basis = _np.where(live, _np.exp(xstate), 0.0)
-    c, sc = -Mc, sqrt(Vy)
+
+    # The permanent step: y' = y - dQ, dQ ~ N(Mc, sp2 tc), DepthWalk's kernel and reach.
+    c, sc = -Mc, sqrt(sp2 * tc)
     D = int(ceil((6.0 * sc + abs(c)) / h))
     kern = _np.array([N((d * h + h / 2 - c) / sc) - N((d * h - h / 2 - c) / sc)
                       for d in range(-D, D + 1)])
     kern[kern <= 1e-13] = 0.0                       # DepthWalk's rule, so the limit is exact
+    nfft = 1 << int(ceil(log(ny + 2 * D + 1, 2)))
+    kern_f = _np.fft.rfft(kern, nfft)
 
-    # The entry: (x0, Z2) at assignment, Z1 integrated out.  (R_p, Z1, Z2) at the week's
-    # end are jointly Gaussian from a stationary sale; R_p = ln k - x0 < ln k.
+    def step(U):
+        if n1 * n2 == 1:                              # the constant walk's own arithmetic
+            conv = _np.convolve(U[0, 0], kern)[D:D + ny][None, None, :]
+        else:
+            conv = _np.fft.irfft(_np.fft.rfft(U, nfft, axis=2) * kern_f, nfft, axis=2)[:, :, D:D + ny]
+        U = _np.tensordot(T1, conv, axes=([0], [0]))                       # (l1', l2, a)
+        return _np.tensordot(T2, U, axes=([0], [1])).transpose(1, 0, 2)    # (l1', l2', a)
+
+    # The entry: (x0, Z1, Z2) at assignment.  (R_p, Z1, Z2) at the week's end are jointly
+    # Gaussian from a stationary sale, R_p = ln k - x0 < ln k; Z2 given R_p, then Z1 given
+    # both, each laid on its nodes' cells.
     c1, c2 = v1 * (1 - f1p), v2 * (1 - f2p)          # Cov(R_p, Z_i at expiry)
-    x0 = xs
-    r = lnk - x0
+    r = lnk - xs
     w_r = _np.exp(-(r - Mp) ** 2 / (2 * Vp))         # the density of R_p, up to a constant
-    if nz > 1:
-        mz = c2 * (r - Mp) / Vp                        # Z2 | R_p
-        sz = sqrt(v2 - c2 * c2 / Vp)
-        cdf = _ncdf_v((edges[None, :] - mz[:, None]) / sz)
-        pz = _np.diff(cdf, axis=1)                     # (n, nz)
-        det = Vp * v2 - c2 * c2                        # Z1 | (R_p, Z2)
-        b_r, b_z = c1 * v2 / det, -c1 * c2 / det
-        E1 = b_r * (r - Mp)[:, None] + b_z * zl[None, :]
-        Var1 = v1 - c1 * b_r * c1
+    if n2 > 1:
+        e2 = _np.concatenate(([-_np.inf], (z2[:-1] + z2[1:]) / 2, [_np.inf]))
+        mz = c2 * (r - Mp) / Vp
+        pz = _np.diff(_ncdf_v((e2[None, :] - mz[:, None]) / sqrt(v2 - c2 * c2 / Vp)), axis=1)
     else:
         pz = _np.ones((n, 1))
-        E1 = (c1 * (r - Mp) / Vp)[:, None] if v1 > 0 else _np.zeros((n, 1))
-        Var1 = v1 - c1 * c1 / Vp
-    W = w_r[:, None] * pz
-    W = W / W.sum()                                   # (n x0 cells, nz nodes), per lot
-    meanR1 = Mc + (f1c - 1) * E1 + (f2c - 1) * zl[None, :]
-    V1y = sp2 * tc + (f1c - 1) ** 2 * Var1 + v1 * (1 - f1c * f1c)
-    V1R = V1y + v2 * (1 - f2c * f2c)
-    X0 = _np.broadcast_to(x0[:, None], W.shape)
-    p1, cost1, depth1 = exit_stats(X0, meanR1, V1R)
-    drag1 = E1 * (1 - f1c) + zl[None, :] * (1 - f2c)      # the components' pull, period 1
-    held1 = ((C.mu - C.r + (s1 + s2) / 2) * tc - drag1
-             - _temp_drift_exposure(C, Pm, X0, tc, E1, Var1, zl[None, :], 0.0))
-    seq = {"surv": [1.0], "prem": [float(W.sum(axis=1) @ cc)],
-           "basis": [float((W * _np.exp(X0)).sum())], "exitcost": [float((W * cost1).sum())],
-           "exits": [float((W * p1).sum())], "depth": [float((W * X0).sum())],
-           "exitdepth": [float((W * depth1).sum())],
-           "appr": [float((W * (m_bar - drag1 / tc)).sum())],
-           "dx": [float((W * held1).sum())]}
+    det = Vp * v2 - c2 * c2 if n2 > 1 else Vp
+    b_r = c1 * (v2 if n2 > 1 else 1.0) / det
+    b_z = -c1 * c2 / det if n2 > 1 else 0.0
+    if n1 > 1:
+        E1 = b_r * (r - Mp)[:, None] + b_z * z2[None, :]                   # (n, n2)
+        Var1 = v1 - c1 * b_r
+        e1 = _np.concatenate(([-_np.inf], (z1[:-1] + z1[1:]) / 2, [_np.inf]))
+        p1 = _np.diff(_ncdf_v((e1[None, None, :] - E1[:, :, None]) / sqrt(Var1)), axis=2)
+    else:
+        p1 = _np.ones((n, n2, 1))
+    W = w_r[:, None, None] * pz[:, :, None] * p1      # (x0 cell, l2, l1)
+    W = (W / W.sum()).transpose(2, 1, 0)              # (l1, l2, x0 cell), per lot
+    U = _np.zeros((n1, n2, ny))
+    for i1 in range(n1):
+        for i2 in range(n2):
+            U[i1, i2, i1 + i2:i1 + i2 + n] = W[i1, i2]
 
-    # The first step, source by source: y1 = y0 - Mc - (f1c - 1) E1 - xi1, then Z2 by T.
-    sd1 = sqrt(V1y)
-    shifts = -Mc - (f1c - 1) * E1                     # (n, nz): y1 - y0's mean, per source
-    band = int(ceil((6.0 * sd1 + float(_np.abs(shifts).max())) / h))   # DepthWalk's reach
-    Y = _np.zeros((nz, ny))
-    offs = _np.arange(-band, band + 1)
-    for li in range(nz):
-        a0 = _np.arange(n) + li                       # y0's cell: x0 cell i, node l -> i + l + L
-        shift = shifts[:, li]
-        dst = a0[:, None] + offs[None, :]
-        lo = ((offs[None, :] - 0.5) * h - shift[:, None]) / sd1
-        hi = ((offs[None, :] + 0.5) * h - shift[:, None]) / sd1
-        step = _ncdf_v(hi) - _ncdf_v(lo)
-        step[step <= 1e-13] = 0.0
-        wgt = step * W[:, li][:, None]
-        ok = (dst >= 0) & (dst < ny)
-        _np.add.at(Y[li], dst[ok], wgt[ok])
-    U = T.T @ Y
-    escaped = float(U[above].sum())
-    U = _np.where(live, U, 0.0)
-
-    for j in range(1, j_max):
+    seq = {key: [] for key in ("surv", "prem", "basis", "exitcost", "exits", "depth",
+                               "exitdepth", "appr", "dx")}
+    escaped = 0.0
+    for j in range(j_max):
         S = float(U.sum())
         seq["surv"].append(S)
         seq["prem"].append(float((U * prem).sum()))
@@ -2289,8 +2321,7 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         seq["dx"].append(float((U * dx).sum()))
         if S < eps and j >= min_steps:
             break
-        conv = _np.stack([_np.convolve(U[li], kern)[D:D + ny] for li in range(nz)])
-        U = T.T @ conv
+        U = step(U)
         escaped += float(U[above].sum())
         U = _np.where(live, U, 0.0)
 
@@ -2321,12 +2352,50 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         "E[J]": EJ, "E[prem]": Eprem, "E[basis]": Ebasis, "E[exitcost]": Ecost,
         "P[exit]": Eexits, "ratio": (r_s, r_p, r_b), "escaped": escaped,
         "h": h, "x_max": x_max, "q(x0)": 1 - seq["surv"][1] if len(seq["surv"]) > 1 else float("nan"),
-        "temp": C.temp,
+        "temp": C.temp, "nodes": (n1, n2),
         "entry": {"k": k, "p": C.p_star, "x0": put["x0"], "c_p": c_p,
                   "mark": k - 1.0 + put["d"], "d": put["d"],
                   # the short put's E_Q - E_P, from a sale at a stationary state
                   "dx": float(_temp_drift_exposure(C, Pm, lnk, tp, 0.0, v1, 0.0, v2, put=True))},
     }
+
+
+TEMP_VERSION = 1                # the walk's cache; raise it whenever _temp_walk's output moves
+TEMP_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "data", "temp")
+_TEMP_MEMO = {}
+
+
+def _temp_walk_cached(C, h, x_max, j_max, eps, min_steps):
+    """_temp_walk from the cache under data/temp/, or run and cached there: keyed by every
+    field of the Config and the walk's arguments, and by TEMP_VERSION.  A walk at the near
+    grid's finer step takes minutes, and every figure of the variant reads one."""
+    import hashlib
+    import json
+    from dataclasses import asdict
+    key = dict(asdict(C), h=h, x_max=x_max, j_max=j_max, eps=eps, min_steps=min_steps,
+               version=TEMP_VERSION)
+    key.pop("label", None)
+    text = json.dumps(key, sort_keys=True)
+    if text in _TEMP_MEMO:
+        return _TEMP_MEMO[text]
+    path = os.path.join(TEMP_CACHE, "walk-" + hashlib.sha1(text.encode()).hexdigest()[:12]
+                        + ".json")
+    out = None
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            held = json.load(f)
+        if held.get("key") == json.loads(text):
+            out = held["occ"]
+            out["ratio"] = tuple(out["ratio"])
+            out["nodes"] = tuple(out["nodes"])
+    if out is None:
+        out = _temp_walk(C, h, x_max, j_max, eps, min_steps)
+        os.makedirs(TEMP_CACHE, exist_ok=True)
+        with open(path + ".tmp", "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"key": json.loads(text), "occ": out}, f)
+        os.replace(path + ".tmp", path)
+    _TEMP_MEMO[text] = out
+    return out
 
 
 def temp_delta_excess(C, occ, horizon=None):
