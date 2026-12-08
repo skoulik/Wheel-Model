@@ -824,6 +824,17 @@ are drafted rather than be discovered afterwards.
   Chan's (2003) no-news reversal. The first-week bounce is larger after earnings, but not
   distinguishably so.
 
+  **The aristocrat index takes most of the multi-month part** (2026-12-08, the same note). Each
+  lot's beta comes from the year before entry. Against SPY or NOBL, the market's share of the fall
+  into assignment is about zero at the median, so few assignments here come from market-wide
+  falls. There are three plunge episodes: March 2026 (both), September 2026 (NOBL alone) and
+  November 2026 (SPY alone). Lots entered in one rebound hardest, mostly with the index, and they
+  are two or three V-shaped episodes rather than ten draws. Net of beta × NOBL, the excess after
+  the first week is **+18 points (90% CI +4 .. +35)**, against +45 over the names' own drift and
+  +27 net of SPY. Much of the multi-month part is the aristocrat style recovering from its own
+  dips, twice in 2026. That is the regime, and a model cannot assume it. Every plunge in the
+  sample came back; P8 and III-2 wait for one that does not.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
