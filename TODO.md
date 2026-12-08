@@ -37,14 +37,16 @@ anchor) and the generated reproduction table (`sections/99-reproduction.md`, pro
 `python -m examples --appendix`, never edited by hand). A third, the volatility process's
 estimation (`sections/96-volatility.md`), was written on 2026-11-24 and awaits its review
 (II-42). Part I is written bar two stubs; **Part II is closed bar II-38 to II-42** —
-thirty-six of its items are in `DONE.md`, the latest II-32, II-34 and II-35 on 2026-11-24;
-**Part III and Part IV are unwritten**, and between
+thirty-six of its items are in `DONE.md`, the latest II-32, II-34 and II-35 on 2026-11-24 — and
+since 2026-12-08 it carries a second variant beside the constant-σ spine, the temporary
+components of a price that partly comes back (III-1, written into §06, §07, §09 and §10 in
+`4e88859`); **Part III and Part IV are unwritten**, and between
 them they are still the bulk of what is left besides those stubs and the assembly work.
 
 | part | files | state |
 |---|---|---|
 | I. Setup | 00 notation · 01 abstract · 02 introduction · 03 prior-work · 04 strategy | written, except 01 and 03 (stubs) |
-| II. One asset | 05 entry · 06 depth-process · 07 holding-time · 08 inventory · 09 returns · 10 stability · 11 constrained | **written**; open: II-38 and II-39, the follow-ups to §09's published betas, now steps of II-40's plan; II-40, changing volatility and jumps in the model, now carried by `model.py` with the sections to revise (`drafts/2026-11-21-moving-volatility-plan.md`, `drafts/2026-11-22-model-moving-volatility-plan.md`); II-41, the index's removals from S&P's own record, for II-40's step 2. Every section carries its citations; §09 went from none to eight on 2026-08-05 |
+| II. One asset | 05 entry · 06 depth-process · 07 holding-time · 08 inventory · 09 returns · 10 stability · 11 constrained | **written**; open: II-38 and II-39, the follow-ups to §09's published betas, now steps of II-40's plan; II-40, changing volatility and jumps in the model, now carried by `model.py` with the sections to revise (`drafts/2026-11-21-moving-volatility-plan.md`, `drafts/2026-11-22-model-moving-volatility-plan.md`); II-41, the index's removals from S&P's own record, for II-40's step 2. The temporary components (`Config.temp`, III-1) are written in; their live comparison is §14's (IV-1). Every section carries its citations; §09 went from none to eight on 2026-08-05 |
 | III. Many assets | 12 portfolio · 13 correlation | **do not exist** |
 | IV. Reality | 14 verification · 15 live-account · 16 outlook | **14 and 15 do not exist**; the outlook is a stub, on disk as `15-outlook.md` |
 
@@ -61,9 +63,16 @@ check, to be read against the section — the day its anchor appears. Those cros
 broken until Parts III and IV land, and that is the assembly-time deadline. `sec:correlation` has no link yet; §02's portfolio
 item promises it in words, registered through that item's anchor.
 
-The two missing Part IV sections are **writing tasks, not modelling ones**: everything they report
-is already measured, in `drafts/2026-07-27-discrepancy-catalogue.md` and the five scripts behind
-it (`prices.py`, `live_ledger.py`, `model_vs_live.py`, `iv_panel.py`, `selection_fit.py`).
+The two missing Part IV sections are **no longer only writing tasks** (2026-12-09). §14 owes
+measurements first: IV-10's coverage figure in a script, Little's law on the ledger, W(H) at the
+live window, the model's median at the account's parameters, the cost-basis ledger's residual
+in the pricing world, the single-name distribution of I, and the temporary components against
+the live lots. They are listed in IV-1 and planned in
+`drafts/2026-12-09-verification-section-plan.md`, whose decisions A–F are open. The live figures
+come from the scripts in `drafts/tranche-record.md`'s command list (`prices.py`,
+`market_regime.py`, `analyze_statement.py`, `live_ledger.py`, `model_vs_live.py`,
+`selection_fit.py`, `iv_panel.py`, `per_name_spine.py`), rerun at every tranche.
+`drafts/2026-07-27-discrepancy-catalogue.md` is history now, its figures six tranches old.
 
 ---
 
@@ -945,8 +954,8 @@ are drafted rather than be discovered afterwards.
     convexity); §07's paragraph on holding; §09's "A second answer: falls that come back", the
     selection against the same capital in the stock, its closing made conditional on one σ;
     §10's boundaries in permanent variance.
-  - **Open:** step 7, §14's live comparison (with IV-1): the model's held-lot excess beside the
-    live lots', and the delayed reversal and post-earnings continuation as documented limits.
+  - **Open:** step 7, §14's live comparison, now carried by IV-1 (2026-12-09) with the rest of
+    §14, whose plan it is part of.
 
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
@@ -1220,6 +1229,16 @@ live data, not only simulation.
   article's 8-week median while the model run at the account's own measured parameters gives a
   much shorter figure, which is two errors cancelling and must not be quoted as agreement.
 
+  **The puzzle the post-entry drift leaves, which the temporary components deepen** (2026-12-09).
+  Live lots rise fast after entry, yet they survive longer early on than the model's: 70% are
+  still held at 30 days against 47%. The temporary components shorten holding further, the mean
+  from 2.10 to 1.52 years at the running example, so they explain the excess drift and move T5
+  the wrong way. The candidates are the ones III-1 named:
+  - calls struck above the basis, 24% of the calls open on held weekdays;
+  - the first call's lag after assignment, a median 3 days;
+  - the survival comparison's clock, S(30 d) against the model's first 25-day period.
+  T5 has to face this rather than report the misfit alone.
+
   **The "about 31 d" this bullet used to carry is withdrawn rather than restated** (2026-09-07).
   It had no script behind it and the parameters it was computed at have since moved four times —
   the seventh tranche left the pooled σ at 35.5% and the realised drift at +41.9%, both measured
@@ -1244,16 +1263,14 @@ live data, not only simulation.
 - **The two internal checks:** the grid-free Monte Carlo (`mc_holding.py`) that proves the
   extrapolated stationary figures, and the **Q-world no-arbitrage identity** — run at ν_Q with
   Q-priced premiums, expected excess return over r must vanish up to the dividend-withholding
-  leak; it holds to 8 bp at 30y and under 20 bp at every horizon, and it has already caught one
-  real omission. This is the settled decision the restructure owed the article a theorem for.
-  **What the leftover residual is, is open** (from II-2, 2026-07-28). It is *not* the Track C
-  overcharge on collateral, which was this item's previous claim: the residual is positive
-  (+17.5/+12.6/+7.9 bp at Standard's 5/10/30y) where that argument predicts negative
-  (−16.0/−11.3/−6.7), and at Conservative it reads +2.3 bp against a predicted −31.5. The clue
-  worth chasing is that Q-world `econ_pnl` exceeds r·E[I] − leak by ≈ **0.0020 per arrival** in
-  both regimes at every horizon — a per-lot term, not a capital-proportional one. Either
-  identify it or state the residual as numerical tolerance and say so; do not attribute it to
-  the collateral.
+  leak. This is the settled decision the restructure owed the article a theorem for. **It is
+  exact now** (2026-12-09: the residual this bullet carried as open since II-2, +17.5/+12.6/+7.9bp
+  at Standard's 5/10/30y, closed with II-34 and II-35). Since then it and its real-world twin
+  hold to 0.01bp at 1, 5, 10 and 30 years in both regimes, on the moving-volatility lattice and
+  under the temporary components, and `verify_examples.py` checks them. Between them they caught
+  four omissions: the call-away giveaway, exits measured at the exit price, and a window's open
+  calls and the account's uncredited cash. §14 states the identity as exact, and says that the
+  cost-basis ledger fails it, with a figure (below).
 - **Claim only the aggregates.** q(x)'s two deepest bins hold 47 and 30 units, and T1's
   buckets are no firmer, so no bucket-level claim should be reintroduced.
 
@@ -1351,6 +1368,39 @@ live data, not only simulation.
   `wheel_sim.py` checks that the ledger adds up, not that its terms are the right terms. They also
   benchmark against a **delta-adjusted** index (long 1 − Δ, the remainder at LIBOR), which is
   Track B's logic arrived at independently and is worth saying beside it.
+- **The temporary components against the live lots** (step 7 of
+  `drafts/2026-12-08-model-temporary-components-plan.md`, moved here from III-1 on 2026-12-09).
+  It has three rungs, each split into first week and afterwards, and into earnings and no news:
+  - **the model at the running example, entries untimed:** a held share runs +2.3 points a year
+    ahead of its drift in its first four weeks and +0.4 at two years. That is at σ = 20%, and
+    the excess scales about as σ;
+  - **the theory on each lot's own pre-entry path:** the Kalman filter of III-1's step 2, moved
+    from the private draft into `code/reversion.py --live`;
+  - **what was realised.**
+  Then the two documented limits, the delayed reversal and post-earnings continuation, and the
+  expiry-pressure test. The no-news remainder goes to §15 as a measured number, selection or
+  regime, without deciding which.
+
+  **Label it as explanation, not a test.** The variant was built after these lots were seen,
+  because of them, even though its parameters come from the calibration universe's returns and
+  nothing from the lots. Its agreement with them is therefore not evidence for it, and §14 says
+  so where it presents the rungs. The pre-registered predictions stay scored against the
+  constant model at freeze (IV-4).
+- **The promises §14's anchor calls in.** Each falls due the day `{#sec:verification}` appears
+  (`sections/claims.tsv`), and each must be kept or reworded:
+  - §00, the economic ledger's no-arbitrage "used as a test": the bullet above;
+  - §07, the extrapolated holding figures "against a simulation of the same walk that uses no
+    grid at all": `mc_holding.py`;
+  - §08, "what the single-name distribution actually looks like": the simulated distribution of
+    I on one stock against the Poisson that independence would give, from `wheel_sim.py`, with a
+    scenario that prints it if none does;
+  - §09, the consistency test "which the cost-basis version fails": the cost-basis ledger's
+    residual in the pricing world, to be computed;
+  - §09, the published-beta comparison repeated "on the index's own history": `bxm_real.py`, its
+    data in `data/market/`;
+  - §00's γ_p row, "how close a real broker's credit comes to r is measured in the verification
+    section". This cannot be kept: the statements post interest but carry no balances, and the
+    account borrows. The lean (plan, decision E) is to reword §00 and drop the promise.
 
 **IV-2. Write §15, the live account** (`{#sec:live}`, was #20). The ledger and its verdict.
 **Lead with the ledger gap, not the return.**
@@ -1414,6 +1464,13 @@ live data, not only simulation.
   overlay "earned nothing distinguishable from zero" — no longer holds as written. The misdated
   cache had the lean seven to ten points weaker and the excess 2.2 to 2.8 points less negative;
   quote only corrected figures.
+
+  **Decide the fallback wording before the next tranche, not after it** (added 2026-12-09). If
+  the interval's upper end crosses zero, three sections' claim fails as written: §02, §04 and
+  §09's "earned nothing distinguishable from zero". Settle now, before the data, what they then
+  say, and what §15 says about a sign established on twenty months of one book in one regime.
+  Choosing the words after seeing the figure is the choice the pre-registration exists to
+  prevent. This is due before the December statement is ingested, ahead of §15 itself.
 
   **Present the width as a property of the object, not of the sample** (harvest H7, folded in
   2026-08-01). A twenty-two-point interval over nineteen months reads as an apology for a short
@@ -1890,6 +1947,13 @@ motive — a lot fifteen points down carries a call worth one basis point, so an
 reason to write it — and the model has no room for the state, since every lot in it faces a call
 every period by construction.
 
+**Measured once, not yet in code** (2026-12-09). III-1's per-name work found a call open on
+**96%** of held weekdays at the seventh tranche: 61% of those calls were struck at the basis,
+24% above and 15% below. So the attribution very likely stands. But that figure was computed in
+the session, with no script behind it, so it cannot be rerun at a tranche. The work below is
+still owed, now as putting that computation into `analyze_statement.py` or `model_vs_live.py`.
+What follows is the item as opened.
+
 **Nothing in the code can currently tell the two apart.** `analyze_statement.py` has no
 call-coverage column; the crude arithmetic available (238 call positions at 21 d median tenor
 against 5,463 lot-days) suggests coverage is high but not complete, and crude arithmetic is exactly
@@ -1938,6 +2002,43 @@ data in a rising market tests "the selection edge shrinks when dips stop recover
 accumulated window is a rally on the market rule (+12.7%/yr). The book rule's two drawdowns each
 lasted one month: `USD4`, which the next month undid, and `USD6`, the first month both rules call
 a drawdown (−2.21% on the S&P 500). That is the limitation the record exists to outlast.
+
+**A name that leaves the market needs a terminal return, chosen by how it leaves** (added
+2026-12-09). AES was taken private for $15.00 a share in cash:
+- **the deal:** a leak on 2025-07-08 (AES rose 19.8% the next session), agreed on 2026-03-02
+  (−17.8% that day, the price being below the market's), and closed before the open on
+  2026-12-02. AES's last session was therefore 2026-12-01;
+- **its price series:** Yahoo still carries bars dated 12-03 and 12-04, flat at 15.04.
+
+After a name's last bar, `prices.Series.adj_on_or_before` returns the same close on both days of
+every later step. So `live_ledger.universe_benchmark` and `market_regime`'s book rule would hold
+AES at a 0% return for the rest of any window, a silent drag of 1/110 on the basket. The right
+treatment depends on how a name leaves:
+- **a cash takeover:** a terminal return from the last close to the consideration, booked on
+  the closing day (15.04 → 15.00 for AES, beside the stub dividend of 0.06369 paid on 12-01).
+  Then the name leaves the basket, which in a daily equal-weighted basket is the same as
+  reinvesting the proceeds across the rest;
+- **a stock merger:** into the acquirer at the exchange ratio, or out at the implied value;
+- **a failure** (a delisting to OTC, a bankruptcy): the delisting return, which is where
+  survivorship bites. By Sergei's rule (2026-12-08) it counts only for a current-universe
+  aristocrat that stops being one, and AES is not one of the 68.
+
+In every case the bars after the last session are dropped. A table of exits beside `prices.py`
+(symbol, last session, how, consideration) would carry this. The December ingest is the first
+window to reach past 2026-12-01, so the treatment is decided there.
+
+**A name under a cash offer is not a diffusion.** From the announcement to the close AES traded
+near the deal price, carrying the risk of the deal breaking rather than a volatility.
+- **The live units are untouched.** The account traded AES only in June and July 2025, before
+  the leak, except one put written on 2025-07-07, which spanned it and expired.
+- **The basket is affected.** It kept AES for nine months at a near-zero return.
+- **So is any per-name measure over the window**, such as AES's σ or its whole-window drift in
+  `per_name_spine.py`: it mixes the two deal days and the pinned months with the stock's own
+  behaviour.
+
+The lean is to keep a target in the basket to the close, as an index does, since that is what
+holding the universe would have earned, and to leave it out of per-name estimates from the leak.
+The price cache's second source is INF-10.
 
 **One thing to know before scoring.** Appendix A's restated P11 baseline of 56 d cannot be
 reproduced by today's code: the same pre-tranche corpus now gives a Kaplan–Meier median of
@@ -2127,3 +2228,32 @@ read per open lot per week.
     written.
 - **What would still pay:** vectorizing the wheel's per-lot bookkeeping across paths, a
   rewrite. Left open, to be weighed if a batch ever needs it.
+
+**INF-10. A second price source** (added 2026-12-09, Sergei: "the situation could keep repeating
+with other names, so we'd need a backup data source"). `prices.py` reads Yahoo alone, and Yahoo
+has failed it three ways:
+- **It withdrew AES's and KVUE's daily bars when they left the market**, serving one bar. For
+  AES this lasted at least 2026-12-04 to 2026-12-08; on 2026-12-09 its full daily history from
+  2018 was served again. `prices.merge()` guards a cached history against erasure. It cannot
+  restore a history that was never cached, or survive a change in how Yahoo treats scripted
+  clients: `prices.py` sends a bare browser User-Agent, which Yahoo has tolerated so far.
+- **It serves bars after trading stopped.** AES's take-private closed before the open on
+  2026-12-02, and Yahoo carries bars dated 12-03 and 12-04 (IV-4).
+- **It misdated half of every year's bars** (2026-11-05). A Saturday among the cached dates
+  found it, and nothing else would have.
+
+**Candidates.** Each needs an account and an API key, and which address registers it is Sergei's
+to say:
+- **Massive** (Polygon.io until its rebrand): a free plan with end-of-day bars, 5 calls a
+  minute and 2 years of history. It keeps delisted tickers' history, marked inactive
+  (`active=false`). Two years would have covered the whole of AES's rebuild.
+- **Tiingo:** a free tier with long history. Whether that tier serves delisted tickers is
+  unconfirmed; test it on a known one.
+- **EODHD:** delisted tickers in every package. Its free tier's limits are to check.
+- **Paid and survivorship-free:** Sharadar (Nasdaq Data Link), Norgate, CRSP.
+- **Ruled out:** Stooq now puts a JavaScript browser check in front of its CSV downloads, and
+  getting past a bot check is not something we do.
+
+**The lean:** Massive as the second source, read when Yahoo loses days or fails. At each ingest
+it is compared with Yahoo on every overlapping day, and any disagreement is reported rather than
+merged silently. Exits and halts come from the table IV-4 proposes, not from either feed.
