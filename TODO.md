@@ -842,6 +842,23 @@ are drafted rather than be discovered afterwards.
   and a temporary component. The first-week bounce leans to the earnings lots (+82%, borderline).
   Sergei wants both effects placed in the model by theory rather than fitted to the lots.
 
+  **Step 1, from returns alone** (2026-12-08, `drafts/2026-12-08-transient-component.md`). The
+  calibration universe is 68 aristocrats from 2005, with no wheel lots. Net of their own
+  equal-weight index:
+  - **No-earnings drifts down revert, slowly.** A 20-session drift down without earnings gives
+    back about 11–12% of itself over two to three months (90% CI +4 .. +22% at 63 sessions, the
+    2008–09 and 2020 crises excluded).
+  - **Earnings drifts and single-day shocks do not.**
+  - **The temporary share is sizeable.** The residual variance ratio is about 0.78 at six months.
+
+  That is the temporary component the theory needs, with the sign of the news split. Its size
+  accounts for perhaps a fifth of the live no-news excess, a rough figure not matched lot by
+  lot. Nothing in the universe reverts within a week, so the live first-week bounce needs
+  another mechanism; price pressure at option expiry is the untested candidate. The theory's
+  literature is catalogued in the bibliography as [P] reads: Fama & French (1988), Poterba &
+  Summers (1987), Lo & MacKinlay (1988), Campbell, Grossman & Wang (1993) and Llorente et al.
+  (2002).
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
