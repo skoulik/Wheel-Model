@@ -62,6 +62,17 @@ world it is the book's delta times mu - r less the leak, each option's delta
 taken through the price and through the volatility the price moves.  Off
 (Params.vol_fitted False), nothing is kept and nothing is drawn.
 
+`--scenario temporary` gives the price the two temporary components of TODO III-1
+(drafts/2026-12-08-model-temporary-components-plan.md): the log price is a permanent
+random walk plus two Ornstein-Uhlenbeck components, every shock independent, each
+stepped exactly between event dates and the fast one never folded, as model.py's walk
+folds it.  The put is struck from the week's unconditional law, so p* stays the
+long-run assignment rate, and options are priced at sigma, the diffusion coefficient.
+The shares' appreciation is booked as what the ledger books, the stock's conditional
+expected return accrued at the price ruling, integrated exactly over each interval
+from the components' bridge.  Off (Params.temp False), nothing is kept and nothing is
+drawn.
+
 Dividends under the total-return convention: mu is the asset's TOTAL expected
 return, the price drifts at mu - delta, held lots accrue delta_net =
 delta*(1 - withholding) per year of holding (reported as a separate Track A
@@ -78,7 +89,7 @@ Stdlib only, but for fittedvol's tables, which fairprice.py builds with numpy.
 Run:  python code/wheel_sim.py
     [--scenario base|dividends|stress|sweep|validate|dollars|constrained|stochvol|
                 fittedvol|earnterm|magnitudes|
-                constrainedvol|all]
+                constrainedvol|temporary|all]
 """
 
 import argparse
@@ -86,11 +97,12 @@ import heapq
 from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass
-from math import exp, log, pi, sqrt
+from math import exp, log, pi, sqrt, tanh
 
 from model import (Config, N, bs_call, bs_put, entry_law, expected_drop,
                    k_star_drift, pmap)
 import random
+from statistics import NormalDist
 import volprocess as VP
 
 # Event priorities at equal timestamps: settle expiring options first, then
@@ -182,6 +194,13 @@ class Params:
     # two are compared like with like (Sergei, 2026-11-22: option b).  Off, nothing changes.
     daily_barrier: bool = False
     record_gaps: bool = False  # keep each assignment's gap 1 - S/K (d's tail)
+    # -- the temporary components (--scenario temporary, TODO III-1): shares of the
+    # name-specific variance and half-lives in sessions, as model.Config's.  Off, nothing
+    # is kept and nothing is drawn.
+    temp: bool = False
+    temp_idio: float = 0.678
+    temp_fast: tuple = (0.140, 5.0)
+    temp_slow: tuple = (0.150, 63.0)
 
     def __post_init__(self):
         if self.cadence is None:
@@ -198,6 +217,24 @@ class Params:
         self.sv_var = self.sv_eta**2 / (2 * self.sv_kappa)   # stationary var of log-vol
         if self.sv_eta > 0 and (len(self.regimes) > 1 or self.equity != float("inf")):
             raise ValueError("changing volatility is single-regime and unconstrained only")
+        if self.temp:
+            if (len(self.regimes) > 1 or self.sv_eta > 0 or self.vol_fitted
+                    or self.equity != float("inf") or self.daily_barrier or self.book_delta):
+                raise ValueError("the temporary components are single-regime, constant "
+                                 "sigma and unconstrained only")
+            # The components in continuous time, as model.py has them -- the calibration's
+            # mapping from measured shares, not its machinery: model._temp_params.
+            import model
+            tp_ = model._temp_params(as_config(self))
+            self.temp_comps = (tp_["fast"], tp_["slow"])
+            self.temp_sp2 = tp_["sp2"]
+            # The put's strike from the week's unconditional law (decision C): a sale at a
+            # stationary state sees a Gaussian log return over the week.
+            m_ = self.mu - self.delta
+            mean = (m_ - self.temp_sp2 / 2) * self.tau_p
+            var = self.temp_sp2 * self.tau_p + sum(2 * v * (1 - exp(-kap * self.tau_p))
+                                                   for kap, _, v in self.temp_comps)
+            self.temp_k = exp(mean + sqrt(var) * NormalDist().inv_cdf(self.p_star))
         if self.vol_fitted:
             if len(self.regimes) > 1 or self.sv_eta > 0:
                 raise ValueError("the fitted process is single-regime")
@@ -289,6 +326,10 @@ class Agg:
         # channel's share, measured on the same dates without noise of its own.
         self.delta_px_sum = 0.0
         self.gaps = []             # 1 - S/K at each assignment, with Params.record_gaps
+        # The held shares' appreciation, per unit of the price ruling as it accrues: the
+        # lot count times the integral of the stock's conditional expected return, under
+        # the temporary components only (elsewhere it is m per lot-year, lot_time * m).
+        self.appr = 0.0
         # Why a lot leaves when it does, under a changing volatility: the
         # volatility at its assignment over that at its put's sale, summed
         # over assignments, and how many lots reached their first call
@@ -385,6 +426,7 @@ class Agg:
                 "dividends", "cap_sum", "cap_n", "mvcap_sum", "acq_loss",
                 "giveaway", "acq_loss_d", "giveaway_d", "prem_float", "coll_int", "lot_time",
                 "open_put", "open_call", "delta_sum", "dcap_sum", "kf_sum", "delta_px_sum",
+                "appr",
                 "vol_rise", "first_n",
                 "first_exit",
                 "paths", "sales", "blocked", "withdrawn", "ps_t",
@@ -476,6 +518,34 @@ def advance_sv(S, h, t0, t1, P, rng):
         S *= exp((rg.mu - P.delta - s * s / 2) * dt + s * sqrt(dt) * z1)
         h = h * decay + h_sd * (rho * z1 + rho_c * z2)
     return S, h
+
+
+def advance_temp(S, z, t0, t1, P, rng):
+    """The price and the temporary components z = [Z1, Z2], stepped exactly to t1, and
+    the integral over [t0, t1] of the stock's conditional expected price return,
+
+        mu_t - delta = m + (s1^2 + s2^2)/2 - kappa1 Z1_t - kappa2 Z2_t,
+
+    which is what a held share appreciates by per unit of the price ruling as it
+    accrues.  The permanent part is a Gaussian step; each component an exact AR(1)
+    step, e^(-kappa dt) z plus its own shock.  Over the interval the components'
+    integral is read from their bridge: given both ends, E[integral Z dt] =
+    (z_a + z_b) tanh(kappa dt / 2) / kappa, so the booked appreciation is exact in
+    expectation whatever the interval."""
+    dt = t1 - t0
+    if dt <= 1e-12:
+        return S, 0.0
+    m = P.mu - P.delta
+    sp2 = P.temp_sp2
+    lr = (m - sp2 / 2) * dt + sqrt(sp2 * dt) * rng.gauss(0.0, 1.0)
+    integral = m * dt
+    for i, (kap, s2, v) in enumerate(P.temp_comps):
+        f = exp(-kap * dt)
+        z_new = f * z[i] + sqrt(v * (1 - f * f)) * rng.gauss(0.0, 1.0)
+        lr += z_new - z[i]
+        integral += s2 / 2 * dt - (z[i] + z_new) * tanh(kap * dt / 2)
+        z[i] = z_new
+    return S * exp(lr), integral
 
 
 _FITTED = {}
@@ -591,6 +661,9 @@ def run_path(P, rng, agg, states=None, brng=None):
     sv = P.sv_eta > 0
     h = rng.gauss(0.0, sqrt(P.sv_var)) if sv else 0.0   # started stationary
     sig_now = P.regimes[0].sigma * exp(h - P.sv_var) if sv else P.regimes[0].sigma
+    # ---- the temporary components.  Off, nothing is kept and nothing is drawn.
+    tmp = P.temp
+    z_tmp = [rng.gauss(0.0, sqrt(v)) for _, _, v in P.temp_comps] if tmp else None
     # ---- the fitted process.  Off, nothing is kept and nothing is drawn.
     fv = P.vol_fitted
     if fv:
@@ -847,6 +920,9 @@ def run_path(P, rng, agg, states=None, brng=None):
                 S *= exp((rg_.mu - P.delta - rg_.sigma ** 2 / 2) * dd
                          + rg_.sigma * sqrt(dd) * rng.gauss(0.0, 1.0))
                 closes.append(S)
+        elif tmp:
+            S, a_ = advance_temp(S, z_tmp, t, te, P, rng)
+            agg.appr += len(lots) * a_
         else:
             S = advance(S, t, te, P, rng)
             if brng is not None and cap_open is not None and not dead:
@@ -930,6 +1006,8 @@ def run_path(P, rng, agg, states=None, brng=None):
                 # the fair price there: both from the tables.
                 kf, iv = tables.put(hf, hs, phase(5))
                 sig_iv = iv + P.iv_spread
+            elif tmp:
+                kf = P.temp_k
             else:
                 kf = k_star_drift(P.p_star, P.tau_p, sig_now, rg.mu - P.delta)
             K = kf * S
@@ -1252,7 +1330,9 @@ def as_config(P, label="sim"):
                   r=P.r, mu=P.mu, sigma=P.sigma, delta=P.delta,
                   withhold=P.withhold, iv_spread=P.iv_spread,
                   gamma_p=P.gamma_p, gamma_s=P.gamma_s, equity=P.equity,
-                  u_star=P.u_star, fin_spread=P.fin_spread, label=label)
+                  u_star=P.u_star, fin_spread=P.fin_spread, label=label,
+                  **(dict(temp="fitted", temp_idio=P.temp_idio, temp_fast=P.temp_fast,
+                          temp_slow=P.temp_slow) if P.temp else {}))
 
 
 def closed_forms(P):
@@ -2052,6 +2132,75 @@ SV_HALF_LIFE = 1.9 / 12
 SV_RHO_INDEX = -0.9
 
 
+def _temp_row(P, g):
+    """One run's ledger, component by component, per year of the window, from an Agg:
+    validate()'s, with the appreciation as booked rather than m per lot-year."""
+    per_yr = 1.0 / (g.paths * P.years)
+    inv = g.lot_time * per_yr
+    cap = P.gamma_p * g.kf_sum / g.puts + inv
+    row = {
+        # Every path's last put is sold on its end date and still open there: settled ones.
+        "assignment rate": g.assigned / (g.puts - g.paths),
+        "E[d]": g.d_sum / max(1, g.assigned),
+        "left at first expiry": g.first_exit / max(1, g.first_n),
+        "E[I]": inv,
+        "market capital": cap,
+        "premiums/yr": (g.prem_put + g.prem_call) * per_yr,
+        "dividends/yr": g.dividends * per_yr,
+        "cash interest/yr": (g.prem_float + g.coll_int) * per_yr,
+        "appreciation/yr": g.appr * per_yr,
+        "acq loss/yr": g.acq_loss_d * per_yr,
+        "call-away loss/yr": g.giveaway_d * per_yr,
+    }
+    pnl = (row["premiums/yr"] + row["dividends/yr"] + row["cash interest/yr"]
+           + row["appreciation/yr"] - row["acq loss/yr"] - row["call-away loss/yr"])
+    row["economic excess/yr"] = (pnl - P.r * cap) / cap
+    return row
+
+
+def temporary(args):
+    """The temporary components against model.py's walk, component by component (TODO
+    III-1, the plan's test 4).  The walk folds the fast component into the noise from a
+    lot's second call period and carries the slow one on nodes; here both are exact, so
+    the difference is the walk's approximations and the sampling.  Standard errors across
+    the batches each run is split into; `--years` sets the horizon (default 30)."""
+    import model
+    paths = args.paths or 3200
+    runs, jobs = [], []
+    for label, ps in (("Standard", 0.20), ("Conservative", 0.10)):
+        P = Params(p_star=ps, delta=0.025, years=args.years or 30.0, paths=paths,
+                   seed=args.seed, temp=True)
+        js = batch_jobs(P)
+        runs.append((label, P, len(jobs), len(jobs) + len(js)))
+        jobs += js
+    aggs = pmap(_batch, jobs)
+    for label, P, a, b in runs:
+        rows = [_temp_row(P, g) for g in aggs[a:b]]
+        whole = _temp_row(P, merge_all(aggs[a:b]))
+        C = as_config(P, label)
+        occ = model.occupation(C, "P")
+        x = model.economics(C, "P", occ, horizon=P.years)
+        ana = {
+            "assignment rate": x["p_real"], "E[d]": x["E[d]"],
+            "left at first expiry": occ["q(x0)"], "E[I]": x["I"],
+            "market capital": x["mv_capital"], "premiums/yr": x["premiums"],
+            "dividends/yr": x["dividends"], "cash interest/yr": x["cash_interest"],
+            "appreciation/yr": x["appreciation"], "acq loss/yr": x["acq_loss"],
+            "call-away loss/yr": x["call_away_loss"],
+            "economic excess/yr": x["econ_excess"],
+        }
+        nb = len(rows)
+        print(f"\n{'=' * 78}\nTEMPORARY COMPONENTS: {label}  ({P.paths} paths x "
+              f"{P.years:g}y in {nb} batches, seed {P.seed})\n{'=' * 78}")
+        print(f"{'quantity':>22} {'simulated':>11} {'s.e.':>9} {'model':>11} {'(sim-model)/se':>15}")
+        for key in whole:
+            vals = [r[key] for r in rows]
+            mean = sum(vals) / nb
+            se = sqrt(sum((v - mean) ** 2 for v in vals) / (nb - 1) / nb)
+            z = (whole[key] - ana[key]) / se if se > 0 else float("nan")
+            print(f"{key:>22} {whole[key]:>11.5f} {se:>9.5f} {ana[key]:>11.5f} {z:>+15.2f}")
+
+
 def _sv_row(P, g):
     """One run's betas, inventory and time in the window, from an Agg.
 
@@ -2537,7 +2686,8 @@ def main():
     ap.add_argument("--scenario", default="all",
                     choices=["base", "dividends", "stress", "sweep",
                              "validate", "dollars", "constrained", "stochvol",
-                             "fittedvol", "earnterm", "magnitudes", "constrainedvol", "all"])
+                             "fittedvol", "earnterm", "magnitudes", "constrainedvol",
+                             "temporary", "all"])
     ap.add_argument("--paths", type=int, default=None)
     ap.add_argument("--seed", type=int, default=20260722)
     ap.add_argument("--years", type=float, default=None,
@@ -2579,6 +2729,10 @@ def main():
 
     if args.scenario == "fittedvol":
         fittedvol(args)
+        return
+
+    if args.scenario == "temporary":
+        temporary(args)
         return
 
     if args.scenario in ("base", "all"):

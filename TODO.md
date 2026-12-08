@@ -917,8 +917,18 @@ are drafted rather than be discovered afterwards.
 
   **Built so far** (2026-12-08): `Config.temp` and its walk, at zero share the constant model to
   floating point; both exact tests, the real-world one as `model.temp_delta_excess`, holding to
-  about 1e-15 at every horizon. Next: the independent simulation, then the running example's
-  results.
+  about 1e-15 at every horizon; and `wheel_sim.py --scenario temporary`, the independent
+  simulation, both components exact.
+  - **The simulation rejects the fold.** At 30 years (Standard, 32,000 paths) the walk holds
+    1.6% more lots than the simulation and reads the excess 15bp low (13 standard errors). The
+    slow component alone agrees (0.2%, 0.3bp); the fast one alone, folded, does not (1.4%,
+    13.5bp).
+  - **Why:** folding treats each period's fast increment as fresh noise, so its variance piles
+    up period on period, where the true increments telescope. It also drops the repeated
+    selection: a lot still held at a call date is one whose fast component sat low, and that
+    comes back in the next period.
+  - **Open:** carry Z1 exactly as a second node dimension, or keep the fold as a disclosed
+    approximation (Sergei's call; decision B).
 
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
