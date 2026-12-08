@@ -1210,6 +1210,32 @@ def main():
               0.0, 1e-14)
         check("measured overshoot: disagreement",
               abs(fast["E[overshoot]"] - ref["E[overshoot]"]), 0.0, 1e-14)
+        # The daily census convolves on its own, past the walk's step.
+        edges = [0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]
+        fast = model.daily_census(STD, "P", edges, horizon=1.0, h=0.02)
+        try:
+            model._np, saved = None, model._np
+            ref = model.daily_census(STD, "P", edges, horizon=1.0, h=0.02)
+        finally:
+            model._np = saved
+        check("daily census: numpy vs. reference, largest disagreement",
+              max([abs(fast[0] - ref[0]), abs(fast[2] - ref[2])]
+                  + [abs(a - b) for a, b in zip(fast[1], ref[1])]), 0.0, 1e-14)
+
+    # ------------------------------------------------------------------
+    # TODO IV-10.  Read once a period, on the grid day before the exits leave,
+    # the daily census below the strike is the next period's start: the census
+    # depth_census integrates, to the walk's eps.  The drift is raised so that
+    # almost no mass is left at the period cap or past x_max, where the two
+    # are built to differ.
+    print("--- Structural: the daily census read once a period is the census ---")
+    edges = [0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]
+    fast_exit = model.replace(STD, mu=0.30)
+    _, day_bins, day_mean = model.daily_census(fast_exit, "P", edges, days=1, h=0.02)
+    grid_bins, grid_mean, _ = depth_census(fast_exit, "P", edges, h=0.02)
+    check("mean depth, relative", day_mean / grid_mean - 1.0, 0.0, 1e-8)
+    check("bins, largest disagreement",
+          max(abs(a - b) for a, b in zip(day_bins, grid_bins)), 0.0, 1e-8)
 
     # ------------------------------------------------------------------
     print("--- Structural: no-arbitrage in the Q-world, delta theory in the real one ---")

@@ -64,7 +64,7 @@ broken until Parts III and IV land, and that is the assembly-time deadline. `sec
 item promises it in words, registered through that item's anchor.
 
 The two missing Part IV sections are **no longer only writing tasks** (2026-12-09). §14 owes
-measurements first: IV-10's coverage figure in a script, Little's law on the ledger, W(H) at the
+measurements first: Little's law on the ledger, W(H) at the
 live window, the model's median at the account's parameters, the cost-basis ledger's residual
 in the pricing world, the single-name distribution of I, and the temporary components against
 the live lots. They are listed in IV-1 and planned in
@@ -516,7 +516,8 @@ wrote it.*
 One item was opened here after that and is no longer in this part. **II-31**, opened 2026-08-21
 against §07's reading of the live account's above-strike lot-time, moved to **IV-10** on
 2026-08-26: §07's live paragraph was cut, the text parked under IV-1, and the claim is now §14's
-to make or qualify, so the constraint belongs with the section that will carry it. Nothing else
+to make or qualify, so the constraint belongs with the section that will carry it; IV-10 closed
+on 2026-12-09 (`DONE.md`). Nothing else
 reopened Part II until the §09 review of 2026-10-23 opened II-32, which is numerical, moved no
 conclusion and closed on 2026-11-24, and II-33, a citation to check, which closed on 2026-11-14.
 
@@ -618,6 +619,30 @@ as one current way to rebuild it), and committed **unreviewed**. To do:
   periods lived), the persistence φ (the normal density), the shares w (the withholding
   fraction) and the fit's distance D (§11's debit balance). Align it with §06's ℓ, η, κ and ξ,
   and give the rest symbols §00 does not hold.
+
+**II-44. The running example's μ = 7%, to reconsider.** (Opened 2026-12-09, Sergei, on IV-10's
+census read on one clock: "As to the articles 7% drift, perhaps we'll need to reconsider this
+ballpark number and pick a more realistic one. We'll have to decide on this later.") Read
+daily, the live census sits nearer the model at the window's realised drift than at μ = 7% on
+every tranche row (IV-1). Two things to weigh before choosing:
+- **The realised drift is not the stocks'.** +41.9% is what the held lots earned over their held
+  days in a rally window, against −7.5% for the same names over the window (III-1): it is the
+  operator's timing, which the temporary components carry. μ stands for the names' own
+  long-run expected return.
+- **Every Part II figure moves with it**: §07's 2.1-year mean, §10's margins (μ − δ against σ²
+  and σ²/2), §09's excess, and the sweeps.
+
+**Measure first, on a longer horizon and a broader universe** (Sergei, the same day). μ is an
+arithmetic drift, total return before the dividend is withheld, so a measured mean log return
+needs σ²/2 added back. A first look at the series on disk, `data/market/SP500TR.csv`
+(1988-01-04 to 2026-11-20, 38.9 years): log total return 10.6% a year at σ 17.9%, so an
+arithmetic drift of 12.2%, **with a standard error of 2.9 points**. That error is the crux: a
+broader universe of names shares the market's path and barely shrinks it, so only a longer
+history does, and nearly four decades still leave μ uncertain by ±3 points. To weigh:
+- a century-long series for the level, from a published long-run dataset Sergei fetches;
+- whether the article's names, dividend growers, differ from the index, which needs their own
+  long histories corrected for survivorship (II-41's leavers), since `data/aristocrats/` holds
+  only today's members.
 
 ## Part III — Many assets
 
@@ -761,6 +786,13 @@ are drafted rather than be discovered afterwards.
   | each name's σ and window drift | 59.2% | 46.5% | 40.0% | 28.9% | 22.1% | 0.209 | 0.017 |
   | each name's σ, μ = 7% | 57.8% | 44.6% | 37.7% | 25.9% | 18.2% | 0.179 | 0.017 |
 
+  **The depth column sets a book read every day against a model read once a period** (found
+  2026-12-09 under IV-10). `per_name_spine.py` mixes `depth_census`, which holds each lot at its
+  depth when its call is written; read daily, as `model_vs_live.py`'s T3 now reads it, the
+  pooled row's 0.097 is 0.129. Moving this script to `model.daily_census` is owed before §14
+  quotes the table; the mixing weights need its below-strike lot-days per arrival, which it
+  does not yet return.
+
   **No constant drift fits.** At the drift measured over held days the model empties the book too
   fast and keeps it too shallow; at the names' own drift, or the article's, it holds lots too long
   and too deep. The live book does both: half its lots gone by 60 days, then a tail flat at 11.3%
@@ -801,7 +833,8 @@ are drafted rather than be discovered afterwards.
   are unbiased all the same, so each bin is a fair test; the later ones hold the slower lots.
   **The puzzle it leaves:** lots rising this fast should exit *faster* than the model's walk at
   the pooled drift, and they exit slower. Coverage does not explain it — held lots have a call
-  open on 96% of weekdays, 61% of them struck at the basis, 24% above and 15% below — so the
+  open on 96.3% of weekdays after the delivery day, 70% of them struck at the basis, 21% above
+  and 9% below (`model_vs_live.py`'s T3, IV-10) — so the
   call strikes above the basis, the first call's lag after assignment (a median 3 d) and the
   survival comparison's clock (S(30 d) against the model's first 25-day period) are the
   candidates, and any post-entry drift has to be fitted with them in place.
@@ -971,8 +1004,9 @@ are drafted rather than be discovered afterwards.
   At the window's realised drift the same names are comfortably inside it, and on their own
   whole-window drifts 24 of the 41 held names sit past it, which is why that row of the table
   above still holds 22% of lots at a year. So the drift ambiguity
-  IV-1 already flags for the census — model mean depth 0.176 at the article's μ against 0.097 at
-  the realised one — decides something qualitatively larger for holding time: **whether the
+  IV-1 already flags for the census — model mean depth 0.211 at the article's μ against 0.129 at
+  the realised one, both read daily as the live book is — decides something qualitatively larger
+  for holding time: **whether the
   model's answer for the deep live lots is "slow" or "never"**, which is a regime change and not a
   shift in a number. Every refresh has moved that fork, and the drift is what swings: measured
   lot by lot it has run +25.5% → +30.7% → +41.6% → +29.4% → +37.1% → +41.9% over the six rows,
@@ -1173,9 +1207,9 @@ benefit is first claimed.
 ## Part IV — Reality
 
 Neither §14 nor §15 exists; the outlook is a stub. Everything below is measured — these are
-write-ups, with two exceptions: **IV-9 and IV-10 are constraints on how §14 measures**, added
-2026-08-04 and 2026-08-21, and both should be read before either section is drafted rather than
-after.
+write-ups, with one exception: **IV-9 is a constraint on how §14 measures**, added 2026-08-04,
+and should be read before either section is drafted rather than after. IV-10, the other, closed
+on 2026-12-09 (`DONE.md`).
 
 **The one thing blocking §15 has cleared**: IV-5 closed on 2026-08-05, so IV-2's withdrawn
 implied-volatility level is restored and nothing else here is waiting on a measurement.
@@ -1204,13 +1238,20 @@ live data, not only simulation.
   drift sensitivity is one more reason to price T1 per name rather than at a pooled drift
   (III-1). **How the drift is weighted moves P1 as much as a tranche does**: lot weights rather
   than dollar weights took the seventh row from −21.6% to −13.5% in units.
-- **Depth census:** mean depth 0.176 model against 0.158 live over 5,978 lot-days. The model
-  fits at the article's **μ = 7% far better than at the window's realised drift** (0.176 against
-  0.097) — that deserves its own paragraph, since it is a statement about which parameter the
-  census is actually sensitive to. The gap tracks the drift tranche by tranche: measured lot by
-  lot, the model reads 0.116, 0.112, 0.101, 0.120, 0.100 and 0.097 at the realised drift as that
-  drift runs +25.5%, +30.7%, +41.6%, +29.4%, +37.1% and +41.9%, against a live figure that barely
-  moves (0.146 → 0.158).
+- **Depth census, read every day** (restated 2026-12-09 under IV-10): mean depth 0.158 live over
+  5,978 lot-days, against the model's **0.211 at the article's μ = 7% and 0.129 at the window's
+  realised drift**. Until then T3 read the model at the start of each call period (0.176 and
+  0.097) against a live book read daily, and this bullet concluded that the model fits at μ = 7%
+  far better. On one clock that reverses: on every row the live figure sits between the two,
+  nearer the realised drift's — deeper than it by 0.005 to 0.029, shallower than the article's
+  by 0.033 to 0.053. That deserves its own paragraph, since it is a statement about which
+  parameter the census is sensitive to. Measured lot by lot, the model reads 0.141, 0.137, 0.125,
+  0.145, 0.128 and 0.129 at the realised drift as that drift runs +25.5%, +30.7%, +41.6%,
+  +29.4%, +37.1% and +41.9%, against a live figure that barely moves (0.146 → 0.158).
+- **Lot-days above strike, read every day** (IV-10): 21.2% live, against the model's 14.1% at
+  μ = 7% and 25.1% at the realised drift, and between the two on every row. The size of the
+  call grid's tax is therefore the model's, within the drift's bracket; a bracket eleven points
+  wide is not a sharp test.
 - **q(x):** 31.1% of call units expected exercised against 24.4% realised, over 250 units,
   monotone in depth.
 - **Survival:** the model exits lots faster than observed at every horizon, and the comparison
@@ -1234,7 +1275,8 @@ live data, not only simulation.
   still held at 30 days against 47%. The temporary components shorten holding further, the mean
   from 2.10 to 1.52 years at the running example, so they explain the excess drift and move T5
   the wrong way. The candidates are the ones III-1 named:
-  - calls struck above the basis, 24% of the calls open on held weekdays;
+  - calls struck above the basis, 21% of the call cover on held weekdays (T3; uncovered lots are
+    ruled out, a call being open on 96.3% of held weekdays after the delivery day);
   - the first call's lag after assignment, a median 3 days;
   - the survival comparison's clock, S(30 d) against the model's first 25-day period.
   T5 has to face this rather than report the misfit alone.
@@ -1257,8 +1299,15 @@ live data, not only simulation.
   > not expired yet. That is the grid, in the flesh: not a subtlety of the mathematics but a stack
   > of positions waiting for a date on the calendar.
 
-  The bolded attribution is what **IV-10** is about: do not reuse the sentence unqualified until
-  the coverage column exists.
+  **Measured 2026-12-09 (IV-10, `model_vs_live.py`'s T3): the attribution holds for five
+  sixths.** Of the 21.2% of lot-days above strike, 17.9 points had a call open and in the money
+  at the close, waiting for its expiry: the grid. 3.2 had a call struck above the spot, 178 of
+  those 191 lot-days SLB's, whose two lots and a legacy holding carried calls at 37 against
+  bases of 34.0 and 34.5 from July to December 2025: the call-strike lever the outlook already
+  lists. 0.1
+  had no call. So the grid is nearer a sixth of lot-time than a fifth; §14 should say so, or
+  keep "a fifth" and name the raised strike. Its size is the model's within the drift's bracket:
+  see the lot-days bullet above.
 
 - **The two internal checks:** the grid-free Monte Carlo (`mc_holding.py`) that proves the
   extrapolated stationary figures, and the **Q-world no-arbitrage identity** — run at ν_Q with
@@ -1930,48 +1979,6 @@ central limit theorem **iff** the time-average queue length does, jointly, with 
 limits. It is a satisfying fact and it is not a tool for us — our single-name book violates the
 stationarity these CLTs assume, which is III-1's whole problem, and the honest route to intervals
 on live figures stays the empirical one.
-
-**IV-10. The live account's above-strike lot-time is attributed entirely to the grid, and that
-attribution has never been checked** (opened 2026-08-21 as II-31, moved here 2026-08-26 when §07's
-live paragraph was cut to IV-1's queue — the claim is now §14's to make or qualify, so the item
-belongs with the sections that will make it). It is Part II's closing moral applied to an
-attribution rather than to a figure.
-
-The measurement is that **19.2% of the time the live account's lots spent in inventory was spent above
-their own call strikes**, and §07 read the whole of it as the call-grid tax: "shares that had already
-recovered past the price they would be sold at, **sitting there only because the call had not
-expired yet**. That is the grid, in the flesh." The measurement is sound. The clause in bold is an
-inference, and there is a second way for a lot to sit above its strike uncalled: **no call was
-written against it at all**, in which case it cannot be called away at any price. §06 supplies the
-motive — a lot fifteen points down carries a call worth one basis point, so an operator has little
-reason to write it — and the model has no room for the state, since every lot in it faces a call
-every period by construction.
-
-**Measured once, not yet in code** (2026-12-09). III-1's per-name work found a call open on
-**96%** of held weekdays at the seventh tranche: 61% of those calls were struck at the basis,
-24% above and 15% below. So the attribution very likely stands. But that figure was computed in
-the session, with no script behind it, so it cannot be rerun at a tranche. The work below is
-still owed, now as putting that computation into `analyze_statement.py` or `model_vs_live.py`.
-What follows is the item as opened.
-
-**Nothing in the code can currently tell the two apart.** `analyze_statement.py` has no
-call-coverage column; the crude arithmetic available (238 call positions at 21 d median tenor
-against 5,463 lot-days) suggests coverage is high but not complete, and crude arithmetic is exactly
-what Part II's closing note says not to trust. The work is one column — per lot-day, was a call open — and
-then three things follow from it:
-
-- **§14 either makes the claim or qualifies it.** If the uncovered share is negligible the
-  attribution stands as the parked paragraph wrote it, which is the likely outcome and worth
-  confirming rather than assuming.
-- **III-1's per-name aggregation gets a second input.** Uncovered deep lots lengthen exactly the
-  tail where the pooled comparison already over-predicts exits, so the two candidate explanations
-  are separable only once coverage is measured.
-- **[The outlook](#sec:outlook) may owe a line.** The call-strike lever is already
-  recorded there as outside the model; *declining to write the call at all* is the same operator
-  discretion in its cheapest form, and unlike the lever it costs nothing to model — scale q(x) by a
-  coverage function falling with depth.
-
-Do the measurement before §14 is drafted, since §14 will present the same lot-day figure.
 
 **IV-4. Live data keeps arriving — standing.** Statements land roughly monthly and will keep
 landing until the article is frozen for release. **Every tranche is ingested when it arrives and

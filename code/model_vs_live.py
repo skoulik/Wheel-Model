@@ -15,8 +15,10 @@ many contracts were written on it, as one lot is one lot in T3 and T5.
                            assignment rate N(-d2) says it should?
     T2  the entry depth    is E[d | assignment] the depth assignments land at?
     T3  the depth census   is standing inventory distributed over depth the way
-                           the killed walk says? -- the sharpest test, because
-                           the census is what carries income and capital
+                           the killed walk says, both read every day? -- the
+                           sharpest test, because the census is what carries
+                           income and capital; and what holds a lot above its
+                           strike: the call grid, a raised strike, or no call
     T4  q(x)               does the exit rate rise with shallowness as the
                            one-step exit probability predicts?
     T5  survival           does the holding-time distribution match first
@@ -42,7 +44,7 @@ import prices
 from analyze_statement import (STATEMENTS_GLOB, build_lots,
                                excluded_symbols, parse, units)
 from live_ledger import realized_vol, wheel_universe
-from model import (N, Config, assign_prob, depth_census, expected_drop,
+from model import (N, Config, assign_prob, daily_census, expected_drop,
                    k_star_drift, occupation, strike)
 
 TRADING_DAYS = 252
@@ -257,60 +259,177 @@ def test_entry_depth(rows, C, drift):
 # ----------------------------------------------------------------------
 # T3: the depth census
 # ----------------------------------------------------------------------
-def lot_day_depths(completed, open_lots, px, end):
-    """x = ln(K_c/S) for every lot on every day it was held.
+def lot_days(completed, open_lots, px, end):
+    """Every lot on every calendar day it was held, delivery and exit days
+    included: one record each, with the session whose close the day carries
+    (a weekend carries Friday's), that close, and x = ln(K_c/S).
 
     K_c is the lot's frozen basis, exactly the model's call strike. Depth is
-    the model's one state variable, so this is the empirical census.
+    the model's one state variable, so this is the empirical census. Every
+    lot-day weighs the same, as one lot is one walker in the model.
     """
     out = []
     lots = [(l["sym"], l["in_day"], l["out_day"], l["in_px"], l["qty"])
             for l in completed]
     lots += [(l["sym"], l["in_day"], None, l["in_px"], l["qty"])
              for l in open_lots]
-    for sym, d0, d1, basis, qty in lots:
+    for i, (sym, d0, d1, basis, qty) in enumerate(lots):
         ser = px.get(sym)
         if ser is None:
             continue
         day = d0
         stop = d1 or end
         while day <= stop:
-            s = ser.close_on_or_before(day)
-            if s:
-                out.append((sym, day, log(basis / s), qty))
+            sess = next((day - timedelta(days=b) for b in range(8)
+                         if ser.close(day - timedelta(days=b)) is not None), None)
+            if sess is not None:
+                s = ser.close(sess)
+                out.append(dict(lot=i, sym=sym, in_day=d0, basis=basis, qty=qty,
+                                day=day, session=sess, spot=s, x=log(basis / s)))
             day += timedelta(days=1)
     return out
 
 
-def test_census(depths, C, horizon):
-    """The empirical depth census against the killed walk's."""
-    edges = [-9.0, 0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]
-    labels = ["above strike", "0-2%", "2-5%", "5-10%", "10-20%",
-              "20-35%", "35-60%", ">60%"]
-    emp = [0.0] * (len(edges) - 1)
-    for _, _, x, _ in depths:
-        b = min(len(emp) - 1, max(0, sum(1 for e in edges[1:] if x >= e)))
-        emp[b] += 1
-    tot = sum(emp)
-    emp = [e / tot for e in emp]
+def lot_day_depths(completed, open_lots, px, end):
+    """(sym, day, x, qty) for every lot on every day it was held: `lot_days`,
+    in the shape `per_name_spine` reads."""
+    return [(r["sym"], r["day"], r["x"], r["qty"])
+            for r in lot_days(completed, open_lots, px, end)]
 
-    # The model's census excludes x <= 0 by construction (the walk is killed
-    # there), so compare on the live part and report the killed mass separately.
-    model_edges = [0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]
-    shares, mean_x, mean_q = depth_census(C, "P", model_edges, horizon=horizon)
-    print("\n=== T3: the depth census ===")
-    print(f"  {tot:,.0f} lot-days over {len({d for _, d, _, _ in depths})} "
-          f"calendar days")
-    print(f"  {'bin':>14s}  {'live':>8s}  {'model':>8s}")
-    print(f"  {'above strike':>14s}  {emp[0]:7.1%}  {'(killed)':>8s}"
-          f"   <- the call-grid tax: lots above their strike, not yet called")
-    live_rest = sum(emp[1:])
-    for lab, e, m in zip(labels[1:], emp[1:], shares):
-        print(f"  {lab:>14s}  {e/live_rest:7.1%}  {m:7.1%}")
-    emp_mean = sum(x for _, _, x, _ in depths if x > 0) / \
-        max(sum(1 for _, _, x, _ in depths if x > 0), 1)
-    print(f"  {'mean depth':>14s}  {emp_mean:7.3f}  {mean_x:7.3f}")
-    return emp[0]
+
+def call_cover(days, positions, live):
+    """Was a call open against each lot-day, and where was it struck (TODO IV-10)?
+
+    The model writes a call on every lot every period, struck at its basis.
+    A live lot can sit above its strike uncalled for three reasons, and only
+    the first is the model's: a call in the money at the close, waiting for
+    its expiry (the call grid's tax); a call struck above the spot, which the
+    operator raised above the basis; or no call at all. This tells them apart.
+
+    A call covers the sessions from the day it was sold through its expiry,
+    or through the session before it was bought back. On each day, the calls
+    open at the close that day carries are set against the lots held on the
+    name by `build_lots`' own convention: a call struck at a lot's basis
+    covers that lot, oldest first, and what is left covers the remaining
+    lots oldest first, lowest strike first -- the lot an exercise would
+    deliver as the price rose. A lot is covered by the share of its shares
+    the calls reach. Shares are fungible, so any attribution is a
+    convention, and it matters only on a name holding several lots, or
+    legacy shares from before the window whose calls exceed the wheel's.
+
+    Adds to each record `cover` (0..1), `itm` (the part covered by calls
+    struck below the close) and `legs`, [(shares, strike)].
+    """
+    calls = defaultdict(list)
+    for p in positions:
+        if p["right"] == "C":
+            last = (p["exp"] if p["how"] in ("expired", "assigned")
+                    else p["close"] - timedelta(days=1))
+            calls[p["sym"]].append((p["open"], last, p["strike"], 100 * p["qty"]))
+    for o in live:
+        if o["right"] == "C":
+            calls[o["sym"]].append((o["open"], o["exp"], o["strike"], 100 * o["qty"]))
+    by_day = defaultdict(list)
+    for r in days:
+        by_day[(r["sym"], r["day"])].append(r)
+    for (sym, _), recs in by_day.items():
+        sess = recs[0]["session"]
+        recs.sort(key=lambda r: (r["in_day"], r["lot"]))
+        left = {r["lot"]: r["qty"] for r in recs}
+        for r in recs:
+            r["legs"] = []
+        rest = []
+        for _, _, k, sh in sorted(c for c in calls[sym] if c[0] <= sess <= c[1]):
+            for r in recs:
+                if sh and left[r["lot"]] and abs(r["basis"] - k) < 1e-9:
+                    t = min(sh, left[r["lot"]])
+                    r["legs"].append((t, k))
+                    left[r["lot"]] -= t
+                    sh -= t
+            if sh:
+                rest.append([k, sh])
+        for item in sorted(rest):
+            for r in recs:
+                if item[1] and left[r["lot"]]:
+                    t = min(item[1], left[r["lot"]])
+                    r["legs"].append((t, item[0]))
+                    left[r["lot"]] -= t
+                    item[1] -= t
+        for r in recs:
+            r["cover"] = sum(t for t, _ in r["legs"]) / r["qty"]
+            r["itm"] = sum(t for t, k in r["legs"] if k < r["spot"]) / r["qty"]
+    return days
+
+
+CENSUS_EDGES = [0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]
+CENSUS_LABELS = ["0-2%", "2-5%", "5-10%", "10-20%", "20-35%", "35-60%", ">60%"]
+
+
+def test_census(days, configs, horizon):
+    """The live census against the model's, both read every day.
+
+    `days` are `lot_days` records carrying `call_cover`'s fields; `configs`
+    is [(label, Config)]. The model's census is `model.daily_census`: the
+    live book is read every calendar day, so the model's is too, its lots
+    moving between calls and some waiting above their strikes for the call
+    to expire. Until 2026-12-09 this test set the live census against
+    `depth_census`, which holds each lot at its depth at the start of its
+    call period, and read the model's mean depth a third of a period's step
+    too shallow (0.097 against 0.129 at the realised drift on the seventh
+    tranche's corpus).
+    """
+    n = len(days)
+    above = [r for r in days if r["x"] < 0]
+    below = [r for r in days if r["x"] >= 0]
+    wk = [r for r in days if r["day"].weekday() < 5 and r["day"] > r["in_day"]]
+
+    def cov(rs):
+        return sum(r["cover"] for r in rs) / len(rs) if rs else float("nan")
+    first = [r for r in wk if (r["day"] - r["in_day"]).days <= 6]
+    deep = [r for r in wk if r["x"] >= 0.20]
+    mix = defaultdict(float)
+    for r in wk:
+        for t, k in r["legs"]:
+            mix["at" if abs(k - r["basis"]) < 1e-9 else
+                "above" if k > r["basis"] else "below"] += t / r["qty"]
+    tm = sum(mix.values()) or 1.0
+    itm = sum(r["itm"] for r in above)
+    raised = sum(r["cover"] - r["itm"] for r in above)
+
+    models = [(lab, daily_census(C, "P", CENSUS_EDGES, horizon=horizon))
+              for lab, C in configs]
+    print("\n=== T3: the depth census, read every day ===")
+    print(f"  {n:,} lot-days over {len({r['day'] for r in days})} calendar days")
+    print(f"  a call open on {cov(wk):.1%} of held weekdays after the delivery day "
+          f"({cov(first):.1%} in a lot's first week, {cov(deep):.1%} at 20% deep or more),")
+    print(f"  struck at the basis on {mix['at'] / tm:.0%} of them, above it on "
+          f"{mix['above'] / tm:.0%}, below it on {mix['below'] / tm:.0%}")
+    head = "".join(f"  {lab:>9s}" for lab, _ in models)
+    print(f"  {'':>14s}  {'live':>7s}  {'covered':>7s}  model:{head}")
+    print(f"  {'above strike':>14s}  {len(above) / n:7.1%}  {cov(above):7.1%}        "
+          + "".join(f"  {m[0]:9.1%}" for _, m in models)
+          + "   <- the call-grid tax, and what else")
+    print(f"  {'':>14s}     a call in the money at the close     {itm / n:6.1%}")
+    print(f"  {'':>14s}     a call struck at or above the spot   {raised / n:6.1%}")
+    by_name = defaultdict(float)
+    for r in above:
+        by_name[r["sym"]] += r["cover"] - r["itm"]
+    top = sorted(by_name.items(), key=lambda kv: -kv[1])[:3]
+    print(f"  {'':>14s}       lot-days of it by name: "
+          + ", ".join(f"{s} {v:.0f}" for s, v in top if v >= 0.5)
+          + f" of {raised:.0f}")
+    print(f"  {'':>14s}     no call                              "
+          f"{(len(above) - itm - raised) / n:6.1%}")
+    print(f"  {'below strike, as shares of its lot-days:':>14s}")
+    for i, lab in enumerate(CENSUS_LABELS):
+        rs = [r for r in below
+              if CENSUS_EDGES[i] <= r["x"] < CENSUS_EDGES[i + 1]]
+        print(f"  {lab:>14s}  {len(rs) / len(below):7.1%}  {cov(rs):7.1%}        "
+              + "".join(f"  {m[1][i]:9.1%}" for _, m in models))
+    held = [r["x"] for r in below if r["x"] > 0]
+    print(f"  {'mean depth':>14s}  {sum(held) / len(held):7.3f}"
+          f"  {'':>7s}        " + "".join(f"  {m[2]:9.3f}" for _, m in models))
+    return len(above) / n
 
 
 # ----------------------------------------------------------------------
@@ -469,12 +588,11 @@ def main():
                                   "k": p["strike"] / s0})
     test_entry_depth(assigned_rows, C_real, drift)
 
-    depths = lot_day_depths(completed, open_lots, px, end)
-    print("\n--- run at the ARTICLE's mu = 7% (tests the parameterisation) ---")
-    test_census(depths, C_art, horizon)
-    print(f"\n--- run at the REALISED drift mu = {C_real.mu:.1%} "
-          f"(tests the mechanism) ---")
-    test_census(depths, C_real, horizon)
+    days = call_cover(lot_days(completed, open_lots, px, end), positions, live)
+    print(f"\nthe model at the ARTICLE's mu = 7% (tests the parameterisation) and "
+          f"at the REALISED drift mu = {C_real.mu:.1%} (tests the mechanism)")
+    test_census(days, [(f"mu {C_art.mu:.1%}", C_art),
+                       (f"mu {C_real.mu:.1%}", C_real)], horizon)
     test_q_of_x(opts, px, universe, C_real, C_real.mu - delta)
     test_survival(completed, open_lots, C_real, end)
 

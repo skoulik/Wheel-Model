@@ -1631,6 +1631,114 @@ def depth_census(C, measure, edges, horizon=None, h=None, x_max=8.0,
     return [b / total for b in bins], mean_x / total, mean_q / total
 
 
+def daily_census(C, measure, edges, horizon=None, days=None, h=None, x_max=8.0,
+                 j_max=8000, eps=1e-9):
+    """The census read every day, as a live book is read (TODO IV-10).
+
+    Returns (share of lot-days above the strike, share of the rest per bin,
+    their mean depth).
+
+    `depth_census` holds every lot at the depth its call was written at, for
+    the whole period: the census the economics needs, since a period's premium
+    and capital are set when its call is sold.  A book observed daily sees its
+    lots move between calls, and some cross their strike and wait above it for
+    the call to expire -- the call grid's tax, visible -- which the
+    period-start census cannot hold, since a lot above its strike at a grid
+    point has already left.  At the live account's parameters the two
+    disagree by a third of a period's step in mean depth, so a census read
+    daily is compared with this one, never with `depth_census`.
+
+    Nothing is called between grid days, so day k of a period carries the
+    period's starting census moved by k/D of a period's step and absorbed
+    nowhere: the cell-integrated kernel `DepthWalk` steps with, over a fraction
+    of the period, and at k = D exactly its step before the exits are taken
+    out.  Lot-days are counted as `model_vs_live` counts a live lot's: the
+    delivery day at x0, then days 1..D of every period, the grid day included
+    with the lots it calls away.  The model's clock is calendar time, so its
+    price moves every day, D = round(tau_c * 365) of them a period unless
+    `days` says otherwise.  (A live price moves only in sessions; letting the
+    model's move on weekdays alone, the period's variance kept, lowers the
+    share above the strike by half a point to a point at the live account's
+    parameters.)
+
+    With `horizon`, a lot-day at age t weighs (H - t)/H: the window average of
+    a book started empty, as `depth_census`'s is.  Constant volatility only,
+    without the temporary components.  `mc_holding.py --daily` is the check.
+    """
+    if h is None:                       # the near grid's pair, as figures (TODO II-32)
+        return _near_pair(daily_census, C, (measure, edges, horizon),
+                          dict(days=days, x_max=x_max, j_max=j_max, eps=eps))
+    if C.vol != "constant" or _temp_on(C, measure):
+        raise NotImplementedError("the daily census is built for the constant model")
+    m, s = C.world(measure)
+    nu = m - s * s / 2
+    D = days or max(1, int(round(C.tau_c * 365)))
+    _, _, _, dens = entry_law(C, measure)
+    walk = DepthWalk(nu, s, C.tau_c, h=h, x_max=x_max)
+
+    def zeros(k):
+        return _np.zeros(k) if _np is not None else [0.0] * k
+
+    def add(y, a, x, at=0):             # y[at + i] += a * x[i]
+        if _np is not None and not isinstance(x, list):
+            y[at:at + len(x)] += a * x
+        else:
+            for i, xi in enumerate(x):
+                y[at + i] += a * xi
+
+    def spread(u, wk):                  # entry t is cell t - wk.D; nothing absorbed
+        if _np is not None and not isinstance(u, list):
+            return _np.convolve(u, wk.kern_np)
+        out = [0.0] * (len(u) + 2 * wk.D)
+        for d, w in wk.kern:
+            for i, ui in enumerate(u):
+                if ui:
+                    out[i + d + wk.D] += w * ui
+        return out
+
+    # Periods wholly inside the window weigh their day k by a_j - dt_k/H, a_j =
+    # (H - j*tau_c)/H, so each day's kernel is applied to two sums over periods
+    # rather than to every period; the one period straddling H is weighed apart.
+    entry = walk.entry_vector(dens)
+    a_sum, b_sum, partial = zeros(walk.n), zeros(walk.n), None
+    u = entry
+    for j in range(j_max):
+        t0 = j * C.tau_c
+        if horizon is not None:
+            if t0 >= horizon:
+                break
+            if t0 + C.tau_c > horizon:
+                partial = (t0, u)
+                break
+        add(a_sum, 1.0 if horizon is None else (horizon - t0) / horizon, u)
+        add(b_sum, 1.0, u)
+        if sum(u) < eps and j >= 40:
+            break
+        u = walk.step(u)
+    moves = [DepthWalk(nu, s, C.tau_c * k / D, h=h, x_max=x_max) for k in range(1, D + 1)]
+    P = max(wk.D for wk in moves)
+    acc = zeros(walk.n + 2 * P)         # cell i - P, centre (i - P + 0.5) h
+    add(acc, 1.0, entry, P)             # the delivery day
+    for k, wk in enumerate(moves, 1):
+        dt, at = C.tau_c * k / D, P - wk.D
+        add(acc, 1.0, spread(a_sum, wk), at)
+        if horizon is not None:
+            add(acc, -dt / horizon, spread(b_sum, wk), at)
+            if partial is not None and horizon - partial[0] - dt > 0:
+                add(acc, (horizon - partial[0] - dt) / horizon, spread(partial[1], wk), at)
+    acc = [float(a) for a in acc]
+    above = sum(acc[:P])
+    bins = [0.0] * (len(edges) - 1)
+    below = mean_x = 0.0
+    for i in range(P, len(acc)):
+        x = (i - P + 0.5) * h
+        b = min(len(bins) - 1, max(0, sum(1 for e in edges[1:] if x >= e)))
+        bins[b] += acc[i]
+        below += acc[i]
+        mean_x += acc[i] * x
+    return above / (above + below), [b / below for b in bins], mean_x / below
+
+
 def split_beta(C, measure, horizon=None, nz=2001, zmax=8.0, **census_kw):
     """(up-beta, down-beta) of standing inventory against the underlying.
 

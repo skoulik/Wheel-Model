@@ -42,18 +42,41 @@ average over the window (economics' "I"). What it found (2026-11-24, 30 years):
 
 The single grid sits 20 to 45 standard errors high, the extrapolated pair within one.
 
+`--daily` asks it of the census read every day, as a live book is read (TODO IV-10):
+`model.daily_census` spreads each period's starting census by the days' moves and absorbs
+nothing between calls. Here each lot walks day by day instead and is called away on the grid
+days, its lot-days counted as `model_vs_live` counts a live lot's. What it found (2026-12-09,
+1e6 lots, the share of lot-days above the strike and the mean depth of the rest):
+
+                                   above the strike         mean depth below it
+                                   MC              model    MC                model
+    Standard, 5 years               9.55 +- 0.02%   9.52%   0.1890 +- 0.0001  0.1893
+    Conservative, 5 years          10.07 +- 0.02%  10.05%   0.1880 +- 0.0002  0.1883
+    sigma 35.5%, mu 7%, 1.57 y     14.11 +- 0.01%  14.09%   0.2105 +- 0.0001  0.2106
+    sigma 35.5%, mu 44.4%, 1.57 y  25.14 +- 0.03%  25.10%   0.1282 +- 0.0001  0.1284
+
+The last two rows are the live account's measured clocks (a put every 4 days, n = 6,
+p* = 9%) at the article's drift and the window's. The four runs share one seed, which is
+why the model sits on the same side of every MC figure, 1.3 to 2.3 se; on the third row
+three other seeds put it at +2.6, -0.3 and -0.1 se. Every bin agrees to 0.0006, and the
+near grid's pair agrees with h = 0.0025 and 0.00125 extrapolated to 1e-4 points.
+
 Run:  python code/mc_holding.py [--paths N] [--measure P|Q] [--no-grid]
       python code/mc_holding.py --window [--paths N] [--p-star 0.10]
+      python code/mc_holding.py --daily [--horizon 5] [--sigma 0.355 --mu 0.444
+                                --tau-p-days 4 --n 6 --p-star 0.09]
 
-Stdlib only (Python 3.8+), except `--window`, which needs numpy for its 1e8 walks.
+Stdlib only (Python 3.8+), except `--window` and `--daily`, which need numpy.
 """
 
 import argparse
 import random
-from math import log, sqrt
+from math import ceil, log, sqrt
 
-from model import (Config, Ninv, _time_avg_weights, arrival_rate, economics,
-                   inventory_at, occupation, stationary, strike)
+from model import (Config, Ninv, _time_avg_weights, arrival_rate, daily_census,
+                   economics, inventory_at, occupation, stationary, strike)
+
+DAILY_EDGES = [0.0, 0.02, 0.05, 0.10, 0.20, 0.35, 0.60, 9.0]   # model_vs_live's T3 bins
 
 
 def sample_x0(C, measure, rng):
@@ -127,6 +150,56 @@ def mc_window(C, measure, n_paths, horizon=30.0, seed=20261124, batch=1_000_000)
     return out
 
 
+def mc_daily(C, measure, n_paths, horizon, days=None, seed=20261209, batch=100_000):
+    """The daily census by walking each lot day by day, with standard errors.
+
+    Returns ((share above the strike, se), (mean depth below it, se), shares of
+    DAILY_EDGES' bins below it).  A lot is counted on its delivery day at x0,
+    then on every day of every period; on a grid day it is counted first and
+    called away after, if it stands at or above its strike.  A lot-day at age t
+    weighs (H - t)/H, as in daily_census.  Each batch gives one reading of each
+    figure, and their spread is the error.
+    """
+    import numpy as np
+    m, s = C.world(measure)
+    nu = m - s * s / 2
+    lk = log(strike(C, measure))
+    mean_z, sd_z = nu * C.tau_p, s * sqrt(C.tau_p)
+    D = days or max(1, int(round(C.tau_c * 365)))
+    dt = C.tau_c / D
+    rng = np.random.default_rng(seed)
+    above, mean, hists = [], [], []
+    for _ in range(max(2, n_paths // batch)):
+        x = np.empty(0)
+        while x.size < batch:
+            z = mean_z + sd_z * rng.standard_normal(int(batch / C.p_star * 1.1) + 1000)
+            x = np.concatenate([x, lk - z[z < lk]])
+        x = x[:batch]
+        a = b = sx = 0.0
+        hist = np.zeros(len(DAILY_EDGES) - 1)
+        for day in range(int(ceil(horizon / dt)) + 1):
+            w = (horizon - day * dt) / horizon
+            if w <= 0 or x.size == 0:
+                break
+            if day:
+                x = x - nu * dt + s * sqrt(dt) * rng.standard_normal(x.size)
+            held = x[x >= 0]
+            a += w * (x.size - held.size)
+            b += w * held.size
+            sx += w * held.sum()
+            hist += w * np.histogram(held, bins=DAILY_EDGES)[0]
+            if day and day % D == 0:
+                x = held[held > 0]
+        above.append(a / (a + b))
+        mean.append(sx / b)
+        hists.append(hist / b)
+    out = []
+    for v in (above, mean):
+        arr = np.array(v)
+        out.append((float(arr.mean()), float(arr.std(ddof=1) / sqrt(len(arr)))))
+    return out[0], out[1], [float(v) for v in np.mean(hists, axis=0)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--paths", type=int, default=300000)
@@ -135,11 +208,38 @@ def main():
                     help="skip the analytic comparison (MC only)")
     ap.add_argument("--window", action="store_true",
                     help="the finite-horizon figures at thirty years instead (needs numpy)")
+    ap.add_argument("--daily", action="store_true",
+                    help="the census read every day, against model.daily_census (needs numpy)")
+    ap.add_argument("--horizon", type=float, default=5.0,
+                    help="--daily's window in years (default 5)")
     ap.add_argument("--p-star", dest="p_star", type=float, default=0.20)
+    ap.add_argument("--sigma", type=float, help="volatility (default the article's)")
+    ap.add_argument("--mu", type=float, help="price drift before dividends (default the article's)")
+    ap.add_argument("--tau-p-days", dest="tau_p_days", type=float,
+                    help="put tenor in calendar days (default a week)")
+    ap.add_argument("--n", type=int, help="call periods per put tenor (default 4)")
     args = ap.parse_args()
 
-    C = Config(p_star=args.p_star,
-               label="Standard" if args.p_star == 0.20 else "Conservative")
+    over = {k: v for k, v in (("sigma", args.sigma), ("mu", args.mu), ("n", args.n),
+                               ("tau_p", args.tau_p_days and args.tau_p_days / 365))
+            if v is not None}
+    C = Config(p_star=args.p_star, **over,
+               label=("custom" if over else
+                      "Standard" if args.p_star == 0.20 else "Conservative"))
+    if args.daily:
+        (a, a_se), (mx, mx_se), bins = mc_daily(C, args.measure, args.paths, args.horizon)
+        print(f"{C.label}: sigma {C.sigma:.1%}  mu {C.mu:.1%}  tau_p {C.tau_p * 365:.1f} d  "
+              f"n {C.n}  p* {C.p_star}  measure={args.measure}  lots={args.paths:,}, "
+              f"{args.horizon:g} years")
+        print(f"  MC        above the strike {a:7.2%} +- {a_se:.2%}   "
+              f"mean depth below {mx:.4f} +- {mx_se:.4f}")
+        if args.grid:
+            ga, gb, gm = daily_census(C, args.measure, DAILY_EDGES, horizon=args.horizon)
+            print(f"  analytic  above the strike {ga:7.2%} ({(ga - a) / a_se:+5.1f} se)   "
+                  f"mean depth below {gm:.4f} ({(gm - mx) / mx_se:+5.1f} se)")
+            print("  bins below the strike, MC / analytic: "
+                  + "  ".join(f"{p:.4f}/{q:.4f}" for p, q in zip(bins, gb)))
+        return
     if args.window:
         (h, h_se), (a, a_se) = mc_window(C, args.measure, args.paths)
         print(f"p*={C.p_star}  measure={args.measure}  walks={args.paths:,}, 30 years")
