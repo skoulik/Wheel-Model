@@ -1071,6 +1071,21 @@ def main():
                                       - x["leak"] / x["mv_capital"]), 0.0, 1e-6)
 
     # ------------------------------------------------------------------
+    print("--- Structural: the temporary components' limit ---")
+    # drafts/2026-12-08-model-temporary-components-plan.md, test 1: with both shares at
+    # zero the variant's walk -- on (y, Z2) with the exact first period -- is the constant
+    # model's, to floating point, in the walk and in the ledger.
+    for label, cfg in (("Standard", STD), ("Conservative", CON)):
+        zero = model.replace(cfg, temp="fitted", temp_fast=(0.0, 5.0), temp_slow=(0.0, 63.0))
+        o0, o1 = occupation(cfg, "P"), occupation(zero, "P")
+        for key in ("E[J]", "E[basis]", "E[exitcost]", "q(x0)"):
+            check(f"{label}: temp at zero share, {key} (relative)", o1[key] / o0[key] - 1.0, 0.0, 1e-12)
+        for H in (1.0, 30.0):
+            check(f"{label} @ {H:.0f}y: temp at zero share, the excess",
+                  economics(zero, "P", o1, horizon=H)["econ_excess"]
+                  - economics(cfg, "P", o0, horizon=H)["econ_excess"], 0.0, 1e-12)
+
+    # ------------------------------------------------------------------
     # Section 11 is unwritten, so the working-capital closed forms sit with
     # the structural checks rather than under a section heading: what is
     # verified here is that the formulas agree with each other and with the

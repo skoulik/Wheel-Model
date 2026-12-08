@@ -232,6 +232,13 @@ class Config:
                                # walk (code/lattice.py), numpy only
     vol_hs: float = 0.1        # the lattice's h_slow spacing (decision 2; 0.05 its fallback)
     vol_hf: float = 0.1        # ... and h_fast's
+    temp: str = "none"         # "none", or "fitted": a price that partly comes back, two
+                               # temporary components on the name-specific part of sigma^2
+                               # (drafts/2026-12-08-model-temporary-components-plan.md),
+                               # the real world only; numpy only
+    temp_idio: float = 0.678   # the name-specific share of sigma^2, 1 - R^2 on the index
+    temp_fast: tuple = (0.140, 5.0)    # (share of daily name-specific variance, half-life
+    temp_slow: tuple = (0.150, 63.0)   #  in sessions): the calibration universe's fit
     gamma_p: float = 0.20      # margin fraction required against a short put
     # -- working capital.  Initial and maintenance requirements are one
     # parameter each, deliberately: the difference is small next to the
@@ -278,6 +285,8 @@ class Config:
 
 def strike(C, measure):
     """Strike fraction k* delivering assignment probability p* in `measure`."""
+    if _temp_on(C, measure):
+        return _temp_put(C)["k"]
     m, s = C.world(measure)
     return k_star_drift(C.p_star, C.tau_p, s, m)
 
@@ -291,6 +300,8 @@ def entry_law(C, measure):
 
     Returns (k, realized assignment prob, E[x0], density of x0).
     """
+    if _temp_on(C, measure):
+        return _temp_put(C)["law"]
     m, s = C.world(measure)
     k = strike(C, measure)
     mean_z = (m - s**2 / 2) * C.tau_p
@@ -316,6 +327,8 @@ def entry_mean(C, measure):
     examples/entry_depth.py checks by differencing this against
     entry_law's own expression, computed from the actual strike and drift.
     """
+    if _temp_on(C, measure):
+        return _temp_put(C)["x0"]
     _, s = C.world(measure)
     sd = s * sqrt(C.tau_p)
     alpha = Ninv(C.p_star)
@@ -337,6 +350,8 @@ def entry_median(C, measure):
     because the conditional law is a bell curve's tail: most assignments
     are shallow and the occasional deep one carries the average out.
     """
+    if _temp_on(C, measure):
+        return _temp_put(C)["x0 median"]
     _, s = C.world(measure)
     return s * sqrt(C.tau_p) * (Ninv(C.p_star) - Ninv(C.p_star / 2))
 
@@ -344,6 +359,8 @@ def entry_median(C, measure):
 def entry_basis_ratio(C, measure):
     """E[e^x0 | assignment] = E[K/S'], the strike paid per unit of the price
     it was paid against — the immediate mark loss factor at acquisition."""
+    if _temp_on(C, measure):
+        return _temp_put(C)["basis ratio"]
     m, s = C.world(measure)
     k = strike(C, measure)
     mean_z = (m - s**2 / 2) * C.tau_p
@@ -367,6 +384,8 @@ def entry_depth_factor(C, measure):
     either shows.  Multiplying by k* must return 1 - expected_drop;
     examples/entry_depth.py asserts that it does.
     """
+    if _temp_on(C, measure):
+        return _temp_put(C)["depth factor"]
     m, s = C.world(measure)
     k = strike(C, measure)
     mean_z = (m - s**2 / 2) * C.tau_p
@@ -377,6 +396,8 @@ def entry_depth_factor(C, measure):
 
 def expected_drop(C, measure):
     """E[d | assignment], the fractional drop from the pre-assignment price."""
+    if _temp_on(C, measure):
+        return _temp_put(C)["d"]
     m, s = C.world(measure)
     k = strike(C, measure)
     _d2 = d2(k, C.tau_p, s, m)
@@ -846,6 +867,8 @@ def occupation(C, measure, h=None, x_max=None, j_max=None, eps=1e-9,
                          _vol_grid_depth(h), j_max or VOL_NEAR_PERIODS, eps, min_steps)
     x_max = 4.0 if x_max is None else x_max
     j_max = 8000 if j_max is None else j_max
+    if _temp_on(C, measure):
+        return _temp_walk(C, h, x_max, j_max, eps, min_steps)
     m, s = C.world(measure)
     nu = m - s**2 / 2
     _, _, _, dens = entry_law(C, measure)
@@ -1086,6 +1109,12 @@ def economics(C, measure, occ, horizon=None):
                              "stationary(), which runs the walk long")
         if horizon is not None and horizon > len(occ["surv"]) * C.tau_c:
             raise ValueError(f"horizon {horizon} is past the walk's {len(occ['surv'])} periods")
+    elif occ.get("temp"):
+        # The temporary components: the put's figures from the week's unconditional law.
+        ent = occ["entry"]
+        k, p_real, mean_x0, c_p = ent["k"], ent["p"], ent["x0"], ent["c_p"]
+        lam = p_real / C.cadence
+        mark_loss, drop, tax = ent["mark"], ent["d"], float("nan")
     else:
         k, p_real, mean_x0, _ = entry_law(C, measure)
         c_p = put_premium(C, measure)
@@ -1106,6 +1135,11 @@ def economics(C, measure, occ, horizon=None):
         # its premium is, so it carries the premium's weights.  As a point at
         # expiry it would leave out the cost of the calls still open at H.
         sum_cost = sum(f * wi for f, wi in zip(occ["exitcost"], w)) / C.tau_c
+    # The held shares' expected appreciation: m on every lot, unless the walk books each
+    # lot's own (the temporary components, whose drift depends on the lot's state).
+    if "appr" in occ:
+        sum_appr = (occ["E[appr]"] if horizon is None else
+                    sum(f * wi for f, wi in zip(occ["appr"], w)) / C.tau_c)
 
     inventory = lam * C.tau_c * sum_S
     capital = C.gamma_p * k + lam * C.tau_c * sum_basis * basis_factor
@@ -1134,10 +1168,11 @@ def economics(C, measure, occ, horizon=None):
     # current spot, whatever was paid for it), the acquisition mark loss booked
     # when it happens, and the unrealized appreciation of held shares counted.
     m_price = occ["m"]
+    appreciation = (lam * C.tau_c * sum_appr if "appr" in occ else inventory * m_price)
     mv_capital = C.gamma_p * k + inventory
     acq_loss = lam * mark_loss
     call_away_loss = lam * sum_cost
-    econ_pnl = (prem_income + div_income + cash_interest + inventory * m_price
+    econ_pnl = (prem_income + div_income + cash_interest + appreciation
                 - acq_loss - call_away_loss)
     return {
         "mv_capital": mv_capital, "acq_loss": acq_loss, "econ_pnl": econ_pnl,
@@ -1158,7 +1193,7 @@ def economics(C, measure, occ, horizon=None):
         "I": inventory, "capital": capital,
         "income": income, "premiums": prem_income, "dividends": div_income,
         "premiums_put": prem_put, "premiums_call": prem_call,
-        "appreciation": inventory * m_price,
+        "appreciation": appreciation,
         "excess": (income - C.r * capital) / capital,
     }
 
@@ -1959,6 +1994,275 @@ def time_to_inventory(C, occ, lam, target):
     if target <= 0:
         return 0.0
     return _time_to_survival_sum(occ["surv"], C.tau_c, target / (lam * C.tau_c))
+
+
+# ----------------------------------------------------------------------
+# A price that partly comes back: the temporary components
+#
+# drafts/2026-12-08-model-temporary-components-plan.md.  With Config.temp set, the
+# log price is a permanent walk plus two temporary components that decay back,
+# Ornstein-Uhlenbeck in continuous time, every shock independent of the others:
+#
+#     X = Q + Z1 + Z2,   dQ = (m - sP^2/2) dt + sP dW,   dZi = -kappa_i Zi dt + s_i dB_i
+#
+# so E[S] grows at m in the long run, and the instantaneous variance
+# sigma^2 = sP^2 + s_1^2 + s_2^2 is the diffusion coefficient options are priced at
+# (Lo & Wang 1995: Black-Scholes holds whatever the drift).  The components carry
+# shares of the name-specific part of sigma^2 only (decision A).  Under the pricing
+# measure the drift goes, and the mean reversion with it, so the walk there is the
+# constant one: the variant is the real world's.
+#
+# Depth measured against the permanent price separates the walk.  With y = x + Z2,
+# a call period moves y by an ordinary Gaussian step and Z2 by its own AR(1),
+# independently; the two meet only at the exit, x' = y' - Z2' <= 0.  So the
+# lattice is the depth walk run once per Z2 node, mixed by Z2's transition, with
+# the nodes on multiples of the depth step so that the exit falls on cell edges.
+# The fast component (a week's half-life) is carried exactly through the put's week
+# and the lot's first call period, then folded into each period's noise (decision
+# B): by then about 92% of it has decayed.  The strike is set from the put week's
+# unconditional law (decision C), so p* is exactly the long-run assignment rate.
+# ----------------------------------------------------------------------
+
+TEMP_SESSIONS = 252.0          # sessions a year: the half-lives are measured in sessions
+TEMP_NODE_SDS = 4.5            # Z2's nodes reach this many stationary sds
+_ERFC_V = None
+
+
+def _ncdf_v(x):
+    """N(x) elementwise, to math.erfc's precision (numpy has no erf of its own)."""
+    global _ERFC_V
+    if _ERFC_V is None:
+        from math import erfc
+        _ERFC_V = _np.vectorize(erfc, otypes=[float])
+    return 0.5 * _ERFC_V(-_np.asarray(x, float) / sqrt(2.0))
+
+
+def _temp_on(C, measure):
+    """True where the temporary components act: Config.temp set, in the real world."""
+    if C.temp == "none" or measure != "P":
+        return False
+    if C.temp != "fitted":
+        raise ValueError(f"unknown temp {C.temp!r}: none, fitted")
+    if C.vol != "constant":
+        raise ValueError("the temporary components are kept apart from the moving "
+                         "volatility (decision D)")
+    if _np is None:
+        raise ImportError("the temporary components need numpy")
+    return True
+
+
+def _temp_params(C):
+    """The components in continuous time: for "fast" and "slow" the rate kappa (/year),
+    the instantaneous variance rate s^2 and the stationary variance v = s^2/(2 kappa);
+    "sp2" the permanent rate.  A share is measured on DAILY name-specific returns, and a
+    component reverting within the day shows less of its variance there than it carries,
+    so it is grossed up by kappa*dt / (1 - e^-kappa*dt): x1.07 at a five-session
+    half-life, x1.005 at 63."""
+    dt = 1.0 / TEMP_SESSIONS
+    idio = C.temp_idio * C.sigma ** 2
+    out = {}
+    for name, (share, half_life) in (("fast", C.temp_fast), ("slow", C.temp_slow)):
+        kap = log(2.0) / (half_life * dt)
+        s2 = share * kap * dt / (1.0 - exp(-kap * dt)) * idio
+        out[name] = (kap, s2, s2 / (2.0 * kap))
+    out["sp2"] = C.sigma ** 2 - out["fast"][1] - out["slow"][1]
+    if out["sp2"] <= 0:
+        raise ValueError("the temporary components carry all of sigma^2")
+    return out
+
+
+def _temp_put(C):
+    """The put's week under the temporary components.  Over the week, from a sale at a
+    stationary state, the log return is exactly Gaussian: mean (m - sP^2/2) tau_p and
+    variance sP^2 tau_p + sum 2 v_i (1 - e^-kappa_i tau_p).  Every closed form of the
+    constant model's entry holds with that mean and spread, and the strike is set from
+    it (decision C)."""
+    P = _temp_params(C)
+    m, tp = C.mu - C.delta, C.tau_p
+    M = (m - P["sp2"] / 2) * tp
+    V = P["sp2"] * tp + sum(2 * v * (1 - exp(-kap * tp)) for kap, _, v in (P["fast"], P["slow"]))
+    sd = sqrt(V)
+    alpha = Ninv(C.p_star)
+    k = exp(M + sd * alpha)
+    Z = N(alpha)
+    mean_x0 = log(k) - M + sd * phi(alpha) / Z
+
+    def dens(x):
+        return phi((log(k) - x - M) / sd) / (sd * Z) if x > 0 else 0.0
+
+    growth = exp(M + V / 2)                    # E[S'/S] over the week, unconditionally
+    return {
+        "M": M, "V": V, "k": k, "law": (k, Z, mean_x0, dens), "x0": mean_x0,
+        "x0 median": sd * (alpha - Ninv(C.p_star / 2)),
+        "basis ratio": k * exp(-M + V / 2) * N(alpha + sd) / Z,
+        "depth factor": growth * N(alpha - sd) / (k * Z),
+        "d": 1 - growth * N(alpha - sd) / Z,
+    }
+
+
+def _temp_walk(C, h, x_max, j_max, eps, min_steps):
+    """occupation() under the temporary components, on one grid of step h.
+
+    The state is (y, Z2) with y = x + Z2; Z2 on nodes l*h, l = -L..L.  The lot's first
+    call period is stepped from the entry's exact joint law of (x0, Z1, Z2) at assignment,
+    Z1 integrated out in closed form; from the second, Z1 is folded into the noise."""
+    Pm = _temp_params(C)
+    kap1, _, v1 = Pm["fast"]
+    kap2, _, v2 = Pm["slow"]
+    sp2 = Pm["sp2"]
+    put = _temp_put(C)
+    k, Mp, Vp = put["k"], put["M"], put["V"]
+    lnk = log(k)
+    m = C.mu - C.delta
+    tp, tc = C.tau_p, C.tau_c
+    f1p, f2p = exp(-kap1 * tp), exp(-kap2 * tp)
+    f1c, f2c = exp(-kap1 * tc), exp(-kap2 * tc)
+    Mc = (m - sp2 / 2) * tc
+    n = int(round(x_max / h))
+    L = int(ceil(TEMP_NODE_SDS * sqrt(v2) / h)) if v2 > 0 else 0
+    zl = _np.arange(-L, L + 1) * h
+    nz, ny = zl.size, n + 2 * L
+    ya = (_np.arange(ny) - L + 0.5) * h             # y cell centres: i = a - L in [-L, n + L)
+    ix = _np.arange(ny)[None, :] - L - _np.arange(-L, L + 1)[:, None]   # x's cell, per (l, a)
+    live = (ix >= 0) & (ix < n)
+    above = ix >= n
+    xs = (_np.arange(n) + 0.5) * h
+    cc = _np.array([call_premium(C, x) for x in xs])
+    xstate = _np.where(live, (ix + 0.5) * h, 0.0)
+
+    # Z2's transition over a call period, node to node, edges midway between nodes.
+    if nz > 1:
+        sd_eta = sqrt(v2 * (1 - f2c * f2c))
+        edges = _np.concatenate(([-_np.inf], (zl[:-1] + zl[1:]) / 2, [_np.inf]))
+        T = _np.diff(_ncdf_v((edges[None, :] - f2c * zl[:, None]) / sd_eta), axis=1)
+    else:
+        T = _np.ones((1, 1))
+
+    def exit_stats(x, meanR, varR):
+        """(P exit, E[e^x (e^-X - 1); exit], E[X; exit]) with X = x - R, R ~ N(meanR, varR),
+        as DepthWalk's per-cell exit figures."""
+        sc = sqrt(varR)
+        mu_x = x - meanR
+        p = _ncdf_v(-mu_x / sc)
+        cost = _np.exp(x) * (_np.exp(-mu_x + sc * sc / 2) * _ncdf_v((sc * sc - mu_x) / sc) - p)
+        depth = mu_x * p - sc * _np.exp(-(mu_x / sc) ** 2 / 2) / sqrt(2 * pi)
+        return p, cost, depth
+
+    # From the second period: y moves by N(-Mc, Vy), Z2 by T, independently.
+    Vy = sp2 * tc + 2 * v1 * (1 - f1c)
+    VR = Vy + v2 * (1 - f2c * f2c)
+    meanR = Mc + (f2c - 1) * zl[:, None]            # E[R | Z2], per node
+    p_ex, cost_ex, depth_ex = exit_stats(xstate, meanR, VR)
+    p_ex, cost_ex, depth_ex = (_np.where(live, a, 0.0) for a in (p_ex, cost_ex, depth_ex))
+    appr = _np.where(live, (meanR + VR / 2) / tc, 0.0)    # expected appreciation, a rate
+    prem = _np.where(live, cc[_np.clip(ix, 0, n - 1)], 0.0)
+    basis = _np.where(live, _np.exp(xstate), 0.0)
+    c, sc = -Mc, sqrt(Vy)
+    D = int(ceil((6.0 * sc + abs(c)) / h))
+    kern = _np.array([N((d * h + h / 2 - c) / sc) - N((d * h - h / 2 - c) / sc)
+                      for d in range(-D, D + 1)])
+    kern[kern <= 1e-13] = 0.0                       # DepthWalk's rule, so the limit is exact
+
+    # The entry: (x0, Z2) at assignment, Z1 integrated out.  (R_p, Z1, Z2) at the week's
+    # end are jointly Gaussian from a stationary sale; R_p = ln k - x0 < ln k.
+    c1, c2 = v1 * (1 - f1p), v2 * (1 - f2p)          # Cov(R_p, Z_i at expiry)
+    x0 = xs
+    r = lnk - x0
+    w_r = _np.exp(-(r - Mp) ** 2 / (2 * Vp))         # the density of R_p, up to a constant
+    if nz > 1:
+        mz = c2 * (r - Mp) / Vp                        # Z2 | R_p
+        sz = sqrt(v2 - c2 * c2 / Vp)
+        cdf = _ncdf_v((edges[None, :] - mz[:, None]) / sz)
+        pz = _np.diff(cdf, axis=1)                     # (n, nz)
+        det = Vp * v2 - c2 * c2                        # Z1 | (R_p, Z2)
+        b_r, b_z = c1 * v2 / det, -c1 * c2 / det
+        E1 = b_r * (r - Mp)[:, None] + b_z * zl[None, :]
+        Var1 = v1 - c1 * b_r * c1
+    else:
+        pz = _np.ones((n, 1))
+        E1 = (c1 * (r - Mp) / Vp)[:, None] if v1 > 0 else _np.zeros((n, 1))
+        Var1 = v1 - c1 * c1 / Vp
+    W = w_r[:, None] * pz
+    W = W / W.sum()                                   # (n x0 cells, nz nodes), per lot
+    meanR1 = Mc + (f1c - 1) * E1 + (f2c - 1) * zl[None, :]
+    V1y = sp2 * tc + (f1c - 1) ** 2 * Var1 + v1 * (1 - f1c * f1c)
+    V1R = V1y + v2 * (1 - f2c * f2c)
+    X0 = _np.broadcast_to(x0[:, None], W.shape)
+    p1, cost1, depth1 = exit_stats(X0, meanR1, V1R)
+    seq = {"surv": [1.0], "prem": [float(W.sum(axis=1) @ cc)],
+           "basis": [float((W * _np.exp(X0)).sum())], "exitcost": [float((W * cost1).sum())],
+           "exits": [float((W * p1).sum())], "depth": [float((W * X0).sum())],
+           "exitdepth": [float((W * depth1).sum())],
+           "appr": [float((W * (meanR1 + V1R / 2)).sum()) / tc]}
+
+    # The first step, source by source: y1 = y0 - Mc - (f1c - 1) E1 - xi1, then Z2 by T.
+    sd1 = sqrt(V1y)
+    shifts = -Mc - (f1c - 1) * E1                     # (n, nz): y1 - y0's mean, per source
+    band = int(ceil((6.0 * sd1 + float(_np.abs(shifts).max())) / h))   # DepthWalk's reach
+    Y = _np.zeros((nz, ny))
+    offs = _np.arange(-band, band + 1)
+    for li in range(nz):
+        a0 = _np.arange(n) + li                       # y0's cell: x0 cell i, node l -> i + l + L
+        shift = shifts[:, li]
+        dst = a0[:, None] + offs[None, :]
+        lo = ((offs[None, :] - 0.5) * h - shift[:, None]) / sd1
+        hi = ((offs[None, :] + 0.5) * h - shift[:, None]) / sd1
+        step = _ncdf_v(hi) - _ncdf_v(lo)
+        step[step <= 1e-13] = 0.0
+        wgt = step * W[:, li][:, None]
+        ok = (dst >= 0) & (dst < ny)
+        _np.add.at(Y[li], dst[ok], wgt[ok])
+    U = T.T @ Y
+    escaped = float(U[above].sum())
+    U = _np.where(live, U, 0.0)
+
+    for j in range(1, j_max):
+        S = float(U.sum())
+        seq["surv"].append(S)
+        seq["prem"].append(float((U * prem).sum()))
+        seq["basis"].append(float((U * basis).sum()))
+        seq["exitcost"].append(float((U * cost_ex).sum()))
+        seq["exits"].append(float((U * p_ex).sum()))
+        seq["depth"].append(float((U * xstate).sum()) / S if S > 0 else float("nan"))
+        seq["exitdepth"].append(float((U * depth_ex).sum()))
+        seq["appr"].append(float((U * appr).sum()))
+        if S < eps and j >= min_steps:
+            break
+        conv = _np.stack([_np.convolve(U[li], kern)[D:D + ny] for li in range(nz)])
+        U = T.T @ conv
+        escaped += float(U[above].sum())
+        U = _np.where(live, U, 0.0)
+
+    def close(s, win=10):
+        total = sum(s)
+        if len(s) < win + 2 or s[-1 - win] <= 0:
+            return total, None
+        ratio = (s[-1] / s[-1 - win]) ** (1.0 / win)
+        if ratio < 1.0:
+            total += s[-1] * ratio / (1 - ratio)
+        return total, ratio
+
+    EJ, r_s = close(seq["surv"])
+    Eprem, r_p = close(seq["prem"])
+    Ebasis, r_b = close(seq["basis"])
+    Ecost, _ = close(seq["exitcost"])
+    Eexits, _ = close(seq["exits"])
+    Edepth, _ = close(seq["exitdepth"])
+    Eappr, _ = close(seq["appr"])
+    c_p = bs_put(k, tp, C.sigma_iv, C.r, C.delta)
+    return {
+        "nu": m - C.sigma ** 2 / 2, "m": m, "sigma": C.sigma, "steps": len(seq["surv"]),
+        "surv": seq["surv"], "prem": seq["prem"], "basis": seq["basis"],
+        "exitcost": seq["exitcost"], "exitdepth": seq["exitdepth"], "depth": seq["depth"],
+        "appr": seq["appr"], "E[appr]": Eappr,
+        "E[overshoot]": -Edepth / Eexits if Eexits > 0 else float("nan"),
+        "E[J]": EJ, "E[prem]": Eprem, "E[basis]": Ebasis, "E[exitcost]": Ecost,
+        "P[exit]": Eexits, "ratio": (r_s, r_p, r_b), "escaped": escaped,
+        "h": h, "x_max": x_max, "q(x0)": 1 - seq["surv"][1] if len(seq["surv"]) > 1 else float("nan"),
+        "temp": C.temp,
+        "entry": {"k": k, "p": C.p_star, "x0": put["x0"], "c_p": c_p,
+                  "mark": k - 1.0 + put["d"], "d": put["d"]},
+    }
 
 
 # ----------------------------------------------------------------------
