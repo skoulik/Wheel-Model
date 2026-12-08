@@ -1084,6 +1084,12 @@ def main():
             check(f"{label} @ {H:.0f}y: temp at zero share, the excess",
                   economics(zero, "P", o1, horizon=H)["econ_excess"]
                   - economics(cfg, "P", o0, horizon=H)["econ_excess"], 0.0, 1e-12)
+        # The book's delta, through each option's life: book_delta_life()'s census reaches
+        # depth 8 and the walk's 4, which is all of the difference (exact at equal depth).
+        inv0, put0 = book_delta_life(cfg, "P", horizon=30.0)
+        inv1, put1 = model.temp_book_delta(zero, o1, horizon=30.0)
+        check(f"{label} @ 30y: temp at zero share, the lots' life delta", inv1 - inv0, 0.0, 1e-5)
+        check(f"{label} @ 30y: temp at zero share, the put's life delta", put1 - put0, 0.0, 1e-12)
     # Tests 2 and 3, the exact ones.  Under the pricing measure the components go with the
     # drift, so the variant there is the constant walk and nothing beats r.  In the real
     # world the stock's expected return moves with the components, and Black-Scholes's

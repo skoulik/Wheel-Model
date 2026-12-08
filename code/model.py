@@ -2143,7 +2143,11 @@ def _temp_drift_exposure(C, Pm, x, tau, E1, V1, E2, V2, put=False):
     covariance of Z_i,t with L (Stein's lemma), G0 = E[e^L N(.)] and G1 = E[e^L phi(.)];
     across the life, Gauss-Legendre, as life_delta().  For a call it is minus the short
     call's excess; with `put` it is the short put's excess, its delta N(-d1).  At zero
-    share it is life_delta() * (mu - r) * tau."""
+    share it is life_delta() * (mu - r) * tau.
+
+    Returns (that, the plain exposure): the same integral without the drift, the life
+    delta life_delta() would give times tau, from the same state.  Their ratio is the
+    drift the option's delta is earned at, which is where the selection shows."""
     kap1, s1, v1 = Pm["fast"]
     kap2, s2, v2 = Pm["slow"]
     sp2 = Pm["sp2"]
@@ -2151,7 +2155,7 @@ def _temp_drift_exposure(C, Pm, x, tau, E1, V1, E2, V2, put=False):
     A = C.mu - C.r + (s1 + s2) / 2
     siv, carry = C.sigma_iv, C.r - C.delta + C.sigma_iv ** 2 / 2
     nodes, weights = _GL
-    acc = 0.0
+    acc = expo = 0.0
     for z, wz in zip(nodes, weights):
         t = (z + 1) * tau / 2
         u = tau - t
@@ -2171,8 +2175,10 @@ def _temp_drift_exposure(C, Pm, x, tau, E1, V1, E2, V2, put=False):
         g1 = es * _np.exp(-arg * arg / 2) / (sqrt(2 * pi) * sd)
         call = drift * g0 - (kap1 * c1 + kap2 * c2) * (g0 + beta * g1)
         val = es * (drift - kap1 * c1 - kap2 * c2) - call if put else call
-        acc = acc + wz * exp(-C.r * t - C.delta * u) * val
-    return exp(C.r * tau) * acc * tau / 2
+        w = wz * exp(-C.r * t - C.delta * u)
+        acc = acc + w * val
+        expo = expo + w * (es - g0 if put else g0)
+    return exp(C.r * tau) * acc * tau / 2, exp(C.r * tau) * expo * tau / 2
 
 
 def _temp_tauchen(zl, v, f):
@@ -2247,13 +2253,14 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     p_g, cost_g, depth_g = (_np.broadcast_to(a, shape) for a in exit_stats(Xg, meanR, VR))
     # Black-Scholes's side, per lot-period: the shares' (mu_t - r) as accrued, less the
     # short call's E_P - E_Q (_temp_drift_exposure), the components known at the start.
-    dx_g = ((C.mu - C.r + (s1 + s2) / 2) * tc - drag
-            - _temp_drift_exposure(C, Pm, Xg, tc, Z1g, 0.0, Z2g, 0.0))
+    call_dx, call_expo = _temp_drift_exposure(C, Pm, Xg, tc, Z1g, 0.0, Z2g, 0.0)
+    dx_g = (C.mu - C.r + (s1 + s2) / 2) * tc - drag - call_dx
+    ex_g = tc - call_expo                             # the lot's delta, shares less call
 
     def lay(g):
         return _np.where(live, _np.take_along_axis(_np.broadcast_to(g, shape), cell, axis=2), 0.0)
 
-    p_ex, cost_ex, depth_ex, dx = lay(p_g), lay(cost_g), lay(depth_g), lay(dx_g)
+    p_ex, cost_ex, depth_ex, dx, ex = (lay(g) for g in (p_g, cost_g, depth_g, dx_g, ex_g))
     appr = _np.where(live, m_bar - drag / tc, 0.0)
     prem = _np.where(live, cc[cell], 0.0)
     xstate = _np.where(live, (ix + 0.5) * h, 0.0)
@@ -2306,7 +2313,7 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
             U[i1, i2, i1 + i2:i1 + i2 + n] = W[i1, i2]
 
     seq = {key: [] for key in ("surv", "prem", "basis", "exitcost", "exits", "depth",
-                               "exitdepth", "appr", "dx")}
+                               "exitdepth", "appr", "dx", "expo")}
     escaped = 0.0
     for j in range(j_max):
         S = float(U.sum())
@@ -2319,6 +2326,7 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         seq["exitdepth"].append(float((U * depth_ex).sum()))
         seq["appr"].append(float((U * appr).sum()))
         seq["dx"].append(float((U * dx).sum()))
+        seq["expo"].append(float((U * ex).sum()))
         if S < eps and j >= min_steps:
             break
         U = step(U)
@@ -2342,12 +2350,15 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
     Edepth, _ = close(seq["exitdepth"])
     Eappr, _ = close(seq["appr"])
     Edx, _ = close(seq["dx"])
+    Eexpo, _ = close(seq["expo"])
     c_p = bs_put(k, tp, C.sigma_iv, C.r, C.delta)
+    put_dx, put_expo = _temp_drift_exposure(C, Pm, lnk, tp, 0.0, v1, 0.0, v2, put=True)
     return {
         "nu": m - C.sigma ** 2 / 2, "m": m, "sigma": C.sigma, "steps": len(seq["surv"]),
         "surv": seq["surv"], "prem": seq["prem"], "basis": seq["basis"],
         "exitcost": seq["exitcost"], "exitdepth": seq["exitdepth"], "depth": seq["depth"],
         "appr": seq["appr"], "E[appr]": Eappr, "dx": seq["dx"], "E[dx]": Edx,
+        "expo": seq["expo"], "E[expo]": Eexpo,
         "E[overshoot]": -Edepth / Eexits if Eexits > 0 else float("nan"),
         "E[J]": EJ, "E[prem]": Eprem, "E[basis]": Ebasis, "E[exitcost]": Ecost,
         "P[exit]": Eexits, "ratio": (r_s, r_p, r_b), "escaped": escaped,
@@ -2355,12 +2366,14 @@ def _temp_walk(C, h, x_max, j_max, eps, min_steps):
         "temp": C.temp, "nodes": (n1, n2),
         "entry": {"k": k, "p": C.p_star, "x0": put["x0"], "c_p": c_p,
                   "mark": k - 1.0 + put["d"], "d": put["d"],
-                  # the short put's E_Q - E_P, from a sale at a stationary state
-                  "dx": float(_temp_drift_exposure(C, Pm, lnk, tp, 0.0, v1, 0.0, v2, put=True))},
+                  # the short put's E_Q - E_P from a sale at a stationary state, and
+                  # its plain exposure
+                  "dx": float(put_dx), "expo": float(put_expo)},
     }
 
 
-TEMP_VERSION = 1                # the walk's cache; raise it whenever _temp_walk's output moves
+TEMP_VERSION = 2                # the walk's cache; raise it whenever _temp_walk's output moves
+                                # 2: each lot's plain life delta (expo)
 TEMP_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "data", "temp")
 _TEMP_MEMO = {}
 
@@ -2396,6 +2409,22 @@ def _temp_walk_cached(C, h, x_max, j_max, eps, min_steps):
         os.replace(path + ".tmp", path)
     _TEMP_MEMO[text] = out
     return out
+
+
+def temp_book_delta(C, occ, horizon=None):
+    """book_delta_life() under the temporary components: (inventory delta, short-put delta),
+    each option's averaged over its life, from the walk's own states -- a lot's per lot of
+    the census, the put's scaled by tau_p / T, as there.  What the book is exposed to;
+    temp_delta_excess() is what that exposure earns."""
+    if not occ.get("temp"):
+        raise ValueError("temp_book_delta reads the temporary components' walk")
+    if horizon is None:
+        expo, held = occ["E[expo]"], occ["E[J]"]
+    else:
+        w = _time_avg_weights(occ["surv"], C.tau_c, horizon)
+        expo = sum(f * wi for f, wi in zip(occ["expo"], w))
+        held = sum(f * wi for f, wi in zip(occ["surv"], w))
+    return expo / (C.tau_c * held), occ["entry"]["expo"] / C.cadence
 
 
 def temp_delta_excess(C, occ, horizon=None):

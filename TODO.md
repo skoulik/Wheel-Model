@@ -928,7 +928,16 @@ are drafted rather than be discovered afterwards.
     5 and 30 years in both regimes. The short-horizon gaps left in single components (lots
     held −1.5%, premiums +3.6% at one year) are the same at constant σ: how the two treat the
     window's edges, which cancels in the excess.
-  - **Next:** the running example side by side, the wheel against the stock in the same model.
+  - **The running example side by side** (`drafts/2026-12-08-temp-side-by-side.md`). The wheel's
+    excess is its delta times μ − r, the same delta times the ledger's convexity (s₁² + s₂²)/2,
+    and the covariance between delta and the conditional drift, which is the selection:
+    +95bp a year at 30 years and +219 at one (Standard).
+    - **Against the stock in the same model the wheel now leads**, +76bp at 30 years, where at
+      constant σ it trails by 13. Its break-even volatility spread turns negative (−1.4 points).
+    - **Mean holding** falls from 2.03 to 1.51 years, the median staying at eight weeks.
+    - **Halving the shares** still leaves the wheel 30bp ahead at 30 years.
+  - **Open:** where the article carries a headline that changes sign against the stock; the
+    capital boundary under the components.
 
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
