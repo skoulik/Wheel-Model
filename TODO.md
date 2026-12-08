@@ -803,6 +803,20 @@ are drafted rather than be discovered afterwards.
   against which the timing edge is measured. P8 is the regime test of the same thing: the
   reversion is what a sustained drawdown would remove.
 
+  **Before any fit, read `drafts/2026-12-08-post-entry-drift-sweep.md`** (Sergei asked for the
+  phenomenon understood first). The +49 is a mixture:
+  - **A first-week reversal** with a literature and a mechanism behind it — the return to
+    liquidity provision after large falls, larger when volatility is high.
+  - **A multi-month excess** the literature does not lead one to expect. Against the traded
+    universe on the same days it is +27 (90% CI +15 .. +44); lots entered in 2026 carry +69
+    against 2025's +26.
+
+  Rules 4 and 6 point the right way and cannot be separated at 69 lots. Fitting one drift to the
+  whole would bake a regime in as structure. **The excluded names are not part of this**
+  (Sergei, 2026-12-08): they are a different universe from the one modelled, so their lots are
+  never counted back in. Survivorship is a concern only if a name in the current universe stops
+  being an aristocrat; watch for that at each tranche.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
