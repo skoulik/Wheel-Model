@@ -905,8 +905,8 @@ are drafted rather than be discovered afterwards.
   **The plan to carry them in the model is agreed** (2026-12-08,
   `drafts/2026-12-08-model-temporary-components-plan.md`): `Config.temp`, a variant beside the
   constant-σ model.
-  - **Price process:** the name-specific part of σ² carries the two temporary components; the
-    fast one is folded into the permanent part after the first call period.
+  - **Price process:** the name-specific part of σ² carries the two temporary components, both
+    carried exactly (the fold of decision B was withdrawn; see below).
   - **Strike:** set from the unconditional law, so p* stays the long-run assignment rate.
   - **Scope:** kept separate from the moving volatility.
   - **Article:** in Part II, with no second stream of brackets.
@@ -936,8 +936,17 @@ are drafted rather than be discovered afterwards.
       constant σ it trails by 13. Its break-even volatility spread turns negative (−1.4 points).
     - **Mean holding** falls from 2.03 to 1.51 years, the median staying at eight weeks.
     - **Halving the shares** still leaves the wheel 30bp ahead at 30 years.
-  - **Open:** where the article carries a headline that changes sign against the stock; the
-    capital boundary under the components.
+  - **The capital boundary** (`model.temp_boundaries`): the components' increments telescope, so
+    e^(−α(u_f + u_s)) is an exact eigenvector of the tilted step and both boundaries take σ_P² in
+    σ²'s place, with no Jensen term. The walk agrees: a cohort's capital at σ = 28% grows at
+    +1.73% a year in its hundredth year against σ_P² − m = +1.74%.
+  - **In the article** (decisions F–H of the plan, Sergei, 2026-12-08): §06's "A price that
+    partly comes back" (the process, its parameters from `code/reversion.py`, the 0.41%
+    convexity); §07's paragraph on holding; §09's "A second answer: falls that come back", the
+    selection against the same capital in the stock, its closing made conditional on one σ;
+    §10's boundaries in permanent variance.
+  - **Open:** step 7, §14's live comparison (with IV-1): the model's held-lot excess beside the
+    live lots', and the delayed reversal and post-earnings continuation as documented limits.
 
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,

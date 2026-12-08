@@ -976,7 +976,7 @@ def occupation(C, measure, h=None, x_max=None, j_max=None, eps=1e-9,
 # Economics: Little's law applied to inventory, income and capital
 # ----------------------------------------------------------------------
 
-def stationary(C, measure, h=0.025, x_max=20.0, eps=1e-7, **kw):
+def stationary(C, measure, h=None, x_max=20.0, eps=1e-7, **kw):
     """Stationary functionals, Richardson-extrapolated in the grid step.
 
     occupation()'s absorbing boundary sits on cell centres, so the first
@@ -1001,6 +1001,10 @@ def stationary(C, measure, h=0.025, x_max=20.0, eps=1e-7, **kw):
     sweep in convergence_check(), which is where its divergence is the
     finding rather than an error.
     """
+    if h is None:
+        # Under the temporary components the pair is the near grid's: at h = 0.025 the
+        # fast part's nodes would stand 3.3 of its sds apart.  About forty minutes a regime.
+        h = NEAR_H if _temp_on(C, measure) else 0.025
     if C.vol != "constant":             # decision 6: run long, on the lattice's pair
         kw.setdefault("j_max", VOL_STATIONARY_PERIODS)
     coarse = occupation(C, measure, h=h, x_max=x_max, eps=eps, **kw)
@@ -2378,10 +2382,8 @@ TEMP_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir,
 _TEMP_MEMO = {}
 
 
-def _temp_walk_cached(C, h, x_max, j_max, eps, min_steps):
-    """_temp_walk from the cache under data/temp/, or run and cached there: keyed by every
-    field of the Config and the walk's arguments, and by TEMP_VERSION.  A walk at the near
-    grid's finer step takes minutes, and every figure of the variant reads one."""
+def _temp_key(C, h, x_max, j_max, eps, min_steps):
+    """(key text, cache path) of a temporary-components walk."""
     import hashlib
     import json
     from dataclasses import asdict
@@ -2389,10 +2391,26 @@ def _temp_walk_cached(C, h, x_max, j_max, eps, min_steps):
                version=TEMP_VERSION)
     key.pop("label", None)
     text = json.dumps(key, sort_keys=True)
+    return text, os.path.join(TEMP_CACHE, "walk-" + hashlib.sha1(text.encode()).hexdigest()[:12]
+                              + ".json")
+
+
+def temp_cached(C, h, x_max=4.0, j_max=8000, eps=1e-9, min_steps=40):
+    """True if that walk is in the cache (or this process's memo).  stationary()'s pair
+    -- x_max 20, eps 1e-7 -- takes about forty minutes a regime at the finer step, so
+    verify_examples.py reads it only where cached."""
+    text, path = _temp_key(C, h, x_max, j_max, eps, min_steps)
+    return text in _TEMP_MEMO or os.path.exists(path)
+
+
+def _temp_walk_cached(C, h, x_max, j_max, eps, min_steps):
+    """_temp_walk from the cache under data/temp/, or run and cached there: keyed by every
+    field of the Config and the walk's arguments, and by TEMP_VERSION.  A walk at the near
+    grid's finer step takes minutes, and every figure of the variant reads one."""
+    import json
+    text, path = _temp_key(C, h, x_max, j_max, eps, min_steps)
     if text in _TEMP_MEMO:
         return _TEMP_MEMO[text]
-    path = os.path.join(TEMP_CACHE, "walk-" + hashlib.sha1(text.encode()).hexdigest()[:12]
-                        + ".json")
     out = None
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
@@ -2446,6 +2464,79 @@ def temp_delta_excess(C, occ, horizon=None):
         w = _time_avg_weights(occ["surv"], C.tau_c, horizon)
         total = sum(f * wi for f, wi in zip(occ["dx"], w)) / C.tau_c
     return lam * total, occ["entry"]["dx"] / C.cadence
+
+
+def temp_convexity(C):
+    """(s1^2 + s2^2)/2: what the stock's instantaneous expected return averages above mu
+    over its stationary states, under the temporary components ([eq:conditional-return]).
+    A holding kept at a fixed dollar amount earns it; a share bought and held does not, in
+    the long run, since E[S] grows at m."""
+    P = _temp_params(C)
+    return (P["fast"][1] + P["slow"][1]) / 2
+
+
+def temp_selection(C, occ, horizon=None):
+    """Section 09's reading of the excess under the temporary components, per unit of the
+    capital: the generalised identity, excess = E[sum Delta_t (mu_t - r)] - leak, split
+    into what the book's delta earns at mu - r less the leak, the same delta times the
+    convexity (temp_convexity, earned by every holding the ledger keeps, the benchmark's
+    alike), and the selection -- the covariance between the book's delta and the stock's
+    conditional return, the lots being deep when the temporary parts sit low.  The
+    selection is split again into the held shares' part, their appreciation above a share
+    held from a random state, and the options' part, the rest.  The benchmark is section
+    09's: the same capital held as the book holds it, its shares' fraction in the stock
+    (which earns the convexity too) and the rest in cash."""
+    x = economics(C, "P", occ, horizon=horizon)
+    cap = x["mv_capital"]
+    leak = x["leak"] / cap
+    inv, put = temp_book_delta(C, occ, horizon=horizon)
+    conv = temp_convexity(C)
+    delta = (x["I"] * inv + put) / cap
+    wheel = x["econ_excess"]
+    exposure = delta * (C.mu - C.r) - leak
+    convexity = delta * conv
+    selection = wheel - exposure - convexity
+    shares = (x["appreciation"] - x["I"] * (C.mu - C.delta + conv)) / cap
+    stock = (buy_hold_excess(C, "P") + conv) * x["I"] / cap
+    return {"delta": delta, "wheel": wheel, "exposure": exposure, "convexity": convexity,
+            "selection": selection, "shares": shares, "options": selection - shares,
+            "equity": x["I"] / cap, "stock": stock, "lead": wheel - stock}
+
+
+def temp_boundaries(C):
+    """Section 10's two boundaries under the temporary components: lots come back iff
+    mu - delta > c1, their capital iff mu - delta > c2, with c1 = sP^2/2 and c2 = sP^2 --
+    the constant-sigma criteria with the permanent variance in place of sigma^2.
+
+    Read as vol_boundaries() reads the lattice, as a Markov additive process: the
+    components (Z1, Z2) are the environment, ln S the additive part, and over a period
+    its increment is dQ + dZ1 + dZ2.  The components' increments telescope, so for any
+    tilt t the function e^(-t (z1 + z2)) is an exact eigenfunction of the tilted step:
+
+        E[ e^(t (dQ + Z1' - Z1 + Z2' - Z2)) e^(-t (Z1' + Z2')) | Z ]
+            =  E[e^(t dQ)] e^(-t (Z1 + Z2)),
+
+    whose eigenvalue is the permanent part's alone, kappa(t) = t (m - sP^2/2) + t^2 sP^2/2
+    a year, with no Jensen term.  So c1 = m - kappa'(0) = sP^2/2, the long-run drag of
+    log S; c2 = m + kappa(-1) = sP^2, the long-run growth of E[S0/S_t]; and the long-run
+    variance of log S is kappa''(0) = sP^2, below sigma^2 where the moving volatility's
+    is above it.  The census's tail exponent is 2(m - sP^2/2)/sP^2.  Holds at any
+    measure the real-world walk is run at; under the pricing measure the components
+    carry no drift and the constant criteria apply (_temp_on).
+
+    Also each boundary in sigma and in delta, the shares held as fractions of sigma^2
+    (as _temp_params holds them), so that sP^2 = (1 - share) sigma^2 at every sigma."""
+    P = _temp_params(C)
+    sp2 = P["sp2"]
+    m = C.mu - C.delta
+    keep = sp2 / C.sigma ** 2                  # the permanent share of sigma^2
+    return {
+        "sp2": sp2, "permanent share": keep, "c1": sp2 / 2, "c2": sp2,
+        "long-run variance": sp2, "theta": 2 * (m - sp2 / 2) / sp2,
+        "count_ok": m > sp2 / 2, "capital_ok": m > sp2,
+        "sigma_count": sqrt(2 * m / keep), "sigma_capital": sqrt(m / keep),
+        "delta_count": C.mu - sp2 / 2, "delta_capital": C.mu - sp2,
+    }
 
 
 # ----------------------------------------------------------------------

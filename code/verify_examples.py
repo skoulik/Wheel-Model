@@ -450,6 +450,167 @@ def _check_holding_fitted():
                   abs(f["x0"] - s["x0"]) / s["x0"], 0.0, 0.05)
 
 
+def _check_temporary_process():
+    """Section 06's "A price that partly comes back" (para:price-partly-comes-back): the
+    process at the running example, and -- where the calibration universe's prices are
+    cached -- the measurement behind the parameters Config pins (code/reversion.py)."""
+    C = model.replace(Config(), temp="fitted")
+    P = model._temp_params(C)
+    s2 = C.sigma ** 2
+    check("sec06: the fast part a tenth of sigma^2", P["fast"][1] / s2, 0.10, 0.005)
+    check("sec06: the slow part a tenth of sigma^2", P["slow"][1] / s2, 0.10, 0.005)
+    check("sec06: sigma_P = 17.8%", sqrt(P["sp2"]), 0.178, 0.0005)
+    check("sec06: the fast part's spread 0.76%", sqrt(P["fast"][2]), 0.0076, 0.00005)
+    check("sec06: the slow part's spread 2.7%", sqrt(P["slow"][2]), 0.027, 0.0005)
+    check("sec06: the fast part halves in five sessions",
+          log(2) / P["fast"][0] * model.TEMP_SESSIONS, 5.0, 1e-9)
+    check("sec06: the slow part in 63", log(2) / P["slow"][0] * model.TEMP_SESSIONS, 63.0, 1e-9)
+    check("sec06: the instantaneous return runs 0.41% above mu", model.temp_convexity(C), 0.0041, 0.00005)
+    put = model._temp_put(C)
+    check("sec06: a week's variance 3% below sigma^2 tau_p",
+          1 - put["V"] / (s2 * C.tau_p), 0.03, 0.005)
+    try:
+        import os
+        import earnings
+        import reversion
+    except ImportError:
+        print("  skipped: the reversion measurement needs numpy")
+        return
+    if not (os.path.isdir(earnings.PRICE_DIR) and os.path.isdir(earnings.EDGAR_DIR)):
+        print("  skipped: the calibration universe is not cached (python code/earnings.py)")
+        return
+    try:
+        out = reversion.measure()
+    except Exception as exc:                                   # a partial cache would fetch
+        print(f"  skipped: the calibration universe could not be read ({exc})")
+        return
+    check("sec06: variance ratio 0.89 at a month", out["VR"][21], 0.89, 0.005)
+    check("sec06: 0.83 at a quarter", out["VR"][63], 0.83, 0.005)
+    check("sec06: 0.76 at a year", out["VR"][252], 0.76, 0.005)
+    check("sec06: the fit misses by 0.003 on average", out["rms"], 0.003, 0.0005)
+    check("sec06: Config pins the fast part reversion.py fits",
+          float(out["fast"] == C.temp_fast), 1.0, 0)
+    check("sec06: ...and the slow part", float(out["slow"] == C.temp_slow), 1.0, 0)
+    check("sec06: 68% of sigma^2 the name's own, as Config pins", out["idio"], C.temp_idio, 0.0005)
+
+
+def _check_temporary_holding():
+    """Section 07's "When part of a move comes back" (para:holding-temporary): the near
+    walk's survival readings, and the mean and Wald's identity on stationary()'s pair --
+    about forty minutes a regime, so read only where cached.  The temporary parts at exit
+    are the identity's residual, as the moving volatility's state term is."""
+    one = model.Config()
+    std = model.replace(one, temp="fitted")
+    n0, n1 = occupation(one, "P"), occupation(std, "P")
+    check("sec07 temp: leaves at its first call, 42% against 41%", n1["q(x0)"], 0.42, 0.005)
+    check("sec07 temp: ...one sigma's 41%", n0["q(x0)"], 0.41, 0.005)
+    check("sec07 temp: the median eight weeks", float(model.median_periods(n1)), 2.0, 0)
+    far_args = dict(x_max=20.0, j_max=8000, eps=1e-7)
+    if not all(model.temp_cached(std, h, **far_args) for h in (model.NEAR_H, model.NEAR_H / 2)):
+        print("  skipped: the variant's stationary pair is not cached "
+              "(model.stationary(Config(temp='fitted'), 'P'), ~40 minutes)")
+        return
+    f0, f1 = model.stationary(one, "P"), model.stationary(std, "P")
+    W0, W1 = f0["E[J]"] * one.tau_c, f1["E[J]"] * std.tau_c
+    check("sec07 temp: the mean 1.52 years", W1, 1.52, 0.005)
+    check("sec07 temp: more than a quarter below 2.10", 1 - W1 / W0, 0.27, 0.01)
+    check("sec07 temp: one lot in eighteen held at five years", 1 / f1["surv"][65], 18, 0.5)
+    check("sec07 temp: ...against one in fifteen", 1 / f0["surv"][65], 15, 0.5)
+    a = occupation(std, "P", h=model.NEAR_H, **far_args)
+    b = occupation(std, "P", h=model.NEAR_H / 2, **far_args)
+    over = (4 * b["E[overshoot]"] - a["E[overshoot]"]) / 3
+    x0 = model._temp_put(std)["x0"]
+    put, Pm = model._temp_put(std), model._temp_params(std)
+    alpha = (log(put["k"]) - put["M"]) / sqrt(put["V"])
+    tail = model.phi(alpha) / (std.p_star * sqrt(put["V"]))
+    u0 = -sum(v * (1 - exp(-kap * std.tau_p)) for kap, _, v in (Pm["fast"], Pm["slow"])) * tail
+    nu_p = std.mu - std.delta - Pm["sp2"] / 2
+    u_exit = x0 + over + u0 - nu_p * W1
+    check("sec07 temp: entry 1.52%", 100 * x0, 1.52, 0.005)
+    check("sec07 temp: overshoot 3.59 points", 100 * over, 3.59, 0.005)
+    check("sec07 temp: the hole 5.11 points", 100 * (x0 + over), 5.11, 0.005)
+    check("sec07 temp: the temporary parts 0.34% below zero at assignment", 100 * u0, -0.34, 0.005)
+    check("sec07 temp: ...0.36% above at exit", 100 * u_exit, 0.36, 0.005)
+    check("sec07 temp: they pay for 0.70 points", 100 * (u_exit - u0), 0.70, 0.005)
+    check("sec07 temp: nu_P = 2.9%", nu_p, 0.029, 0.0005)
+    check("sec07 temp: 4.41 points to climb", 100 * nu_p * W1, 4.41, 0.005)
+    check("sec07 temp: the exit's temporary parts lie above zero", float(u_exit > 0), 1.0, 0)
+
+
+def _check_temporary_returns():
+    """Section 09's "A second answer: falls that come back" (para:edge-from-reversion):
+    the excess split three ways (model.temp_selection) on the near pair, Standard and
+    Conservative; and how far the lead rests on the fitted shares and on a spread."""
+    std = model.replace(Config(), temp="fitted")
+    occ = occupation(std, "P")
+    rows = {"exposure": (0.0119, 0.0136, 0.0141, 0.0147),
+            "convexity": (0.0031, 0.0035, 0.0036, 0.0037),
+            "selection": (0.0219, 0.0154, 0.0127, 0.0095),
+            "wheel": (0.0370, 0.0325, 0.0304, 0.0279),
+            "stock": (0.0187, 0.0196, 0.0197, 0.0199),
+            "lead": (0.0182, 0.0129, 0.0107, 0.0080)}
+    sel = {H: model.temp_selection(std, occ, H) for H in (1.0, 5.0, 10.0, 30.0)}
+    for key, want in rows.items():
+        for H, w in zip((1.0, 5.0, 10.0, 30.0), want):
+            check(f"sec09 temp @ {H:.0f}y: {key} {w:+.2%}", sel[H][key], w, 0.00005)
+    check("sec09 temp: the book's delta 86% at five years", sel[5.0]["delta"], 0.86, 0.005)
+    check("sec09 temp: ...92% at thirty", sel[30.0]["delta"], 0.92, 0.005)
+    check("sec09 temp: the convexity term 0.41% a year", model.temp_convexity(std), 0.0041, 0.00005)
+    # A held share's appreciation above a share from a random moment, per share held.
+    check("sec09 temp: a held share 1.7% a year faster over the first year",
+          sel[1.0]["shares"] / sel[1.0]["equity"], 0.017, 0.0005)
+    check("sec09 temp: ...0.7% over thirty", sel[30.0]["shares"] / sel[30.0]["equity"], 0.007, 0.0005)
+    for H in (1.0, 5.0, 10.0, 30.0):
+        check(f"sec09 temp @ {H:.0f}y: seven tenths of the selection in the shares",
+              sel[H]["shares"] / sel[H]["selection"], 0.7, 0.05)
+    put = model._temp_put(std)
+    Pm = model._temp_params(std)
+    alpha = (log(put["k"]) - put["M"]) / sqrt(put["V"])
+    tail = model.phi(alpha) / (std.p_star * sqrt(put["V"]))
+    entry = -sum(v * (1 - exp(-kap * std.tau_p)) for kap, _, v in (Pm["fast"], Pm["slow"])) * tail
+    check("sec09 temp: lots arrive with the temporary parts 0.34% below zero", entry, -0.0034, 0.00005)
+    con = model.replace(Config(p_star=0.10), temp="fitted")
+    check("sec09 temp: Conservative leads by 0.85 points at thirty years",
+          model.temp_selection(con, occupation(con, "P"), 30.0)["lead"], 0.0085, 0.00005)
+    # How far it rests on the fitted shares (half, and half as much again) and what a
+    # spread adds: each a near pair of its own, cached under data/temp/.
+    for scale, want in ((0.5, 0.003), (1.5, 0.014)):
+        cfg = model.replace(std,             # rounded, so the cache's key is the shares'
+                            temp_fast=(round(std.temp_fast[0] * scale, 6), std.temp_fast[1]),
+                            temp_slow=(round(std.temp_slow[0] * scale, 6), std.temp_slow[1]))
+        check(f"sec09 temp: shares x {scale:g}, the lead at thirty years",
+              model.temp_selection(cfg, occupation(cfg, "P"), 30.0)["lead"], want, 0.0005)
+    rich = model.replace(std, iv_spread=0.01)
+    slope = (model.temp_selection(rich, occupation(rich, "P"), 30.0)["wheel"]
+             - sel[30.0]["wheel"]) / 1.0
+    check("sec09 temp: 53bp a year per volatility point at thirty years", slope, 0.0053, 0.00005)
+    check("sec09 temp: the break-even 1.5 volatility points cheap",
+          -sel[30.0]["lead"] / slope, -1.5, 0.05)
+
+
+def _check_temporary_boundaries():
+    """Section 10's "When part of a move comes back" (para:boundaries-temporary)."""
+    C = model.replace(Config(), temp="fitted")
+    b = model.temp_boundaries(C)
+    crit = criteria(Config(), "P")
+    check("sec10: sigma_P^2 = 0.80 sigma^2", b["permanent share"], 0.80, 0.005)
+    check("sec10: lots come back below sigma 33.6%", b["sigma_count"], 0.336, 0.0005)
+    check("sec10: capital below 23.8%", b["sigma_capital"], 0.238, 0.0005)
+    check("sec10: lots below delta 5.4%", b["delta_count"], 0.054, 0.0005)
+    check("sec10: capital below delta 3.8%", b["delta_capital"], 0.038, 0.0005)
+    check("sec10: theta 1.83 against 1.25", b["theta"], 1.83, 0.005)
+    check("sec10: ...one sigma's 1.25", crit["tail_exponent"], 1.25, 0.005)
+    check("sec10: clears the capital boundary by 3.8 points", b["sigma_capital"] - C.sigma, 0.038, 0.0005)
+    for temp, late_q, theory_q in (("fitted", 0.0173, 0.0174), ("none", 0.0331, 0.0334)):
+        hi = model.replace(Config(), sigma=0.28, temp=temp)
+        o = occupation(hi, "P", h=0.01, x_max=16.0, j_max=1300)
+        late = log(o["basis"][-1] / o["basis"][-27]) / (26 * hi.tau_c)
+        var = model.temp_boundaries(hi)["sp2"] if temp == "fitted" else hi.sigma ** 2
+        check(f"sec10: at sigma 28%, {temp}: a cohort's capital grows {late_q:.2%} in its 100th year",
+              late, late_q, 0.00005)
+        check(f"sec10: ...against {theory_q:.2%}", var - (hi.mu - hi.delta), theory_q, 0.00005)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--full", action="store_true",
@@ -1113,6 +1274,31 @@ def main():
             when = "stationary" if H is None else f"@ {H:.0f}y"
             check(f"{label} {when}: temp, excess = E[delta (mu_t - r)] - leak",
                   x["econ_excess"] - (held + put - x["leak"]) / x["mv_capital"], 0.0, 1e-9)
+    # The capital boundary (model.temp_boundaries): the components' increments telescope,
+    # so a surviving lot's capital grows at sP^2 - m a year in the long run, the permanent
+    # variance in place of sigma^2.  Read off the walk itself, exits and all: a cohort's
+    # E[e^x; held] over its hundredth year, at sigma = 28% where both grow and the walk
+    # settles within the century (measured 2026-12-08: +1.73% against +1.74%, and the
+    # constant walk +3.31% against sigma^2 - m = +3.34%; at 22.5% the two are still
+    # 0.05 and 0.16 points short at a century, converging).
+    for temp in ("none", "fitted"):
+        hi = model.replace(STD, sigma=0.28, temp=temp)
+        o = occupation(hi, "P", h=0.01, x_max=16.0, j_max=1300)
+        b, w = o["basis"], 26
+        late = log(b[-1] / b[-1 - w]) / (w * hi.tau_c)
+        var = model.temp_boundaries(hi)["sp2"] if temp == "fitted" else hi.sigma ** 2
+        what = "the components" if temp == "fitted" else "constant sigma"
+        check(f"{what} @ sigma 28%: a cohort's capital grows at the long-run rate",
+              late, var - (hi.mu - hi.delta), 0.0005)
+
+    print("--- Section 06: a price that partly comes back ---")
+    _check_temporary_process()
+    print("--- Section 07: holding when part of a move comes back ---")
+    _check_temporary_holding()
+    print("--- Section 09: a second answer, falls that come back ---")
+    _check_temporary_returns()
+    print("--- Section 10: the boundaries in permanent variance ---")
+    _check_temporary_boundaries()
 
     # ------------------------------------------------------------------
     # Section 11 is unwritten, so the working-capital closed forms sit with

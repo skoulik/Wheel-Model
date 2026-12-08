@@ -113,6 +113,13 @@ where ψ of a volatility state is how far the price's drift, starting from it, r
 
 Conservative lots are where the mean moves, from 2.02 years to 2.14. Their puts are struck further out, so at one σ they are assigned shallower than Standard's, 1.31% against 1.55%. Under the fitted process the further strike is reached even more often in turbulent spells — the volatility at assignment averages 21% — where a week's move is large enough to carry the price well past either strike, and the two regimes land almost equally deep ([the gap at assignment](#para:gap-at-assignment)). So a Conservative lot's entry deepens by 0.30 points, more than twice Standard's 0.13; the overshoot gives back 0.28 and the state term adds 0.29: 5.36 points to climb against 5.05, six percent more.
 
+<a id="para:holding-temporary"></a>
+**When part of a move comes back.** Under [the temporary parts](#para:price-partly-comes-back) the median stays at eight weeks, and a lot's chance of leaving at its first call barely moves, 42% against 41%: the week's fall that assigns a lot is mostly permanent. What thins is the tail. The mean falls by more than a quarter, from 2.10 years to 1.52, and one lot in eighteen is still held at five years rather than one in fifteen. Wald's identity says where the difference comes from, written for depth against the permanent price, y = x + u, with u = u_f + u_s the two temporary parts together: y takes independent steps at the permanent drift ν_P = m − σ_P²/2, so
+
+E[x₀] + E[overshoot] + E[u at assignment] − E[u at exit]  =  ν_P·E[W]
+
+The hole is about what it was at one σ, 1.52 + 3.59 = 5.11 points against 5.25. Two things shorten the climb out of it. The temporary parts pay for 0.70 points of it: a lot arrives with them 0.34% below zero, which comes back on its own, and it leaves with them 0.36% above zero, because the rise that takes a lot out is partly a temporary one, which lets it go before the permanent price has climbed the whole way. And the permanent price climbs faster, ν_P = 2.9% a year against 2.5%, since only σ_P² holds it back over years: 4.41 points at 2.9% a year is 1.52 years. The lots still held after years are the ones whose falls were permanent, and there are fewer of them.
+
 ## When lots never leave
 
 <a id="para:when-lots-never-leave"></a>
@@ -141,6 +148,6 @@ This is the first appearance of something the model will keep saying in differen
 <a id="para:holding-ten-weeks-against-two-years"></a>
 Repeating a fresh lot's 40% odds period after period would have said 2.5 periods — ten weeks. The correct answer is a median of eight weeks and a mean of two years, and the gap between them is not a technicality: capital is committed for the *mean*, not the median. Every lot that leaves quickly frees its capital quickly; the operator's balance sheet is dominated by the ones that don't.
 
-Those two facts are worse together than apart. The mean is the number that commits the capital, and it is the one a book cannot show its owner until the lots carrying it have closed — which is to say, not while the decision is still live. A volatility that moves leaves both where they are for Standard lots, by [three changes that nearly cancel](#para:holding-moving-volatility), and lengthens a Conservative lot's mean by six percent.
+Those two facts are worse together than apart. The mean is the number that commits the capital, and it is the one a book cannot show its owner until the lots carrying it have closed — which is to say, not while the decision is still live. A volatility that moves leaves both where they are for Standard lots, by [three changes that nearly cancel](#para:holding-moving-volatility), and lengthens a Conservative lot's mean by six percent. A price that partly comes back [shortens the mean by more than a quarter](#para:holding-temporary) and leaves the median where it was.
 
 Turning "a mean holding time of 2.10 years" into "how much stock am I holding and what does it cost me" takes one more step, and it is a famous one. That is [the inventory section](#sec:inventory).

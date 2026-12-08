@@ -161,6 +161,27 @@ The lots' boundary stays where it was: the process is scaled so that its varianc
 <a id="para:theta-moving-volatility"></a>
 θ carries over the same way. Λ(−θ) = 0 is what insurance mathematics calls the Lundberg equation, and its positive root is the adjustment coefficient for a Markov additive process just as 2ν/σ² is for one σ ([Asmussen](#ref:asmussen-2003), theorem XIII.8.3); call it θ_v. A lot's chance of ever standing x deep falls in proportion to e^(−θ_v·x) as x grows, so θ_v is the rate at which the deep strata thin out, and it exceeds 1 exactly when capital comes back — Λ is convex and zero at zero, so Λ(−1) < 0 and θ_v > 1 say the same thing. At the running example θ_v = 1.08, against θ = 1.25.
 
+## When part of a move comes back: the boundaries in permanent variance
+
+<a id="para:boundaries-temporary"></a>
+Under [the temporary parts](#para:price-partly-comes-back) the same reading applies, with the two temporary parts as the state and the log price as the running total, and here the eigenvalue has a closed form. Over any stretch the temporary parts add to ln S_t − ln S₀ only their own change, u(t) − u(0), and that change never grows beyond their spread however long the stretch runs. In the detour's terms, e^(−α·(u_f + u_s)) is an exact eigenvector of the tilted step: a year's step tilts the expectation by e^(α·(u′ − u)) for the temporary parts' change, and the eigenvector, evaluated where they end, cancels it. So Λ(α) is the permanent part's alone, α·(m − σ_P²/2) + α²·σ_P²/2, with no Jensen term, and both boundaries keep their one-σ form with the permanent variance in σ²'s place:
+
+**lots come back when μ − δ > σ_P²/2, and their capital when μ − δ > σ_P²**
+
+Holding the temporary parts' shares of σ² at their fitted values, σ_P² is 0.80·σ² at every σ, and the boundaries move out:
+
+| | one σ | with the temporary parts |
+|---|---|---|
+| lots come back when σ is below | 30.0% | 33.6% |
+| capital comes back when σ is below | 21.2% | 23.8% |
+| lots come back when δ is below | 5.0% | 5.4% |
+| capital comes back when δ is below | 3.0% | 3.8% |
+| tail exponent θ at the running example | 1.25 | 1.83 |
+
+The running example clears the capital boundary by 3.8 volatility points rather than 1.2. The walk itself agrees, exits and all: at σ = 28%, where both readings' capital runs away, a cohort of lots' expected capital grows by 1.73% a year in its hundredth year, against σ_P² − m = 1.74%, where one σ's walk reads 3.31% against σ² − m = 3.34%.
+
+Both boundaries become easier to clear, and that needs reading with care. The options are still priced at σ, a week's moves still carry nearly all of σ², and a lot assigned in a fall still has most of that fall to climb. What the temporary parts change is how variance accumulates over years, and the boundaries are statements about years. The option market's reading does not move at all. Under the pricing measure the stock's drift is r − δ in every state: an expected rebound is a real-world expected return, like μ itself, and replication prices it away with the rest. So that reading keeps one σ's boundaries, and the distance between the two worlds grows.
+
 ## The three failure modes
 
 The wheel has three failure modes. The first two are slow, silent, and are not "losing money on a trade":

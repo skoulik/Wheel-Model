@@ -123,6 +123,15 @@ Draws [fig:depth-states](#fig:depth-states): `python code/examples/depth_tables.
 | `python code/examples/depth_tables.py --depths 0.0155,0.03,0.05` | q = 0.403  0.306  0.193, cc = 0.0161  0.0110  0.0060 |
 | `python code/examples/depth_tables.py --n 13` | q = 0.463  0.406  0.331  0.174  0.075  0.026, cc = 0.0354  0.0293  0.0221  0.0098  0.0036  0.0011 |
 
+### `depth_temporary.py` {#repro:depth-temporary}
+
+Backs [eq:variance-split](#eq:variance-split), [eq:conditional-return](#eq:conditional-return).
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/depth_temporary.py` | share_f = 10.17%, share_s = 10.23%, sigma_p = 17.84%, keep = 0.796, convexity = 0.41%, week = 3.0% |
+| `python code/examples/depth_temporary.py --sigma 0.30` | keep = 0.796 |
+
 ### `depth_walk.py` {#repro:depth-walk}
 
 Backs [eq:depth-def](#eq:depth-def), [eq:depth-walk](#eq:depth-walk), [eq:nu](#eq:nu).
