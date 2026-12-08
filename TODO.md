@@ -735,22 +735,48 @@ are drafted rather than be discovered afterwards.
   than the inventory it creates. This is the structural difference that most damages
   comparability: **any direct comparison of Track A yields between model and live account is
   meaningless without it**, which makes it §12's business and a caveat §14 must reference.
-- **One σ across 110 names is the wrong instrument, and it biases the depth and holding-time
-  comparisons in a known direction** (added 2026-08-21, figures at the seventh tranche).
-  `model_vs_live.py` fits a single pooled
-  σ and a single pooled drift and compares them with a book of **110 names**. The book does not
-  hold those names evenly: **σ is 30.1% at the median put write and 35.5% averaged over the lots
-  held** (each lot weighted the same since 2026-12-08; it read 35.2% weighted by lot value),
-  because high σ means low ν means longer stays, so inventory self-sorts onto the volatile names.
-  Five points of σ moves σ²/2 by 1.5 points — over half of ν at these drifts. The pooled drift has
-  the matching defect in the other parameter: **+41.9% is the realised drift of held names, and
-  the names that rallied are exactly the ones that were called away**, so feeding it back asks the
-  residual book to recover at a rate only the departed lots achieved. Both errors run the same
-  way, and it is the direction actually observed — a pooled fit under-predicts survival and
-  under-predicts standing depth. §12 owes the per-name-then-aggregate treatment: E[W], E[I] and
-  the census are already per-name quantities, so a book is a weighted sum of them and **no formula
-  changes** — what changes is that the spine is evaluated per name and mixed, rather than
-  evaluated once at a pooled parameter.
+- **The pooled comparison's misfit is the drift, not σ: the held lots earn a drift their names do
+  not have** (added 2026-08-21 as a σ-pooling hypothesis; tested 2026-12-08 by
+  `code/per_name_spine.py`, figures at the seventh tranche). `model_vs_live.py` fits one σ and one
+  drift across **110 names**, and the model exits lots too fast and holds them too shallow. The
+  hypothesis here was that pooling σ causes it, since inventory self-sorts onto the volatile names
+  (σ 30.1% at the median put write, 35.5% over the lots held). **The experiment refutes it.**
+  Evaluating each lot at its own name's σ and mixing over the lots held moves survival by about a
+  point and mean depth from 0.097 to 0.107:
+
+  | 69 lots, 41 names | S(30d) | S(60d) | S(90d) | S(180d) | S(365d) | mean depth | entry depth |
+  |---|---|---|---|---|---|---|---|
+  | live | 70.0% | 51.3% | 34.0% | 11.3% | 11.3% | 0.158 | 0.033 |
+  | pooled σ, pooled drift | 47.3% | 31.7% | 23.7% | 11.2% | 4.4% | 0.097 | 0.061 |
+  | each name's σ, pooled drift | 46.5% | 30.8% | 22.9% | 10.8% | 4.5% | 0.107 | 0.061 |
+  | each name's σ and window drift | 59.2% | 46.5% | 40.0% | 28.9% | 22.1% | 0.209 | 0.065 |
+  | each name's σ, μ = 7% | 57.8% | 44.6% | 37.7% | 25.9% | 18.2% | 0.179 | 0.065 |
+
+  **No constant drift fits.** At the drift measured over held days the model empties the book too
+  fast and keeps it too shallow; at the names' own drift, or the article's, it holds lots too long
+  and too deep. The live book does both: half its lots gone by 60 days, then a tail flat at 11.3%
+  from 180 d.
+
+  **Because the held lots earn a drift their names do not have.** On the same lot-days, held lots
+  rose at **+41.9%/yr**, while the same names over the whole window fell at −7.5% (−6.3% on the
+  days neither held nor in the month before an entry), after falling at −146%/yr in the month
+  before each entry. Under the model's walk the held days are a window set by stopping times —
+  assignment, then call-away or the window's end — and earn the name's drift in expectation. The
+  gap, **+49.4 points**, is reversion after entry: bootstrapped 90% CI +38.4 .. +66.0 clustered by
+  name and +14.0 .. +84.1 clustered by calendar month, P(gap ≤ 0) 0.0% and 1.1%. It is the
+  spine's view of what the ledger calls entry timing (+39.3% on IV-2's ladder): one phenomenon, the
+  operator buying falls that revert, which a constant-drift walk excludes by construction.
+
+  **What survives of the old bullet:** E[W], E[I] and the census are per-name quantities, so a
+  book is a weighted sum and no formula changes — but σ was not what needed it. **The entry depth
+  is a separate miss**: the model puts assignments 6.1–6.5% below the strike under every variant,
+  against 3.3% live, so it is not aggregation either, and its cause is open.
+
+  **Open: whether the article models the post-entry drift.** Either a lot's drift as a function
+  of time since entry, fitted to this gap and set beside the constant-drift spine, or the gap
+  reported in §14 as the live finding, with the model kept as the no-predictability benchmark
+  against which the timing edge is measured. P8 is the regime test of the same thing: the
+  reversion is what a sustained drawdown would remove.
 
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
@@ -758,18 +784,14 @@ are drafted rather than be discovered afterwards.
   distribution on one name and still stands. This bullet is about the *level* of a pooled
   cross-name comparison, which #9 did not address and had no evidence bearing on.
 
-  **Run the cheap experiment before drafting.** Evaluate the existing spine per name and
-  aggregate, against the same live book. If that closes the survival and census gaps, §12's job
-  shrinks to stating why pooling fails and §14 gets a clean verification; if a residual survives,
-  the residual is the finding and is worth chasing. Which of the two sections carries the weight
-  is not currently known, and an afternoon in `model_vs_live.py` decides it.
-
   **The live inventory sits astride §10's first boundary, and which side it falls on depends on
   which drift is used** (added 2026-08-21). At the article's μ = 7% and δ = 2.5% that boundary is
   σ below **30%** ([eq:count-criterion](#eq:count-criterion)), and the book's
   σ averaged over its lots is **35.5%** — past it, ν negative, and
   [eq:trapped](#eq:trapped) predicting a positive permanently-trapped fraction.
-  At the window's realised drift the same names are comfortably inside it. So the drift ambiguity
+  At the window's realised drift the same names are comfortably inside it, and on their own
+  whole-window drifts 24 of the 41 held names sit past it, which is why that row of the table
+  above still holds 22% of lots at a year. So the drift ambiguity
   IV-1 already flags for the census — model mean depth 0.176 at the article's μ against 0.097 at
   the realised one — decides something qualitatively larger for holding time: **whether the
   model's answer for the deep live lots is "slow" or "never"**, which is a regime change and not a
@@ -1016,12 +1038,12 @@ live data, not only simulation.
   is Kaplan–Meier, so **this is not censoring** (was #9). Show the compounding of the
   per-period gap.
 
-  **Do not present this as a test of the spine until III-1's last bullet is settled** (added
-  2026-08-21). The gap is real — KM handles the censoring — but its cause is not established, and
-  the leading candidate is that the comparison pools one σ and one drift across 110 names when the
-  model is a single-name model. A pooled fit is predicted to under-predict survival, which is what
-  is observed, so a §14 drafted before §12 would report an aggregation artifact as a failure of
-  the model. Two related figures belong with this caveat and not in a bin-level claim: the mean is
+  **Do not present this as a test of the walk** (added 2026-08-21, revised 2026-12-08). The gap
+  is real — KM handles the censoring — and III-1's experiment found its cause. It is not pooling
+  σ, which moves survival by a point. It is a drift the held lots earn and their names do not:
+  +49 points of reversion after entry. No constant drift reproduces the live curve's fast start
+  and flat tail, so §14 reports the misfit as the operator's timing seen in the spine, beside the
+  ledger's entry-timing rung, rather than as a failure of the model. Two related figures belong with this caveat and not in a bin-level claim: the mean is
   separately **not measurable at all** on this window (57 exits, 12 open, and the KM curve is flat
   at 11.3% from 180 d on because everything remaining is censored), so the model's 2.1-year mean
   is neither confirmed nor refuted here; and the live median of **63 d** sits near the
