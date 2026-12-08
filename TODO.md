@@ -902,6 +902,19 @@ are drafted rather than be discovered afterwards.
   - **Long:** the slow component, plus a no-news excess the theory does not reach, which is the
     operator's selection or the regime.
 
+  **The plan to carry them in the model is agreed** (2026-12-08,
+  `drafts/2026-12-08-model-temporary-components-plan.md`): `Config.temp`, a variant beside the
+  constant-σ model.
+  - **Price process:** the name-specific part of σ² carries the two temporary components; the
+    fast one is folded into the permanent part after the first call period.
+  - **Strike:** set from the unconditional law, so p* stays the long-run assignment rate.
+  - **Scope:** kept separate from the moving volatility.
+  - **Article:** in Part II, with no second stream of brackets.
+
+  Following Lo & Wang (1995), σ is the diffusion coefficient, so the premiums stay fair; the
+  real-world exact test generalises to the book delta times the stock's conditional excess
+  return.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
