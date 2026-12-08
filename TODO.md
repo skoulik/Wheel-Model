@@ -835,6 +835,13 @@ are drafted rather than be discovered afterwards.
   dips, twice in 2026. That is the regime, and a model cannot assume it. Every plunge in the
   sample came back; P8 and III-2 wait for one that does not.
 
+  **Net of the index, news decides what is left** (2026-12-08). After the first week, lots that
+  fell on earnings carry +8% [−10 .. +32] above beta × NOBL. Lots that fell without news carry
+  **+46% [+26 .. +69]**, a difference of −38 (P 96%); net of SPY it is −41. A fall on news looks
+  permanent and a fall without news transient, which is the shape of a price with a permanent
+  and a temporary component. The first-week bounce leans to the earnings lots (+82%, borderline).
+  Sergei wants both effects placed in the model by theory rather than fitted to the lots.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
