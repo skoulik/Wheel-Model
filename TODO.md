@@ -859,6 +859,24 @@ are drafted rather than be discovered afterwards.
   Summers (1987), Lo & MacKinlay (1988), Campbell, Grossman & Wang (1993) and Llorente et al.
   (2002).
 
+  **Step 2, the theory's prediction for the wheel** (same note). The universe's variance ratios
+  fit two temporary components, beside a permanent random walk:
+  - **fast:** 14% of daily residual variance, half-life 5 sessions;
+  - **slow:** 15%, half-life 63 sessions.
+
+  A Kalman filter on each live lot's own pre-entry price path then predicts the post-entry
+  excess. Earnings windows count as permanent, and nothing is taken from the lots. In log terms,
+  net of beta × NOBL:
+  - **First week:** predicted +11 .. +14%/yr, realised +20 .. +52%.
+  - **Afterwards, earnings lots:** predicted +3%, realised +5%, which is close.
+  - **Afterwards, no-news lots:** predicted +4%, realised **+39%**, ten times as much.
+
+  So the theory places both effects, short and long, with the right shape. The no-news excess
+  beyond it is the operator's selection or the window's regime, and stays a measured number
+  beside the model. On the universe's own 20-session drifts the Gaussian filter gives back about
+  half of what the event study measures, likely because it treats large smooth drifts as no more
+  transient than small ones.
+
   **This is additive to `DONE.md` #9, not a reopening of it.** That decision — no mixture
   parameterization is needed, since depth dependence plus the common path generates the fast,
   metastable and trapped regimes from a single q(x) — is about the *shape* of the holding-time
