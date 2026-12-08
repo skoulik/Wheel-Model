@@ -10,7 +10,7 @@ lots are held is not the one the names have.
 This script separates them. Each lot is evaluated at its own name's parameters,
 and the book-level prediction is the mixture over the lots actually held --
 survival averaged lot by lot, the depth census mixed by lots x expected time
-held, the depth at assignment averaged over the assigned units:
+held, the gap below the strike at assignment averaged over the assigned units:
 
     V0  pooled sigma, pooled drift          model_vs_live as it stands
     V1  each name's sigma, pooled drift      the sigma heterogeneity alone
@@ -30,7 +30,10 @@ window chosen by stopping times -- assignment, then call-away or the window's
 end -- so they earn the name's drift in expectation. A gap is reversion after
 entry, which a constant drift cannot produce. Its uncertainty is a bootstrap
 clustered two ways, by name and by calendar month, because lots of one name
-share a path and lots of different names share a market.
+share a path and lots of different names share a market. The same excess is then
+profiled by days since entry -- the month before, the first week, and onward,
+each with a name-clustered bootstrap -- with the cumulative excess of a lot
+still held, which is the shape any post-entry drift would have to reproduce.
 
 Run:  python code/per_name_spine.py            (from the repo root; ~5 min)
 """
@@ -47,7 +50,7 @@ import prices
 from analyze_statement import (STATEMENTS_GLOB, build_lots, excluded_symbols,
                                parse, units)
 from live_ledger import realized_vol, wheel_universe
-from model import census_weights, depth_census, expected_drop, occupation
+from model import census_weights, depth_census, expected_drop, occupation, strike
 import model_vs_live as mvl
 
 DELTA = 0.025
@@ -176,6 +179,50 @@ def main():
               f"{quantile(draws, .05):+6.1%} .. {quantile(draws, .95):+6.1%}   "
               f"P(gap <= 0) = {sum(1 for d in draws if d <= 0) / DRAWS:.1%}")
 
+    # ---------------------------------------- the profile, by days since entry
+    # A lot still held at day k has not been called away, but under the walk
+    # its next returns are unbiased all the same, so each bin is a fair test;
+    # the later bins hold the slower lots.
+    bins = ((-30, -1), (0, 6), (7, 13), (14, 29), (30, 59), (60, 89), (90, 179), (180, None))
+    cells = {b: defaultdict(lambda: [0.0, 0]) for b in bins}
+    lots_in = defaultdict(set)
+    by_day = defaultdict(lambda: [0.0, 0])
+    for i, l in enumerate(lots):
+        s = l["sym"]
+        for day, r in daily_returns(px[s], l["in_day"] - timedelta(days=30),
+                                    l.get("out_day") or end):
+            k = (day - l["in_day"]).days
+            for b in bins:
+                if b[0] <= k and (b[1] is None or k <= b[1]):
+                    cells[b][s][0] += r - drift[s] / 365
+                    cells[b][s][1] += 1
+                    lots_in[b].add(i)
+            if k >= 0:
+                by_day[k][0] += r - drift[s] / 365
+                by_day[k][1] += 1
+    print("\n=== excess over the name's own drift, by days since entry ===")
+    print(f"  {'days':>10s} {'lots':>5s} {'lot-days':>9s} {'excess/yr':>10s}   "
+          f"{'90% CI by name':>18s}  P(<= 0)")
+    for b in bins:
+        cs = list(cells[b].values())
+        n = sum(c[1] for c in cs)
+        draws = []
+        for _ in range(DRAWS):
+            pick = [cs[rng.randrange(len(cs))] for _ in cs]
+            draws.append(sum(c[0] for c in pick) / sum(c[1] for c in pick) * 365)
+        label = f"{b[0]}..{b[1]}" if b[1] is not None else f"{b[0]}+"
+        print(f"  {label:>10s} {len(lots_in[b]):5d} {n:9d} "
+              f"{sum(c[0] for c in cs) / n * 365:+10.0%}   {quantile(draws, .05):+7.0%} .. "
+              f"{quantile(draws, .95):+5.0%}  {sum(1 for d in draws if d <= 0) / DRAWS:6.1%}")
+    total, marks = 0.0, (7, 14, 30, 60, 90, 120, 180, 270, 365)
+    line = []
+    for k in range(366):
+        if by_day[k][1]:
+            total += by_day[k][0] / by_day[k][1]
+        if k in marks:
+            line.append(f"day {k} {total:+.1%} ({by_day[k][1]})")
+    print("  cumulative excess of a held lot (lots still held): " + ", ".join(line))
+
     # ---------------------------------------------------------------- the spine
     cache = {}
 
@@ -189,7 +236,8 @@ def main():
             _, mean_x, _ = depth_census(C, "P", EDGES, horizon=horizon)
             _, U = census_weights(C, "P", horizon, 0.01, 8.0, 8000, 1e-9)
             cache[key] = dict(S={T: S[j[T]] if j[T] < len(S) else S[-1] for T in DAYS},
-                              mean_x=mean_x, mass=sum(U), drop=expected_drop(C, "P"))
+                              mean_x=mean_x, mass=sum(U),
+                              gap=1 - (1 - expected_drop(C, "P")) / strike(C, "P"))
         return cache[key]
 
     variants = (("V0 pooled sigma, pooled drift", lambda s: (sig_pool, drift_pool)),
@@ -200,9 +248,9 @@ def main():
     positive = [x for _, _, x, _ in depths if x > 0]
     live_S = kaplan_meier(completed, open_lots, end)
 
-    print("\n=== survival, depth and entry depth, mixed over the lots held ===")
+    print("\n=== survival, depth and the gap below K at assignment, mixed over the lots held ===")
     print(f"  {'':31s}" + "".join(f"{f'S({T}d)':>8s}" for T in DAYS)
-          + f"{'depth':>7s}{'E[d|A]':>8s}")
+          + f"{'depth':>7s}{'gap<K':>8s}")
     print(f"  {'live':31s}" + "".join(f"{live_S[T]:8.1%}" for T in DAYS)
           + f"{sum(positive)/len(positive):7.3f}{sum(gaps)/len(gaps):8.3f}")
     for label, par in variants:
@@ -210,7 +258,7 @@ def main():
         S = {T: sum(ev[l["sym"]]["S"][T] for l in lots) / len(lots) for T in DAYS}
         w = {s: n_lots[s] * ev[s]["mass"] for s in sigma}
         mean_x = sum(w[s] * ev[s]["mean_x"] for s in sigma) / sum(w.values())
-        drop = sum(assigned[s] * ev[s]["drop"] for s in sigma) / sum(assigned.values())
+        drop = sum(assigned[s] * ev[s]["gap"] for s in sigma) / sum(assigned.values())
         print(f"  {label:31s}" + "".join(f"{S[T]:8.1%}" for T in DAYS)
               + f"{mean_x:7.3f}{drop:8.3f}")
 

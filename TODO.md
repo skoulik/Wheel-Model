@@ -744,13 +744,13 @@ are drafted rather than be discovered afterwards.
   Evaluating each lot at its own name's σ and mixing over the lots held moves survival by about a
   point and mean depth from 0.097 to 0.107:
 
-  | 69 lots, 41 names | S(30d) | S(60d) | S(90d) | S(180d) | S(365d) | mean depth | entry depth |
+  | 69 lots, 41 names | S(30d) | S(60d) | S(90d) | S(180d) | S(365d) | mean depth | gap below K |
   |---|---|---|---|---|---|---|---|
   | live | 70.0% | 51.3% | 34.0% | 11.3% | 11.3% | 0.158 | 0.033 |
-  | pooled σ, pooled drift | 47.3% | 31.7% | 23.7% | 11.2% | 4.4% | 0.097 | 0.061 |
-  | each name's σ, pooled drift | 46.5% | 30.8% | 22.9% | 10.8% | 4.5% | 0.107 | 0.061 |
-  | each name's σ and window drift | 59.2% | 46.5% | 40.0% | 28.9% | 22.1% | 0.209 | 0.065 |
-  | each name's σ, μ = 7% | 57.8% | 44.6% | 37.7% | 25.9% | 18.2% | 0.179 | 0.065 |
+  | pooled σ, pooled drift | 47.3% | 31.7% | 23.7% | 11.2% | 4.4% | 0.097 | 0.017 |
+  | each name's σ, pooled drift | 46.5% | 30.8% | 22.9% | 10.8% | 4.5% | 0.107 | 0.017 |
+  | each name's σ and window drift | 59.2% | 46.5% | 40.0% | 28.9% | 22.1% | 0.209 | 0.017 |
+  | each name's σ, μ = 7% | 57.8% | 44.6% | 37.7% | 25.9% | 18.2% | 0.179 | 0.017 |
 
   **No constant drift fits.** At the drift measured over held days the model empties the book too
   fast and keeps it too shallow; at the names' own drift, or the article's, it holds lots too long
@@ -768,9 +768,34 @@ are drafted rather than be discovered afterwards.
   operator buying falls that revert, which a constant-drift walk excludes by construction.
 
   **What survives of the old bullet:** E[W], E[I] and the census are per-name quantities, so a
-  book is a weighted sum and no formula changes — but σ was not what needed it. **The entry depth
-  is a separate miss**: the model puts assignments 6.1–6.5% below the strike under every variant,
-  against 3.3% live, so it is not aggregation either, and its cause is open.
+  book is a weighted sum and no formula changes — but σ was not what needed it. **The gap at
+  assignment is the jump tail, not aggregation**: the model's gap below the strike is 1.7% under
+  every variant, at the live median (1.5%) and half the live mean (3.3%), which is the tail P5
+  tracks. (Until 2026-12-08 `model_vs_live.py`'s T2 set the live gap below the strike against the
+  model's drop from the spot the put was sold at, 6.1%, and read the model as landing assignments
+  twice too deep. The first version of this bullet repeated it. On the spot's side the account
+  lands deeper too, 9.2% against 6.1%, partly because its strikes sit further out: k 0.938 against
+  the model's 0.955 at p\* 9%.)
+
+  **The excess has a profile, and it is not a fading bounce** (`per_name_spine.py`, by days since
+  entry, excess over the name's own drift, 90% CI by name):
+
+  | days since entry | −30..−1 | 0..6 | 7..13 | 14..29 | 30..59 | 60..89 | 90..179 | 180+ |
+  |---|---|---|---|---|---|---|---|---|
+  | lots | 69 | 69 | 55 | 51 | 45 | 33 | 21 | 7 |
+  | excess, per year | −145% | +103% | +2% | +47% | +40% | +69% | +67% | +24% |
+  | 90% CI | −169 .. −123 | +32 .. +183 | −53 .. +58 | +15 .. +79 | +7 .. +75 | +24 .. +119 | +32 .. +99 | +2 .. +65 |
+
+  A week's jump — about +2% — then a quiet week, then an excess of roughly +40% to +70% a year
+  that persists while a lot is held; cumulatively +4% by day 30, +8% by 60, +13% by 90 and +27% by
+  180. A lot still held on day k has not been called away, but under the walk its next returns
+  are unbiased all the same, so each bin is a fair test; the later ones hold the slower lots.
+  **The puzzle it leaves:** lots rising this fast should exit *faster* than the model's walk at
+  the pooled drift, and they exit slower. Coverage does not explain it — held lots have a call
+  open on 96% of weekdays, 61% of them struck at the basis, 24% above and 15% below — so the
+  call strikes above the basis, the first call's lag after assignment (a median 3 d) and the
+  survival comparison's clock (S(30 d) against the model's first 25-day period) are the
+  candidates, and any post-entry drift has to be fitted with them in place.
 
   **Open: whether the article models the post-entry drift.** Either a lot's drift as a function
   of time since entry, fitted to this gap and set beside the constant-drift spine, or the gap

@@ -43,7 +43,7 @@ from analyze_statement import (STATEMENTS_GLOB, build_lots,
                                excluded_symbols, parse, units)
 from live_ledger import realized_vol, wheel_universe
 from model import (N, Config, assign_prob, depth_census, expected_drop,
-                   k_star_drift, occupation)
+                   k_star_drift, occupation, strike)
 
 TRADING_DAYS = 252
 
@@ -218,19 +218,38 @@ def test_entry_law(positions, px, universe, sigma_by_sym, drift,
 # T2: the entry depth
 # ----------------------------------------------------------------------
 def test_entry_depth(rows, C, drift):
-    """E[d | assignment]: how far below the strike assignments actually land."""
-    ds = sorted((1 - r["k_exit"]) for r in rows if r.get("k_exit"))
+    """How far assignments land: below the spot the put was sold at, and
+    below its strike.
+
+    `expected_drop` is E[d | assignment] in the article's sense, the fall
+    from the price the put was sold at (S'/S = 1 - d), so its live comparand
+    is 1 - S(expiry)/S. The gap below the strike is the same event measured
+    from K, 1 - (1 - E[d])/k*. Until 2026-12-08 this test set the live gap
+    below the strike against the model's drop from the spot, and read the
+    model as landing assignments twice as deep as the account; on matching
+    definitions the account lands deeper.
+    """
+    rows = [r for r in rows if r.get("k_exit")]
     print("\n=== T2: the entry depth ===")
-    if not ds:
+    if not rows:
         print("  no priced assignments")
         return
-    n = len(ds)
-    print(f"  realised d = 1 - S(expiry)/K over {n} assigned units:")
-    print(f"    quartiles {ds[n//4]:+.3f} / {ds[n//2]:+.3f} / {ds[3*n//4]:+.3f}"
-          f"   mean {sum(ds)/n:+.3f}")
-    print(f"  model E[d | assignment] at the live clocks: "
-          f"{expected_drop(C, 'P'):+.3f}")
-    print(f"  live mean/median ratio {(sum(ds)/n)/max(ds[n//2],1e-9):.1f}x "
+    n = len(rows)
+    drops = sorted(1 - r["s_ratio"] for r in rows)
+    ds = sorted(1 - r["k_exit"] for r in rows)
+    ed, k = expected_drop(C, "P"), strike(C, "P")
+
+    def q(xs):
+        return (f"quartiles {xs[n//4]:+.3f} / {xs[n//2]:+.3f} / {xs[3*n//4]:+.3f}"
+                f"   mean {sum(xs)/n:+.3f}")
+    print(f"  over {n} assigned units, live against the model at the live clocks:")
+    print(f"    drop from the spot at sale, 1 - S(expiry)/S   {q(drops)}   "
+          f"model {ed:+.3f}")
+    print(f"    gap below the strike, 1 - S(expiry)/K         {q(ds)}   "
+          f"model {1 - (1 - ed) / k:+.3f}")
+    print(f"    strikes at k = K/S {sum(r['k'] for r in rows)/n:.3f} live, "
+          f"{k:.3f} in the model (p* {C.p_star:.0%})")
+    print(f"  live mean/median ratio of the gap {(sum(ds)/n)/max(ds[n//2],1e-9):.1f}x "
           f"-- the distribution is right-skewed, so the mean is carried by a "
           f"tail of crash assignments the lognormal has little room for")
 
@@ -443,9 +462,11 @@ def main():
         if p["right"] != "P" or p["how"] != "assigned" or p["sym"] not in universe:
             continue
         ser = px.get(p["sym"])
+        s0 = ser.open_on_or_before(p["open"]) if ser else None
         s1 = ser.close_on_or_before(p["exp"]) if ser else None
-        if s1:
-            assigned_rows.append({"k_exit": s1 / p["strike"]})
+        if s0 and s1:
+            assigned_rows.append({"k_exit": s1 / p["strike"], "s_ratio": s1 / s0,
+                                  "k": p["strike"] / s0})
     test_entry_depth(assigned_rows, C_real, drift)
 
     depths = lot_day_depths(completed, open_lots, px, end)
