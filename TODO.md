@@ -2117,6 +2117,24 @@ history, which is the timestamp a reader can check. Appendix D and anything late
 public, so the account must state them in full rather than cite them. Its form — an article
 appendix, or a document of its own here — is open; decide it with IV-1 and IV-2.
 
+**IV-12. Does all news have the same effect?** (Added 2026-12-10, Sergei.) The news split under
+III-1 has two classes: an earnings date (an 8-K carrying Item 2.02) in the month before entry,
+or none. A lot that fell on any other kind of filing counts as *no news*: a deal, a management
+change, guidance or an impairment. Nobody has measured whether that is right. Such falls might
+come back like falls without news, persist like falls on earnings, or differ by item. Measure it
+before anything is built on it:
+
+- **On the universe first.** In the 68-name calibration universe from 2005 to 2026, where
+  `code/reversion.py` measured the no-earnings reversal, split the no-earnings 20-session drifts
+  down two ways: by whether a non-earnings 8-K was filed inside the drift, and by its items. The
+  live lots are too few to carry a split by item.
+- **Then on the live lots**, checking the sign only.
+- **Caveats.** The item tags are the filers' own. Some earnings releases carry only Item 9.01,
+  and foreign issuers file 6-Ks, which carry no items at all.
+
+What waits on it: the companion screener, a separate private tool, lists other 8-Ks with their
+items but lets only earnings set its news flag. That changes only on this item's answer.
+
 ## Infrastructure and assembly
 
 One standing discipline, inherited from Part II's code half and closing with no item: **every
