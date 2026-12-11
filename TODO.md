@@ -662,6 +662,28 @@ all of them after the index's launch in May 2005 and so free of the back-test's 
 - **35 years still leave about ±2.4 points** (14.0%/√35). A century-long equity premium, from a
   published long-run study Sergei fetches, is the check on the level.
 
+**Decided 2026-12-11 (Sergei): μ = 10% at r = 5%, a premium of 5 points** — "the forward looking
+compromise figure"; "Where needed in the article we could note that it used to be higher
+throughout the 20th century and show what that implied." The long-run evidence, read the same
+day, each figure as the article's μ − r (log growth plus σ²/2, less the bill's log rate):
+- **The 20th century:** [Dimson, Marsh & Staunton](#ref:dimson-marsh-staunton-2026-cfa), US
+  1900–2025, 7.6 to 7.9 points ±1.8 (real equities 6.6% geometric, 8.6% arithmetic, sd 19.8%;
+  real bills 0.5%), the world about 6.2; [Bessembinder](#ref:bessembinder-2018), every CRSP
+  stock-month 1926–2016, equal-weighted, about 9; the aristocrats above, about 9.
+- **Two centuries:** the US premium over bonds was −0.6 to +1.6 points over 1800–1899 against
+  5.1 to 6.5 over 1900–1999, and 2.3 to 3.8 over 1800–2025
+  ([Chambers et al.](#ref:chambers-et-al-2026), geometric); [Taylor](#ref:taylor-2026)'s global
+  premium over bills, 2.3 points over 1789–1914 against 6.1 since. Bills ran about a point below
+  bonds, and the arithmetic figure adds about σ²/2, 2 points, so the 1800–2025 premium reads
+  about 5 to 7 in the article's terms (rough: the 1800s' σ is not given).
+- **Forward:** experts' prospective equity–bond premium 0 to 5% (Chambers et al., p. 300), about
+  3 to 8 in the article's terms; their advice is a number between the lucky 1900s and the
+  disappointing 1800s. Five sits in the middle of that range and between the two centuries.
+
+**Open until it closes:** μ = 10% carried through `Config`, the caches (every lattice and
+temporary-components walk is keyed by it), the checks, the figures and the prose —
+a plan to agree first — with the 20th century's ≈ 8 shown where a result turns on μ − r.
+
 ## Part III — Many assets
 
 Neither file exists. This is Stage 3 of the restructure and the largest single block of
