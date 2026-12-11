@@ -510,6 +510,42 @@ def _check_inventory_fitted():
     check(f"{tag}: ...and q of 0.079, as at one sigma", mean_q, 0.079, 0.0005)
 
 
+def _check_returns_fitted():
+    """Section 09's one sentence on the fitted process: every return in the two-ledger
+    table reads as at one sigma to within a few basis points, every lot and capital
+    figure to within a few tenths, but the cost-basis capital, which carries cash on
+    cost basis to +0.85% at thirty years against +1.36%.  Skipped where the fitted
+    lattices are not cached."""
+    try:
+        import numpy  # noqa: F401
+        import lattice
+        import model as mo
+    except ImportError:
+        print("  skipped: the fitted returns need numpy")
+        return
+    for p in (0.20, 0.10):
+        fit = Config(vol="fitted", p_star=p)
+        if not lattice.cached(mo._vol_run(fit)):
+            print(f"  skipped: the fitted lattice at p* = {p:.0%} is not built")
+            continue
+        one = Config(p_star=p)
+        occ_f, occ_o = occupation(fit, "P"), occupation(one, "P")
+        for H in (5.0, 10.0, 30.0):
+            f, o = economics(fit, "P", occ_f, horizon=H), economics(one, "P", occ_o, horizon=H)
+            tag = f"sec09 fitted, p* {p:.0%} @ {H:.0f}y"
+            check(f"{tag}: the true excess as at one sigma", f["econ_excess"] - o["econ_excess"], 0.0, 0.0005)
+            if H == 5.0:
+                cash = [(e["income"] - c.r * e["mv_capital"]) / e["mv_capital"]
+                        for e, c in ((f, fit), (o, one))]
+                check(f"{tag}: cash on market value higher by {'two' if p == 0.20 else 'three'} tenths",
+                      cash[0] - cash[1], 0.002 if p == 0.20 else 0.003, 0.0005)
+            check(f"{tag}: lots held within a few tenths", f["I"] - o["I"], 0.0, 0.3)
+            check(f"{tag}: market-value capital within a few tenths", f["mv_capital"] - o["mv_capital"], 0.0, 0.3)
+        if p == 0.20:
+            check("sec09 fitted: cash on cost basis +0.85% at thirty years", f["excess"], 0.0085, 0.00005)
+            check("sec09: ...against +1.36% at one sigma", o["excess"], 0.0136, 0.00005)
+
+
 def _check_temporary_process():
     """Section 06's "A price that partly comes back" (para:price-partly-comes-back): the
     process at the running example, and -- where the calibration universe's prices are
@@ -1821,6 +1857,17 @@ def main():
     # 2.05% since TODO II-35 credited the account's cash; 1.73% at mu = 10%.
     check("the draw that holds the account's size, r + excess - m",
           STD.r + f["econ_excess"] - (STD.mu - STD.delta), 0.0173, 0.0005)
+    # Section 09's leverage subsection reads section 11's account, the thirty-year
+    # capital (plan question 2, A): the draw unlevered and at survivable leverage, the
+    # excess section 11 levers, and the most leverage that account ever carries.
+    for L, want in ((1.0, 0.0748), (L_max, 0.0853)):
+        check(f"sec09: the draw on the thirty-year account at L = {L:.4f}",
+              saturation(G25, "P", far_p, 0.10, equity=A30, L_max=L, econ=f)["draw"] / A30,
+              want, 0.00005)
+    check("sec09: section 11 levers the stationary shares-only excess, 4.32%",
+          full["econ_excess_shares"], 0.0432, 0.00005)
+    check("sec09: the thirty-year account carries 1.22 times its equity at most",
+          I_inf / A30, 1.22, 0.005)
 
     if not I_inf / A30 < 1.0 / G25.gamma_s:
         FAILURES.append("the strategy's own demand exceeds the broker's ceiling")
@@ -2050,6 +2097,8 @@ def main():
     _check_holding_fitted()
     print("--- Section 08: the inventory under the fitted process ---")
     _check_inventory_fitted()
+    print("--- Section 09: the two ledgers under the fitted process ---")
+    _check_returns_fitted()
 
     # ------------------------------------------------------------------
     # The worked examples: one runnable script per numbered formula, each

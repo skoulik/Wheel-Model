@@ -38,6 +38,7 @@ Backs [eq:excess-return](#eq:excess-return), [eq:delta-return](#eq:delta-return)
 | `python code/examples/returns_benchmark.py --horizon 10` | wheel = 4.03%, buy_hold_adj = 4.48%, difference = -0.45%, delta_frac = 87.8%, buy_hold_delta = 4.06%, difference_delta = -0.034%, shortcut = 0.027% |
 | `python code/examples/returns_benchmark.py --p-star 0.10 --horizon 5` | wheel = 3.73%, difference = -0.54%, difference_delta = -0.040% |
 | `python code/examples/returns_benchmark.py --p-star 0.10 --horizon 10` | wheel = 3.88%, difference = -0.46%, difference_delta = -0.034% |
+| `python code/examples/returns_benchmark.py --mu 0.13` | wheel = 6.62%, difference = -0.76% |
 
 ### `strategy_cadence.py` {#repro:strategy-cadence}
 

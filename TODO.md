@@ -700,11 +700,13 @@ Where the prose must change its argument and not only its figures:
   8.9% likely within thirty years. Its constrained recount, and the scenarios that feed only
   prose, are still to run.
 - §15: x\* sits 69% below the strike.
-- Claims unsigned in §08's step, to sign again when their citing sections are revised:
-  `09-returns.md` on `para:census-thirty-years` and on `para:inventory-window-average`, and
-  `11-constrained.md` on `para:inventory-approach-years` (§08's renamed `ninety-years` anchor).
-  §06's "four basis points" for the sticky dividend moves with §09's
-  `para:sticky-dividend-four-bp`, whose name should go too.
+- Claims unsigned until §11 is revised: `11-constrained.md` on `para:inventory-approach-years`
+  (§08's renamed `ninety-years` anchor) and on `para:capital-market-value` (§11 still quotes
+  11.52). §11's account stays at §09's thirty-year capital, now 8.23 (plan question 2, A).
+- §10 still says a move from σ = 20% to 30% crosses both boundaries; at μ = 10% it crosses
+  only the capital one (27.4%).
+- The quoted comments in `returns_*` and `account_*` example modules still read μ = 7% beside
+  current literals, under their lag notes: one mechanical pass when §11 is revised.
 
 ## Part III — Many assets
 

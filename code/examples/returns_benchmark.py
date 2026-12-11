@@ -230,6 +230,10 @@ CASES = [
         "difference": (-0.00456, 0.00002),  # "Conservative, as modelled  10y"
         "difference_delta": (-0.00034, 0.00002),
     }, note="Conservative, ten years"),
+    Case("--mu 0.13", {
+        "wheel": (0.0662, 0.0001),      # "at the twentieth century's mu ~ 13% it earns
+        "difference": (-0.0076, 0.0001),  # +6.62% at thirty years and trails by 0.76"
+    }, note="the twentieth century's equity premium"),
 ]
 
 
