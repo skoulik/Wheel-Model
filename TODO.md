@@ -700,6 +700,11 @@ Where the prose must change its argument and not only its figures:
   8.9% likely within thirty years. Its constrained recount, and the scenarios that feed only
   prose, are still to run.
 - §15: x\* sits 69% below the strike.
+- Claims unsigned in §08's step, to sign again when their citing sections are revised:
+  `09-returns.md` on `para:census-thirty-years` and on `para:inventory-window-average`, and
+  `11-constrained.md` on `para:inventory-approach-years` (§08's renamed `ninety-years` anchor).
+  §06's "four basis points" for the sticky dividend moves with §09's
+  `para:sticky-dividend-four-bp`, whose name should go too.
 
 ## Part III — Many assets
 

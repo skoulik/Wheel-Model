@@ -143,32 +143,33 @@ def _draw_approach(fig, ax, cfg=None, measure="P", ctx=None, **kw):
 FIGURES = [Figure("inventory-approach", _draw_approach)]
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "lam": (10.4, 0.05),            # eq:lambda: "0.20 / (1/52) = 10.4 lots per year"
         "EW": (0.97, 0.02),             # eq:holding, carried into eq:little
-        "EI_eq": (10.1, 0.1),           # eq:little: "10.4 × 2.10 = 21.8 lots"
+        "EI_eq": (10.1, 0.1),           # eq:little: "10.4 × 0.97 = 10.1 lots"
         # fig:inventory-approach's two curves read at 5/10/30 years; the prose
-        # quotes "15.3 lots against an average of 11.3" at thirty.
+        # quotes "9.6 lots against an average of 8.0" at thirty.
         "at_h": ([6.55, 7.98, 9.61], 0.05),      # eq:little-finite, upper curve
         # "counting week by week gives the same total at every call date"
         "at_h_counted": ([6.55, 7.98, 9.61], 0.005),
         "horizons": ([4.72, 6.04, 8.04], 0.05),   # the [0,H] average, lower curve
-        # "0.52 years over a five-year window, 0.71 over ten, and 1.10 over
-        # thirty, against a full life of 2.10" -- the window reading of the law
+        # "0.45 years over a five-year window, 0.58 over ten, and 0.77 over
+        # thirty, against a full life of 0.97" -- the window reading of the law
         "residence": ([0.45, 0.58, 0.77], 0.005),
-        "approach90": (19.0, 3.0),      # "Reaching 90% of the equilibrium level takes 90 years"
-        # "departures reach 8.5 lots a year by the end of the first year, 9.7
-        # by the fifth and 10.25 by the thirtieth"
+        "approach90": (19.0, 0.5),      # "Reaching 90% of the equilibrium level takes 19 years"
+        # "departures reach 8.8 lots a year by the end of the first year, 10.0
+        # by the fifth and 10.37 by the thirtieth"
         "departures": ([8.84, 9.98, 10.37], 0.01),
-        # "within 1.4% of arrivals ... one lot in seventy"
+        # "within 0.3% of arrivals ... one lot in three hundred and fifty"
         "still_held": (0.0029, 0.0003),
-        # "they carry the three tenths of the equilibrium the operator does
+        # "they carry the twentieth of the equilibrium the operator does
         # not yet hold"
         "late_share": (0.05, 0.01),
     }, note="Standard regime"),
+    Case("--mu 0.13", {
+        "approach90": (8.0, 0.5),       # "At the twentieth century's mu ~ 13% it takes 8"
+    }, note="the twentieth century's equity premium"),
 ]
 
 

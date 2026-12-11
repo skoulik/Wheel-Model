@@ -190,6 +190,7 @@ Draws [fig:inventory-approach](#fig:inventory-approach): `python code/examples/i
 | command | the article's figures |
 |---|---|
 | `python code/examples/inventory_little.py` | lam = 10.4, EW = 0.97, EI_eq = 10.08, at_h = 6.55  7.98  9.61, at_h_counted = 6.55  7.98  9.61, horizons = 4.72  6.04  8.04, residence = 0.45  0.58  0.77, approach90 = 19, departures = 8.84  9.98  10.37, still_held = 0.0029, late_share = 0.05 |
+| `python code/examples/inventory_little.py --mu 0.13` | approach90 = 8 |
 
 ## Returns and Capital
 

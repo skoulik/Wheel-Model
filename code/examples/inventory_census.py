@@ -175,8 +175,6 @@ def _draw_census(fig, ax, cfg=None, measure="P", horizon=30.0, ctx=None, **kw):
 FIGURES = [Figure("depth-census", _draw_census)]
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         # fig:depth-census, binned: the shares are the figure's density summed
@@ -187,20 +185,20 @@ CASES = [
         "shares": ([0.209, 0.123, 0.106, 0.090, 0.076, 0.064,
                     0.054, 0.045, 0.038, 0.032, 0.163], 0.0006),
         "q_mid": ([0.354, 0.101, 0.015, 0.001, 0.000, 0.000,
-                   0.000, 0.000, 0.000, 0.000, 0.000], 0.0005),  # "0.094 at 7.5 points, 0.013 at 12.5"
-        "mean_x": (0.269, 0.005),       # "mean depth of standing inventory is 38 log-points"
-        "mean_q": (0.097, 0.0005),      # "0.067 per four-week period"
-        "deep30": (0.33, 0.005),        # "Forty-six percent ... more than 30 log-points below"
-        "deep50": (0.16, 0.005),        # "28% ... more than 50 log-points below the strike"
-        "deep10": (0.332, 0.005),       # "only a quarter of all held time is that shallow"
+                   0.000, 0.000, 0.000, 0.000, 0.000], 0.0005),  # "0.101 at 7.5 points, 0.015 at 12.5"
+        "mean_x": (0.269, 0.005),       # "mean depth of standing inventory is 27 log-points"
+        "mean_q": (0.097, 0.0005),      # "0.097 per four-week period"
+        "deep30": (0.333, 0.005),       # "A third of it ... more than 30 log-points below"
+        "deep50": (0.16, 0.005),        # "16% ... more than 50 log-points below the strike"
+        "deep10": (0.332, 0.005),       # "only a third of all held time is that shallow"
         # the two parts drawn dashed under the thirty-year curve
         "first_share": (0.099, 0.005),
         "later_peak": (0.06, 0.01),     # "a little more than one call's move deeper" (0.055)
     }, note="Standard regime, thirty-year horizon"),
     Case("--stationary", {
-        "mean_x": (0.35, 0.005),        # "mean depth 78 log-points"
-        "mean_q": (0.079, 0.0005),      # "inventory-weighted q of 0.037"
-        "deep50": (0.24, 0.005),        # "52% ... more than 50 log-points under water"
+        "mean_x": (0.35, 0.005),        # "mean depth 35 log-points"
+        "mean_q": (0.079, 0.0005),      # "inventory-weighted q of 0.079"
+        "deep50": (0.24, 0.005),        # "24% ... more than 50 log-points under water"
     }, note="the stationary limit the system heads toward"),
 ]
 

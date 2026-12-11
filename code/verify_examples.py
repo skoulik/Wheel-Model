@@ -451,6 +451,65 @@ def _check_holding_fitted():
                   abs(f["x0"] - s["x0"]) / s["x0"], 0.0, 0.05)
 
 
+def _check_inventory_fitted():
+    """Section 08 beside the fitted process: the bracketed readings of the window
+    figures, the approach, the departures and the census, and the one-sigma shares of
+    the equilibrium the prose quotes without a module of their own.  Skipped where the
+    fitted lattice is not cached."""
+    from examples import inventory_census as IC
+    one = Config()
+    lam = one.p_star / one.cadence
+    occ = occupation(one, "P")
+    I_inf = lam * model.stationary(one, "P")["E[J]"] * one.tau_c
+    check("sec08: about 95% of the equilibrium held at thirty years",
+          model.inventory_at(one, "P", occ, 30.0) / I_inf, 0.95, 0.005)
+    check("sec08: under four fifths at ten", model.inventory_at(one, "P", occ, 10.0) / I_inf,
+          0.79, 0.005)
+    try:
+        import numpy  # noqa: F401
+        import lattice
+        import model as mo
+    except ImportError:
+        print("  skipped: the fitted inventory needs numpy")
+        return
+    fit = Config(vol="fitted")
+    if not lattice.cached(mo._vol_run(fit)):
+        print("  skipped: the fitted lattice is not built")
+        return
+    tag = "sec08 fitted"
+    occ = occupation(fit, "P")
+    far = model.stationary(fit, "P")
+    I_fit = lam * far["E[J]"] * fit.tau_c
+    avg = {H: economics(fit, "P", occ, horizon=H)["I"] for H in (5.0, 10.0, 30.0)}
+    check(f"{tag}: holds 9.5 lots at thirty years", model.inventory_at(fit, "P", occ, 30.0), 9.5, 0.05)
+    check(f"{tag}: ...94% of its equilibrium", model.inventory_at(fit, "P", occ, 30.0) / I_fit, 0.94, 0.005)
+    check(f"{tag}: averages 5.8 over ten years", avg[10.0], 5.8, 0.05)
+    check(f"{tag}: ...7.8 over thirty", avg[30.0], 7.8, 0.05)
+    for H, want in ((5.0, 0.43), (10.0, 0.55), (30.0, 0.75)):
+        check(f"{tag}: a lot spends {want} years in a {H:.0f}-year window", avg[H] / lam, want, 0.005)
+    check(f"{tag}: 90% of the equilibrium in 23 years", model.time_to_fraction(fit, far, 0.9), 23, 0.5)
+    S = occ["surv"]
+    check(f"{tag}: departures 9.0 a year at the end of the first",
+          lam * (1 - S[int(round(1.0 / fit.tau_c))]), 9.0, 0.05)
+    s30 = S[int(round(30.0 / fit.tau_c))]
+    check(f"{tag}: within 0.4% of arrivals at thirty years", s30, 0.004, 0.0005)
+    check(f"{tag}: ...one lot in two hundred and eighty", 1 / s30, 280, 5)
+    edges = IC.DEFAULT_EDGES
+    shares, mean_x, mean_q = model.depth_census(fit, "P", edges, horizon=30.0)
+    check(f"{tag}: 21% of thirty-year held time beyond 50 points",
+          IC._deep_share(shares, edges, 0.50), 0.21, 0.005)
+    check(f"{tag}: 37% beyond 30 points", IC._deep_share(shares, edges, 0.30), 0.37, 0.005)
+    check(f"{tag}: mean depth 31 log-points", mean_x, 0.31, 0.005)
+    check(f"{tag}: inventory-weighted exit probability 0.100", mean_q, 0.100, 0.0005)
+    check(f"{tag}: a third of held time within 10 points",
+          1 - IC._deep_share(shares, edges, 0.10), 0.34, 0.005)
+    shares, mean_x, mean_q = model.depth_census(fit, "P", edges, horizon=None)
+    check(f"{tag}: stationary mean depth 42 log-points", mean_x, 0.42, 0.005)
+    check(f"{tag}: ...shares down 34% on their cost", 1 - exp(-mean_x), 0.34, 0.005)
+    check(f"{tag}: ...30% of held time beyond 50 points", IC._deep_share(shares, edges, 0.50), 0.30, 0.005)
+    check(f"{tag}: ...and q of 0.079, as at one sigma", mean_q, 0.079, 0.0005)
+
+
 def _check_temporary_process():
     """Section 06's "A price that partly comes back" (para:price-partly-comes-back): the
     process at the running example, and -- where the calibration universe's prices are
@@ -1989,6 +2048,8 @@ def main():
     _check_depth_states()
     print("--- Section 07: the holding time under the fitted process ---")
     _check_holding_fitted()
+    print("--- Section 08: the inventory under the fitted process ---")
+    _check_inventory_fitted()
 
     # ------------------------------------------------------------------
     # The worked examples: one runnable script per numbered formula, each

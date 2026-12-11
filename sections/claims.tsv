@@ -23,9 +23,7 @@
 09-returns.md	eq:delta-return	9e68a2c5e1ee	d3c8f9e8b3b4	2026-12-08
 09-returns.md	eq:excess-return	86e6fcd31bf9	ad308c3ff97e	2026-11-24
 09-returns.md	eq:wald-holding	0e2fba1f7f48	86d43c3450c0	2026-11-06
-09-returns.md	para:census-thirty-years	88fe690c632b	b32fa76ec7b7	2026-11-24
 09-returns.md	para:edge-from-reversion	990b20cbadca	3f2109387ac4	2026-12-08
-09-returns.md	para:inventory-window-average	ec025d77fed7	ee9146fe72e4	2026-11-24
 09-returns.md	para:price-partly-comes-back	3f2109387ac4	d2a6bbf294b1	2026-12-08
 09-returns.md	para:track-a	648b1fde53e5	52ccb24cac88	2026-11-13
 09-returns.md	para:when-lots-never-leave	62cedcd1c48a	b5a0f713de90	2026-12-07
@@ -40,7 +38,6 @@
 10-stability.md	para:smaller-book-moving-volatility	5602a2715650	3a512eb773a3	2026-11-21
 11-constrained.md	para:capital-market-value	297856487431	dab1529b0f68	2026-11-24
 11-constrained.md	para:entry-depth-figures	81d5bf4ac46a	5b5f386d53b1	2026-12-11
-11-constrained.md	para:inventory-ninety-years	87959478eef4	f462e4f88dda	2026-10-22
 11-constrained.md	para:theta-moving-volatility	915413df5118	1da97c82392d	2026-11-27
 96-volatility.md	eq:delta-return	9ab2156b13a8	d3c8f9e8b3b4	2026-11-24
 para:answers-entry	eq:x0-mean	b231b797af89	8faeaf09b38b	2026-10-22
