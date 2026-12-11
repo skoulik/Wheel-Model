@@ -57,7 +57,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
 # and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "m": (0.075, 0.0005),           # section 05: "delta = 2.5%, so m = 4.5%"
+        "m": (0.075, 0.0005),           # section 05: "delta = 2.5%, so m = 7.5%"
         "nu": (0.055, 0.0005),          # section 06: "nu = 7% - 2.5% - 2% = 2.5%"
         # Tolerances here are tighter than the article's own rounding on
         # purpose: these two set the scale of everything downstream, and the

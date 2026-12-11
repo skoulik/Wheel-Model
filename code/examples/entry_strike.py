@@ -54,27 +54,25 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "k": (0.9780, 0.0005),          # section 05: "k* ~ 0.9774"
-        "otm": (0.0220, 0.0005),        # "about 2.3% below the market"
+        "k": (0.9780, 0.0005),          # section 05: "k* ~ 0.9780"
+        "otm": (0.0220, 0.0005),        # "about 2.2% below the market"
         "p_real": (0.20, 1e-9),         # p* is real-world: no correction
-        "p_screen": (0.2098, 0.001),    # "comes to 20.4%"
-        "sharpe": (0.25, 0.0005),       # section 05: "which is 0.10 here"
+        "p_screen": (0.2098, 0.001),    # "comes to 21.0%"
+        "sharpe": (0.25, 0.0005),       # section 05: "or 0.25 in the running example"
         "gap_z": (0.0347, 0.0005),      # eq:screen-gap, the shift in d2
         # Exact, not the linearization: this must equal p_screen - p_real to
         # the digit, which is what makes the two readings above consistent.
         "gap_p": (0.009847, 1e-6),
-        "delta": (0.20185, 1e-4),       # section 05: "~ 19.6% here".  Not
+        "delta": (0.20185, 1e-4),       # section 05: "~ 20.2% here".  Not
                                         # N(-d1) = 0.19614: see put_delta.
     }, note="Standard regime"),
     Case("--measure Q", {
         "k": (0.9770, 0.0005),
     }, note="the same dial read under the pricing drift"),
     Case("--p-star 0.10", {
-        "k": (0.9661, 0.0005),          # "k* ~ 0.9655, about 3.5% below"
+        "k": (0.9661, 0.0005),          # "k* ~ 0.9661, about 3.4% below"
         "otm": (0.0339, 0.0005),
     }, note="Conservative regime"),
     Case("--p-star 0.10 --sigma 0.297", {

@@ -199,8 +199,8 @@ FIGURES = [Figure("early-exercise-call", _draw_early_exercise)]
 # The structural fields -- parity, screen_check, and delta_fd against
 # delta_put -- are asserted in EVERY case, because they are what makes the
 # off-default cases evidence rather than decoration.
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44).  Section 05's
+# quotes are revised; nu_log's section 06 quote still reads mu = 7%.
 CASES = [
     Case("", {
         "m": (0.075, 1e-9),              # mu - delta, the real world
@@ -208,7 +208,7 @@ CASES = [
         "mean_factor": (1.001443, 1e-6),   # the price grows at m
         "median_factor": (1.001058, 1e-6),  # the typical path at m - sigma^2/2
         "k": (0.9780, 0.0005),           # the strike entry_strike also prints
-        "n_md2": (0.2098, 0.001),        # = p_screen: section 05's "20.4%"
+        "n_md2": (0.2098, 0.001),        # = p_screen: section 05's "21.0%"
         "delta_put": (0.201850, 1e-6),
         "delta_fd": (0.201850, 1e-6),    # the derivative agrees to 1e-10
         "delta_naive": (0.201947, 1e-6),  # the shorthand, 0.05% high
@@ -218,10 +218,10 @@ CASES = [
         "ex_thresh": ([0.0546, 0.0414, 0.0275, 0.0124, 0.0023], 0.0005),
         # And the put leg's, which section 05 quotes against MSG's quarter.
         "px_int": (0.000962, 1e-6),      # r*tau_p: the whole prize, one week
-        "px_below": (0.0674, 0.0005),    # "6.8% below the strike"
-        "px_fall": (0.0879, 0.0005),     # "8.9% below the price at writing"
-        "px_sigma": (3.32, 0.02),        # "3.4 of one week's moves"
-        "px_prob": (0.000799, 1e-5),     # "0.074%", a touching probability
+        "px_below": (0.0674, 0.0005),    # "6.7% below the strike"
+        "px_fall": (0.0879, 0.0005),     # "8.8% below the price at writing"
+        "px_sigma": (3.32, 0.02),        # "3.3 of one week's moves"
+        "px_prob": (0.000799, 1e-5),     # "0.080%", a touching probability
         "iv_back": (0.20, 1e-9),          # eq:iv returns the sigma_IV that
         "iv_err": (0.0, 1e-9),            #   priced c_p in the first place
         "parity": (0.0, 1e-12),

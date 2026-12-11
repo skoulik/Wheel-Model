@@ -119,8 +119,6 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "mu_y": (0.001058, 1e-6),         # (m - sigma^2/2)*tau_p

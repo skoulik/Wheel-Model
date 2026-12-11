@@ -134,8 +134,6 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "x0": (0.0155, 0.0005),         # section 05: "E[x0] ~ 0.0155"
@@ -144,7 +142,7 @@ CASES = [
         "x0_med": (0.0122, 0.0005),     # "against a median of 1.2%": the mean
                                         #   sits above it, one-sided tail
         "x0_pct": (0.0153, 0.0005),     # "a log depth, 1.5% as a price"
-        "drop": (0.037, 0.001),         # eq:d-mean, "giving 3.8% for Standard"
+        "drop": (0.037, 0.001),         # eq:d-mean, "giving 3.7% for Standard"
         "basis": (1.0157, 0.0005),      # section 09: on the day of assignment the
                                         #   strike is above the market "by 1.6% on
                                         #   average", E[K/S'] - 1
@@ -155,8 +153,8 @@ CASES = [
     Case("--measure Q", {
         "x0": (0.0155, 0.0005),         # the SAME entry depth as under P --
         "x0_gap": (0.0, 1e-15),         #   "they agree exactly", section 05
-        "drop": (0.038, 0.001),         # "Under the market's drift they are
-        "factor": (0.98472021, 1e-8),   # 3.8% ... as well".  The depth below
+        "drop": (0.038, 0.001),         # "Under the market's drift the figures
+        "factor": (0.98472021, 1e-8),   # are 3.8% ..., a tenth of a point deeper".  The depth below
         "split_gap": (0.0, 1e-14),      #   the strike is what carries no
         "area": (1.0, 1e-9),            #   drift; k* is what carries all of it
     }, note="the same, read under the pricing drift"),
@@ -164,7 +162,7 @@ CASES = [
         "x0": (0.0131, 0.0005),         # "Conservative entries ... E[x0] ~ 0.0131"
         "x0_closed": (0.0131, 0.0005),
         "x0_gap": (0.0, 1e-15),
-        "drop": (0.046, 0.001),         # eq:d-mean, "4.7% for Conservative"
+        "drop": (0.046, 0.001),         # eq:d-mean, "4.6% for Conservative"
         "factor": (0.98701906, 1e-8),
         "split_gap": (0.0, 1e-14),
         "area": (1.0, 1e-9),            # and the divisor is the dial, so this
@@ -172,7 +170,7 @@ CASES = [
     Case("--p-star 0.10 --measure Q", {
         "x0": (0.0131, 0.0005),         # again identical across the two worlds
         "x0_gap": (0.0, 1e-15),
-        "drop": (0.047, 0.001),         # "3.8% and 4.7% as well" under Q --
+        "drop": (0.047, 0.001),         # "3.8% and 4.7%" under Q --
         "factor": (0.98701906, 1e-8),   #   differ in the 4th decimal, and the
         "split_gap": (0.0, 1e-14),      #   whole of that difference is k*
         "area": (1.0, 1e-9),
