@@ -137,40 +137,42 @@ def compute(cfg=None, measure="P", horizon=30.0, eps=0.10, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("--gamma-s 0.25", {
-        "equity_req": (3.03, 0.02),         # the capital table's new row, 30y
-        "equity_frac": (0.263, 0.005),      # "about a quarter of what is committed"
-        "table_equity": ([1.54, 2.03, 3.03], 0.005),  # the two-ledger table, Standard
-        "table_equity_frac": ([None, None, 0.26], 0.005),  # "26% of Standard's at thirty years"
-        "L_ceiling": (3.81, 0.02),          # section 04's "close to four times"
-        "dd_ceiling": (0.017, 0.001),       # "1.7% below today's price"
-        "p_liq_ceiling": (0.979, 0.005),    # "97.9%": not a surviving account
-        "net_ceiling": (0.0568, 0.0005),    # "+5.68% at no spread at all"
-        "L_max": (1.1349, 0.0005),          # section 11's survivable leverage
-        "net_survivable": (0.0169, 0.0003), # "+1.69% at zero spread"
-        "unlevered": (0.0149, 0.0003),      # eq:excess, unchanged at L = 1
-        "neutral_spread": (0.0179, 0.0003), # the crossover, above the excess by the cash
-        "diff_levered": (-0.001200, 0.00002),  # the capital-share gap, levered
-        "L_ladder": ([1.0000, 1.0861, 1.1349, 1.1557], 0.0005),
-        "net_ladder": ([0.0149, 0.0162, 0.0169, 0.0172], 0.0003),
-        "diff_ladder": ([-0.001051, -0.001141, -0.001193, -0.001215], 0.00002),
+        "equity_req": (2.21, 0.02),         # the capital table's new row, 30y
+        "equity_frac": (0.268, 0.005),      # "about a quarter of what is committed"
+        "table_equity": ([1.37, 1.71, 2.21], 0.005),  # the two-ledger table, Standard
+        "table_equity_frac": ([None, None, 0.27], 0.005),  # "26% of Standard's at thirty years"
+        "L_ceiling": (3.73, 0.02),          # section 04's "close to four times"
+        "dd_ceiling": (0.024, 0.001),       # "1.7% below today's price"
+        "p_liq_ceiling": (0.936, 0.005),    # "97.9%": not a surviving account
+        "net_ceiling": (0.1550, 0.0005),    # "+5.68% at no spread at all"
+        "L_max": (1.4807, 0.0005),          # section 11's survivable leverage
+        "net_survivable": (0.0615, 0.0003), # "+1.69% at zero spread"
+        "unlevered": (0.0415, 0.0003),      # eq:excess, unchanged at L = 1
+        "neutral_spread": (0.0454, 0.0003), # the crossover, above the excess by the cash
+        "diff_levered": (-0.005394, 0.00002),  # the capital-share gap, levered
+        "L_ladder": ([1.0000, 1.2762, 1.4807, 1.5821], 0.0005),
+        "net_ladder": ([0.0415, 0.0530, 0.0615, 0.0657], 0.0003),
+        "diff_ladder": ([-0.003643, -0.004649, -0.005394, -0.005763], 0.00002),
     }, note="portfolio margin, financing at r: leverage at its most flattering"),
     Case("--gamma-s 0.25 --fin-spread 0.015", {
-        "net_ceiling": (0.0158, 0.0005),    # 3.8x the exposure, +0.09pp of return
-        "net_survivable": (0.0152, 0.0003), # "+1.52% at 1.5%"
-        "net_ladder": ([0.0149, 0.0152, 0.0152, 0.0153], 0.0003),
+        "net_ceiling": (0.1155, 0.0005),    # 3.8x the exposure, +0.09pp of return
+        "net_survivable": (0.0549, 0.0003), # "+1.52% at 1.5%"
+        "net_ladder": ([0.0415, 0.0494, 0.0549, 0.0576], 0.0003),
     }, note="the keenest retail financing: the whole ladder within 4bp"),
     Case("--gamma-s 0.25 --fin-spread 0.03", {
-        "net_ceiling": (-0.0251, 0.0005),   # "-2.51%": past the crossover
-        "net_survivable": (0.0136, 0.0003), # "+1.36% at 3%"
-        "net_ladder": ([0.0149, 0.0143, 0.0136, 0.0133], 0.0003),
+        "net_ceiling": (0.0761, 0.0005),   # "-2.51%": past the crossover
+        "net_survivable": (0.0483, 0.0003), # "+1.36% at 3%"
+        "net_ladder": ([0.0415, 0.0457, 0.0483, 0.0495], 0.0003),
     }, note="a 3% spread: every levered row below the unlevered one"),
     Case("--gamma-s 0.25 --p-star 0.10", {
-        "table_equity": ([0.85, 1.08, 1.56], 0.005),  # the two-ledger table, Conservative
+        "table_equity": ([0.76, 0.92, 1.16], 0.005),  # the two-ledger table, Conservative
         # "up to 30% of Conservative's at five": the table's largest share,
         # the same put margin beside the smallest book.
-        "table_equity_frac": ([0.30, None, None], 0.005),
+        "table_equity_frac": ([0.31, None, None], 0.005),
     }, note="the Conservative regime's equity row"),
 ]
 

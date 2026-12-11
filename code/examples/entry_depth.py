@@ -134,6 +134,8 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "x0": (0.0155, 0.0005),         # section 05: "E[x0] ~ 0.0155"
@@ -142,7 +144,7 @@ CASES = [
         "x0_med": (0.0122, 0.0005),     # "against a median of 1.2%": the mean
                                         #   sits above it, one-sided tail
         "x0_pct": (0.0153, 0.0005),     # "a log depth, 1.5% as a price"
-        "drop": (0.038, 0.001),         # eq:d-mean, "giving 3.8% for Standard"
+        "drop": (0.037, 0.001),         # eq:d-mean, "giving 3.8% for Standard"
         "basis": (1.0157, 0.0005),      # section 09: on the day of assignment the
                                         #   strike is above the market "by 1.6% on
                                         #   average", E[K/S'] - 1
@@ -162,7 +164,7 @@ CASES = [
         "x0": (0.0131, 0.0005),         # "Conservative entries ... E[x0] ~ 0.0131"
         "x0_closed": (0.0131, 0.0005),
         "x0_gap": (0.0, 1e-15),
-        "drop": (0.047, 0.001),         # eq:d-mean, "4.7% for Conservative"
+        "drop": (0.046, 0.001),         # eq:d-mean, "4.7% for Conservative"
         "factor": (0.98701906, 1e-8),
         "split_gap": (0.0, 1e-14),
         "area": (1.0, 1e-9),            # and the divisor is the dial, so this

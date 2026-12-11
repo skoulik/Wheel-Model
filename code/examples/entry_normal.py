@@ -119,12 +119,14 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "mu_y": (0.000481, 1e-6),         # (m - sigma^2/2)*tau_p
+        "mu_y": (0.001058, 1e-6),         # (m - sigma^2/2)*tau_p
         "sigma_y": (0.027735, 1e-6),      # sigma*sqrt(tau_p), NOT sigma
         "area": (1.0, 1e-9),              # eq:normal integrates to one
-        "mean_int": (0.000481, 1e-6),     # and, weighted by y, back to mu_Y:
+        "mean_int": (0.001058, 1e-6),     # and, weighted by y, back to mu_Y:
         "mean_gap": (0.0, 1e-12),         #   the density knows its own mean
         "p_direct": (0.20, 1e-6),         # and to p* below the strike, which
         "p_standard": (0.20, 1e-6),       #   is how k* was chosen

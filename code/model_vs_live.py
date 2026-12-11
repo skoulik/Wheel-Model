@@ -26,7 +26,7 @@ many contracts were written on it, as one lot is one lot in T3 and T5.
                            (the open empirical half of TODO #9)
 
 A note on drift, because it decides how to read T3 and T4. The window's realised
-price drift was far above the article's mu = 7%, so the model is run twice: at
+price drift was far above the article's mu (model.Config's), so the model is run twice: at
 the article's assumption, which tests the *parameterisation*, and at the
 realised drift, which tests the *mechanism*. Only the second is a fair test of
 the depth process itself.
@@ -114,7 +114,7 @@ def live_config(sigma, tau_p, tau_c, mu, delta):
 # T1: the entry law
 # ----------------------------------------------------------------------
 def test_entry_law(positions, px, universe, sigma_by_sym, drift,
-                   art_tau=1 / 52, art_drift=0.045):
+                   art_tau=1 / 52, art_drift=Config().mu - Config().delta):
     """Predicted assignment probability per put vs. what actually happened.
 
     For each put the model says P(assigned) = N(-d2) at the strike fraction
@@ -569,7 +569,7 @@ def main():
           f"(n = {max(1, round(tau_c/tau_p))})")
 
     # Two worlds: the article's assumption, and what actually happened.
-    C_art = live_config(sigma, tau_p, tau_c, mu=0.07, delta=delta)
+    C_art = live_config(sigma, tau_p, tau_c, mu=Config().mu, delta=delta)
     C_real = live_config(sigma, tau_p, tau_c, mu=drift + delta, delta=delta)
 
     rows = test_entry_law(opts, px, universe, sigma_by_sym,
@@ -589,7 +589,7 @@ def main():
     test_entry_depth(assigned_rows, C_real, drift)
 
     days = call_cover(lot_days(completed, open_lots, px, end), positions, live)
-    print(f"\nthe model at the ARTICLE's mu = 7% (tests the parameterisation) and "
+    print(f"\nthe model at the ARTICLE's mu = {C_art.mu:.0%} (tests the parameterisation) and "
           f"at the REALISED drift mu = {C_real.mu:.1%} (tests the mechanism)")
     test_census(days, [(f"mu {C_art.mu:.1%}", C_art),
                        (f"mu {C_real.mu:.1%}", C_real)], horizon)

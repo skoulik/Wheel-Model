@@ -61,6 +61,13 @@ why the model sits on the same side of every MC figure, 1.3 to 2.3 se; on the th
 three other seeds put it at +2.6, -0.3 and -0.1 se. Every bin agrees to 0.0006, and the
 near grid's pair agrees with h = 0.0025 and 0.00125 extrapolated to 1e-4 points.
 
+The tables above are at the running example's mu = 7%.  At its mu = 10% (2026-12-11, TODO
+II-44), Standard: the mean holding time 0.965 +- 0.006 y against the pair's 0.969 (300k
+walks); held at thirty years 9.604 +- 0.018 lots against the extrapolated 9.613 (+0.5 se;
+the single h = 0.01 grid 9.678, +4.1 se), their average 8.032 +- 0.011 against 8.039 (4e6
+walks); read daily over five years, 11.14 +- 0.01% of lot-days above the strike against
+11.12%, mean depth below it 0.1665 +- 0.0002 against 0.1667 (1e6 lots).
+
 Run:  python code/mc_holding.py [--paths N] [--measure P|Q] [--no-grid]
       python code/mc_holding.py --window [--paths N] [--p-star 0.10]
       python code/mc_holding.py --daily [--horizon 5] [--sigma 0.355 --mu 0.444

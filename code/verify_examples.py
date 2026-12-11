@@ -171,13 +171,13 @@ def _check_depth_states():
     for name, c, quoted in (("calm", calm, 0.09), ("typical", typical, 0.14),
                             ("turbulent", turbulent, 0.31)):
         check(f"sec06: the {name} state's diffusion at {quoted:.0%}", c["sigma"], quoted, 0.005)
-    check("sec06: a fresh lot's odds of leaving from 0.37, calm...", calm["q"][0], 0.37, 0.005)
-    check("  ...to 0.45, turbulent", turbulent["q"][0], 0.45, 0.005)
+    check("sec06: a fresh lot's odds of leaving from 0.40, calm...", calm["q"][0], 0.40, 0.005)
+    check("  ...to 0.46, turbulent", turbulent["q"][0], 0.46, 0.005)
     check("sec06: the turbulent state's call pays more than three times the calm one's",
           turbulent["cc"][0] / calm["cc"][0] > 3, True, 0)
-    check("sec06: ten points down, one in 250 leaves in a calm spell",
-          1 / calm["q"][1], 250, 25)
-    check("  ...one in sixty in a typical one", 1 / typical["q"][1], 60, 5)
+    check("sec06: ten points down, one in 225 leaves in a calm spell",
+          1 / calm["q"][1], 225, 25)
+    check("  ...one in fifty-five in a typical one", 1 / typical["q"][1], 55, 5)
     check("  ...one in ten in a turbulent one", 1 / turbulent["q"][1], 10, 1)
 
 
@@ -291,17 +291,17 @@ def _check_moving_volatility():
             m = cfg.mu - cfg.delta
             check("sec10: fitted lots' boundary 2.00%", lr["c1"], 0.0200, 5e-5)
             check("sec10: fitted capital boundary 4.31%", lr["c2"], 0.0431, 5e-5)
-            check("sec10: m clears the fitted capital boundary by 0.19 points",
-                  m - lr["c2"], 0.0019, 5e-5)
-            check("sec10: theta_v = 1.08 against theta = 1.25", lr["gamma"], 1.08, 0.005)
+            check("sec10: m clears the fitted capital boundary by 3.19 points",
+                  m - lr["c2"], 0.0319, 5e-5)
+            check("sec10: theta_v = 2.08 against theta = 2.75", lr["gamma"], 2.08, 0.005)
             # The spacing pair converges toward the extrapolation, the finer read closer.
             by = lr["by spacing"]
             coarse, fine = (by[str(h)] for h in lattice.LONG_RUN_HS)
             check("long run: the finer spacing reads c2 nearer the extrapolation",
                   float(abs(fine["c2"] - lr["c2"]) < abs(coarse["c2"] - lr["c2"])), 1.0, 0)
             h5, _, h95, _ = lr["h quantiles"]
-            check("sec11: h at the 5th percentile, 0.98", h5, 0.98, 0.005)
-            check("sec11: h at the 95th percentile, 1.03", h95, 1.03, 0.005)
+            check("sec11: h at the 5th percentile, 0.94", h5, 0.94, 0.005)
+            check("sec11: h at the 95th percentile, 1.10", h95, 1.10, 0.005)
 
 
 def _check_gaps():
@@ -354,7 +354,7 @@ def _check_holding_fitted():
     from examples import holding_time as HT
 
     one = HT.compute(Config())
-    for col, n in ((6, 15), (7, 26), (8, 46)):
+    for col, n in ((6, 25), (7, 54), (8, 153)):
         check(f"sec07: one lot in {n} still held at {HT.COLUMNS[col]:.0f} years",
               1 / one["columns"][col], n, 0.5)
     try:
@@ -385,36 +385,37 @@ def _check_holding_fitted():
         o, f = fig["one", 0.20], fig["fit", 0.20]
         tag = "sec07 fitted"
         # The brackets: where the fitted reading differs at the precision quoted.
-        check(f"{tag}: E[W] 2.11 [against 2.10]", f["EW"], 2.11, 0.005)
+        check(f"{tag}: E[W] 0.97, as at one sigma", f["EW"], 0.97, 0.005)
         check(f"{tag}: the median, eight weeks either way", float(f["median"]), 2.0, 0)
-        check(f"{tag}: leaves on the first call, 0.43", f["haz"][0], 0.43, 0.005)
-        check(f"{tag}: ...on the second, 0.24", f["haz"][1], 0.24, 0.005)
-        check(f"{tag}: ...by the eighth, 0.07 as at one sigma", f["haz"][2], 0.07, 0.005)
-        check(f"{tag}: fifty-seven of a hundred held at four weeks", 100 * f["columns"][0], 57, 0.5)
-        check(f"{tag}: eleven at two years", 100 * f["columns"][5], 11, 0.5)
-        check(f"{tag}: two at twenty", 100 * f["columns"][8], 2, 0.5)
-        check(f"{tag}: one in sixteen held at five years", 1 / f["columns"][6], 16, 0.5)
-        check(f"{tag}: one in twenty-six at ten, as at one sigma", 1 / f["columns"][7], 26, 0.5)
-        # "One in forty-six" either way: 46.5 against 46.6, the same 2.15% held.
-        check(f"{tag}: at twenty years the same share as at one sigma",
-              f["columns"][8] / o["columns"][8] - 1, 0.0, 0.01)
-        check(f"{tag}: those held at two years 33% below the strike", f["depth_cols"][5], 0.33, 0.005)
-        check(f"{tag}: ...at twenty years 97%", f["depth_cols"][8], 0.97, 0.005)
+        check(f"{tag}: leaves on the first call, 0.45", f["haz"][0], 0.45, 0.005)
+        check(f"{tag}: ...on the second, 0.26", f["haz"][1], 0.26, 0.005)
+        check(f"{tag}: ...by the eighth, 0.08 as at one sigma", f["haz"][2], 0.08, 0.005)
+        check(f"{tag}: fifty-five of a hundred held at four weeks", 100 * f["columns"][0], 55, 0.5)
+        check(f"{tag}: nine at two years", 100 * f["columns"][5], 9, 0.5)
+        check(f"{tag}: one at twenty", 100 * f["columns"][8], 1, 0.5)
+        check(f"{tag}: one in twenty-five held at five years", 1 / f["columns"][6], 25, 0.5)
+        check(f"{tag}: one in fifty-two at ten", 1 / f["columns"][7], 52, 0.5)
+        # At mu = 7% the two held the same share at twenty years (46.5 against 46.6); at
+        # 10% the fitted process holds 13% more there.
+        check(f"{tag}: at twenty years 13% more than at one sigma",
+              f["columns"][8] / o["columns"][8] - 1, 0.13, 0.01)
+        check(f"{tag}: those held at two years 32% below the strike", f["depth_cols"][5], 0.32, 0.005)
+        check(f"{tag}: ...at twenty years 82%", f["depth_cols"][8], 0.82, 0.005)
         check(f"{tag}: a fresh lot's call 156bp", f["cc_age"][0], 156, 0.5)
-        check(f"{tag}: a year-old lot's, a five-hundredth of a bp", f["cc_age"][1], 0.002, 0.0005)
+        check(f"{tag}: a year-old lot's, a three-hundredth of a bp", f["cc_age"][1], 0.0033, 0.0005)
         check(f"{tag}: lots closing inside two years, mean 0.28 y", f["closed_mean"], 0.28, 0.005)
         check(f"{tag}: ...median eight weeks", float(f["closed_median"]), 2.0, 0)
         # The paragraph: Wald's identity, term by term, in points of depth.
         check("sec07: entry 1.55% at one sigma", 100 * o["x0"], 1.55, 0.005)
         check(f"{tag}: entry 1.67%", 100 * f["x0"], 1.67, 0.005)
-        check("sec07: overshoot 0.67 of a step at one sigma", o["over_measured"], 0.67, 0.005)
-        check(f"{tag}: overshoot 0.60 of a step", f["over_measured"], 0.60, 0.005)
-        check("sec07: the overshoot 3.70 points at one sigma", 100 * o["over"], 3.70, 0.005)
-        check(f"{tag}: the overshoot 3.34 points", 100 * f["over"], 3.34, 0.005)
-        check("sec07: the hole 5.25 points at one sigma", 100 * o["hole"], 5.25, 0.005)
-        check(f"{tag}: the hole 5.02 points", 100 * f["hole"], 5.02, 0.005)
-        check(f"{tag}: the state term adds 0.26 points", 100 * f["state"], 0.26, 0.005)
-        check(f"{tag}: 5.28 points to climb", 100 * nu * f["EW"], 5.28, 0.005)
+        check("sec07: overshoot 0.68 of a step at one sigma", o["over_measured"], 0.68, 0.005)
+        check(f"{tag}: overshoot 0.62 of a step", f["over_measured"], 0.62, 0.005)
+        check("sec07: the overshoot 3.79 points at one sigma", 100 * o["over"], 3.79, 0.005)
+        check(f"{tag}: the overshoot 3.45 points", 100 * f["over"], 3.45, 0.005)
+        check("sec07: the hole 5.33 points at one sigma", 100 * o["hole"], 5.33, 0.005)
+        check(f"{tag}: the hole 5.12 points", 100 * f["hole"], 5.12, 0.005)
+        check(f"{tag}: the state term adds 0.21 points", 100 * f["state"], 0.21, 0.005)
+        check(f"{tag}: 5.33 points to climb", 100 * nu * f["EW"], 5.33, 0.005)
         check("sec07: one sigma's Wald needs no state term",
               100 * (nu * o["EW"] - o["hole"]), 0.0, 0.01)
         check(f"{tag}: lots assigned at 19% volatility", f["assigned"]["assigned"], 0.19, 0.005)
@@ -427,23 +428,23 @@ def _check_holding_fitted():
     if ("fit", 0.10) in fig:
         o, f = fig["one", 0.10], fig["fit", 0.10]
         tag = "sec07 fitted, Conservative"
-        check("sec07: Conservative E[W] 2.02 at one sigma", o["EW"], 2.02, 0.005)
-        check(f"{tag}: E[W] 2.14", f["EW"], 2.14, 0.005)
+        check("sec07: Conservative E[W] 0.93 at one sigma", o["EW"], 0.93, 0.005)
+        check(f"{tag}: E[W] 0.98", f["EW"], 0.98, 0.005)
         check(f"{tag}: six percent more", f["EW"] / o["EW"] - 1, 0.06, 0.005)
         check("sec07: Conservative entry 1.31% at one sigma", 100 * o["x0"], 1.31, 0.005)
         check(f"{tag}: entry deepens by 0.30 points", 100 * (f["x0"] - o["x0"]), 0.30, 0.005)
-        check(f"{tag}: the overshoot gives back 0.28", 100 * (o["over"] - f["over"]), 0.28, 0.005)
-        check(f"{tag}: the state term adds 0.29", 100 * f["state"], 0.29, 0.005)
-        check(f"{tag}: 5.36 points to climb", 100 * nu * f["EW"], 5.36, 0.005)
-        check("sec07: against 5.05 at one sigma", 100 * o["hole"], 5.05, 0.005)
+        check(f"{tag}: the overshoot gives back 0.26", 100 * (o["over"] - f["over"]), 0.26, 0.005)
+        check(f"{tag}: the state term adds 0.24", 100 * f["state"], 0.24, 0.005)
+        check(f"{tag}: 5.41 points to climb", 100 * nu * f["EW"], 5.41, 0.005)
+        check("sec07: against 5.13 at one sigma", 100 * o["hole"], 5.135, 0.005)
         check(f"{tag}: lots assigned at 21% volatility", f["assigned"]["assigned"], 0.21, 0.005)
         check(f"{tag}: and leaving at 15%", f["exit"]["exit"], 0.15, 0.005)
         if ("fit", 0.20) in fig:
             s = fig["fit", 0.20]
             check("sec07 fitted: Standard's entry deepens by 0.13 points",
                   100 * (s["x0"] - fig["one", 0.20]["x0"]), 0.13, 0.005)
-            check("sec07 fitted: ...and its overshoot gives back 0.36",
-                  100 * (fig["one", 0.20]["over"] - s["over"]), 0.36, 0.005)
+            check("sec07 fitted: ...and its overshoot gives back 0.34",
+                  100 * (fig["one", 0.20]["over"] - s["over"]), 0.34, 0.005)
             check("sec07 fitted: Conservative's entry deepens more than twice as much",
                   float((f["x0"] - o["x0"]) > 2 * (s["x0"] - fig["one", 0.20]["x0"])), 1.0, 0)
             check("sec07 fitted: the two regimes land almost equally deep",
@@ -502,8 +503,8 @@ def _check_temporary_holding():
     one = model.Config()
     std = model.replace(one, temp="fitted")
     n0, n1 = occupation(one, "P"), occupation(std, "P")
-    check("sec07 temp: leaves at its first call, 42% against 41%", n1["q(x0)"], 0.42, 0.005)
-    check("sec07 temp: ...one sigma's 41%", n0["q(x0)"], 0.41, 0.005)
+    check("sec07 temp: leaves at its first call, 44% against 42%", n1["q(x0)"], 0.44, 0.005)
+    check("sec07 temp: ...one sigma's 42%", n0["q(x0)"], 0.42, 0.005)
     check("sec07 temp: the median eight weeks", float(model.median_periods(n1)), 2.0, 0)
     far_args = dict(x_max=20.0, j_max=8000, eps=1e-7)
     if not all(model.temp_cached(std, h, **far_args) for h in (model.NEAR_H, model.NEAR_H / 2)):
@@ -512,10 +513,10 @@ def _check_temporary_holding():
         return
     f0, f1 = model.stationary(one, "P"), model.stationary(std, "P")
     W0, W1 = f0["E[J]"] * one.tau_c, f1["E[J]"] * std.tau_c
-    check("sec07 temp: the mean 1.52 years", W1, 1.52, 0.005)
-    check("sec07 temp: more than a quarter below 2.10", 1 - W1 / W0, 0.27, 0.01)
-    check("sec07 temp: one lot in eighteen held at five years", 1 / f1["surv"][65], 18, 0.5)
-    check("sec07 temp: ...against one in fifteen", 1 / f0["surv"][65], 15, 0.5)
+    check("sec07 temp: the mean 0.77 years", W1, 0.77, 0.005)
+    check("sec07 temp: about a fifth below 0.97", 1 - W1 / W0, 0.21, 0.01)
+    check("sec07 temp: one lot in thirty-two held at five years", 1 / f1["surv"][65], 32, 0.5)
+    check("sec07 temp: ...against one in twenty-five", 1 / f0["surv"][65], 25, 0.5)
     a = occupation(std, "P", h=model.NEAR_H, **far_args)
     b = occupation(std, "P", h=model.NEAR_H / 2, **far_args)
     over = (4 * b["E[overshoot]"] - a["E[overshoot]"]) / 3
@@ -527,13 +528,13 @@ def _check_temporary_holding():
     nu_p = std.mu - std.delta - Pm["sp2"] / 2
     u_exit = x0 + over + u0 - nu_p * W1
     check("sec07 temp: entry 1.52%", 100 * x0, 1.52, 0.005)
-    check("sec07 temp: overshoot 3.59 points", 100 * over, 3.59, 0.005)
-    check("sec07 temp: the hole 5.11 points", 100 * (x0 + over), 5.11, 0.005)
+    check("sec07 temp: overshoot 3.68 points", 100 * over, 3.68, 0.005)
+    check("sec07 temp: the hole 5.20 points", 100 * (x0 + over), 5.20, 0.005)
     check("sec07 temp: the temporary parts 0.34% below zero at assignment", 100 * u0, -0.34, 0.005)
-    check("sec07 temp: ...0.36% above at exit", 100 * u_exit, 0.36, 0.005)
-    check("sec07 temp: they pay for 0.70 points", 100 * (u_exit - u0), 0.70, 0.005)
-    check("sec07 temp: nu_P = 2.9%", nu_p, 0.029, 0.0005)
-    check("sec07 temp: 4.41 points to climb", 100 * nu_p * W1, 4.41, 0.005)
+    check("sec07 temp: ...0.31% above at exit", 100 * u_exit, 0.31, 0.005)
+    check("sec07 temp: they pay for 0.65 points", 100 * (u_exit - u0), 0.65, 0.005)
+    check("sec07 temp: nu_P = 5.9%", nu_p, 0.059, 0.0005)
+    check("sec07 temp: 4.55 points to climb", 100 * nu_p * W1, 4.55, 0.005)
     check("sec07 temp: the exit's temporary parts lie above zero", float(u_exit > 0), 1.0, 0)
 
 
@@ -543,23 +544,23 @@ def _check_temporary_returns():
     Conservative; and how far the lead rests on the fitted shares and on a spread."""
     std = model.replace(Config(), temp="fitted")
     occ = occupation(std, "P")
-    rows = {"exposure": (0.0119, 0.0136, 0.0141, 0.0147),
-            "convexity": (0.0031, 0.0035, 0.0036, 0.0037),
-            "selection": (0.0219, 0.0154, 0.0127, 0.0095),
-            "wheel": (0.0370, 0.0325, 0.0304, 0.0279),
-            "stock": (0.0187, 0.0196, 0.0197, 0.0199),
-            "lead": (0.0182, 0.0129, 0.0107, 0.0080)}
+    rows = {"exposure": (0.0344, 0.0383, 0.0395, 0.0406),
+            "convexity": (0.0031, 0.0034, 0.0035, 0.0036),
+            "selection": (0.0226, 0.0171, 0.0150, 0.0127),
+            "wheel": (0.0600, 0.0589, 0.0580, 0.0570),
+            "stock": (0.0462, 0.0482, 0.0486, 0.0489),
+            "lead": (0.0138, 0.0107, 0.0094, 0.0081)}
     sel = {H: model.temp_selection(std, occ, H) for H in (1.0, 5.0, 10.0, 30.0)}
     for key, want in rows.items():
         for H, w in zip((1.0, 5.0, 10.0, 30.0), want):
             check(f"sec09 temp @ {H:.0f}y: {key} {w:+.2%}", sel[H][key], w, 0.00005)
-    check("sec09 temp: the book's delta 86% at five years", sel[5.0]["delta"], 0.86, 0.005)
-    check("sec09 temp: ...92% at thirty", sel[30.0]["delta"], 0.92, 0.005)
+    check("sec09 temp: the book's delta 84% at five years", sel[5.0]["delta"], 0.84, 0.005)
+    check("sec09 temp: ...89% at thirty", sel[30.0]["delta"], 0.89, 0.005)
     check("sec09 temp: the convexity term 0.41% a year", model.temp_convexity(std), 0.0041, 0.00005)
     # A held share's appreciation above a share from a random moment, per share held.
-    check("sec09 temp: a held share 1.7% a year faster over the first year",
-          sel[1.0]["shares"] / sel[1.0]["equity"], 0.017, 0.0005)
-    check("sec09 temp: ...0.7% over thirty", sel[30.0]["shares"] / sel[30.0]["equity"], 0.007, 0.0005)
+    check("sec09 temp: a held share 1.8% a year faster over the first year",
+          sel[1.0]["shares"] / sel[1.0]["equity"], 0.018, 0.0005)
+    check("sec09 temp: ...about 1% over thirty", sel[30.0]["shares"] / sel[30.0]["equity"], 0.0095, 0.0005)
     for H in (1.0, 5.0, 10.0, 30.0):
         check(f"sec09 temp @ {H:.0f}y: seven tenths of the selection in the shares",
               sel[H]["shares"] / sel[H]["selection"], 0.7, 0.05)
@@ -570,11 +571,11 @@ def _check_temporary_returns():
     entry = -sum(v * (1 - exp(-kap * std.tau_p)) for kap, _, v in (Pm["fast"], Pm["slow"])) * tail
     check("sec09 temp: lots arrive with the temporary parts 0.34% below zero", entry, -0.0034, 0.00005)
     con = model.replace(Config(p_star=0.10), temp="fitted")
-    check("sec09 temp: Conservative leads by 0.85 points at thirty years",
-          model.temp_selection(con, occupation(con, "P"), 30.0)["lead"], 0.0085, 0.00005)
+    check("sec09 temp: Conservative leads by 0.86 points at thirty years",
+          model.temp_selection(con, occupation(con, "P"), 30.0)["lead"], 0.0086, 0.00005)
     # How far it rests on the fitted shares (half, and half as much again) and what a
     # spread adds: each a near pair of its own, cached under data/temp/.
-    for scale, want in ((0.5, 0.003), (1.5, 0.014)):
+    for scale, want in ((0.5, 0.002), (1.5, 0.016)):
         cfg = model.replace(std,             # rounded, so the cache's key is the shares'
                             temp_fast=(round(std.temp_fast[0] * scale, 6), std.temp_fast[1]),
                             temp_slow=(round(std.temp_slow[0] * scale, 6), std.temp_slow[1]))
@@ -583,9 +584,9 @@ def _check_temporary_returns():
     rich = model.replace(std, iv_spread=0.01)
     slope = (model.temp_selection(rich, occupation(rich, "P"), 30.0)["wheel"]
              - sel[30.0]["wheel"]) / 1.0
-    check("sec09 temp: 53bp a year per volatility point at thirty years", slope, 0.0053, 0.00005)
-    check("sec09 temp: the break-even 1.5 volatility points cheap",
-          -sel[30.0]["lead"] / slope, -1.5, 0.05)
+    check("sec09 temp: 74bp a year per volatility point at thirty years", slope, 0.0074, 0.00005)
+    check("sec09 temp: the break-even 1.1 volatility points cheap",
+          -sel[30.0]["lead"] / slope, -1.1, 0.05)
 
 
 def _check_temporary_boundaries():
@@ -594,19 +595,22 @@ def _check_temporary_boundaries():
     b = model.temp_boundaries(C)
     crit = criteria(Config(), "P")
     check("sec10: sigma_P^2 = 0.80 sigma^2", b["permanent share"], 0.80, 0.005)
-    check("sec10: lots come back below sigma 33.6%", b["sigma_count"], 0.336, 0.0005)
-    check("sec10: capital below 23.8%", b["sigma_capital"], 0.238, 0.0005)
-    check("sec10: lots below delta 5.4%", b["delta_count"], 0.054, 0.0005)
-    check("sec10: capital below delta 3.8%", b["delta_capital"], 0.038, 0.0005)
-    check("sec10: theta 1.83 against 1.25", b["theta"], 1.83, 0.005)
-    check("sec10: ...one sigma's 1.25", crit["tail_exponent"], 1.25, 0.005)
-    check("sec10: clears the capital boundary by 3.8 points", b["sigma_capital"] - C.sigma, 0.038, 0.0005)
-    for temp, late_q, theory_q in (("fitted", 0.0173, 0.0174), ("none", 0.0331, 0.0334)):
-        hi = model.replace(Config(), sigma=0.28, temp=temp)
+    check("sec10: lots come back below sigma 43.4%", b["sigma_count"], 0.434, 0.0005)
+    check("sec10: capital below 30.7%", b["sigma_capital"], 0.307, 0.0005)
+    check("sec10: lots below delta 8.4%", b["delta_count"], 0.084, 0.0005)
+    check("sec10: capital below delta 6.8%", b["delta_capital"], 0.068, 0.0005)
+    check("sec10: theta 3.71 against 2.75", b["theta"], 3.71, 0.005)
+    check("sec10: ...one sigma's 2.75", crit["tail_exponent"], 2.75, 0.005)
+    check("sec10: clears the capital boundary by 10.7 points", b["sigma_capital"] - C.sigma, 0.107, 0.0005)
+    # At mu = 7% both were read at sigma = 28%, past both capital boundaries; at 10% the
+    # components' boundary is 30.7%, and each is read where it settles within the century.
+    for temp, s, late_q, theory_q in (("fitted", 0.34, 0.0167, 0.0170),
+                                      ("none", 0.30, 0.0147, 0.0150)):
+        hi = model.replace(Config(), sigma=s, temp=temp)
         o = occupation(hi, "P", h=0.01, x_max=16.0, j_max=1300)
         late = log(o["basis"][-1] / o["basis"][-27]) / (26 * hi.tau_c)
         var = model.temp_boundaries(hi)["sp2"] if temp == "fitted" else hi.sigma ** 2
-        check(f"sec10: at sigma 28%, {temp}: a cohort's capital grows {late_q:.2%} in its 100th year",
+        check(f"sec10: at sigma {s:.0%}, {temp}: a cohort's capital grows {late_q:.2%} in its 100th year",
               late, late_q, 0.00005)
         check(f"sec10: ...against {theory_q:.2%}", var - (hi.mu - hi.delta), theory_q, 0.00005)
 
@@ -714,7 +718,7 @@ def main():
     else:
         FAILURES.append("E[W] outside the far/near overshoot bracket")
     check("the grid charges more than beta says, by the barrier-distance gap",
-          wald["overshoot"] / BETA, 1.144, 0.01)
+          wald["overshoot"] / BETA, 1.170, 0.01)
     # BETA is asserted nowhere else, and section 07 now tells a reader that the
     # -0.5824 printed in the origin paper is a slip in its arithmetic rather
     # than a rival constant.  Chernoff (1965) Corollary 1(b) gives the number as
@@ -776,16 +780,16 @@ def main():
     # holding-time tail while the yield inflates faster.
     check("yield inflation rate sigma^2/2", STD.sigma**2 / 2, 0.0200, 0.0001)
     check("held-time thinning rate nu^2/(2 sigma^2)",
-          nu_p**2 / (2 * STD.sigma**2), 0.0078, 0.0002)
+          nu_p**2 / (2 * STD.sigma**2), 0.0378, 0.0002)
     # A buy-and-hold anchor stands the whole horizon, so it inflates by more.
     a = STD.sigma**2 * 30.0 / 2
     check("buy-and-hold inflation factor at 30y", (exp(a) - 1) / a, 1.370, 0.002)
     # The rejected per-lot version, kept as a check that it is the cost-basis
-    # capital in disguise -- an unfunded +1.24pp, which is why it is wrong.
+    # capital in disguise -- an unfunded +0.76pp, which is why it is wrong.
     naive = e30["dividends"] * ((e30["capital"] - STD.gamma_p * e30["k"])
                                 / e30["I"] - 1)
     check("unfunded return from per-lot dividend anchoring (rejected)",
-          naive / e30["mv_capital"], 0.0122, 0.0003)
+          naive / e30["mv_capital"], 0.0076, 0.0003)
     # Section 09 sets its own 45bp-per-volatility-point slope beside
     # Merton-Scholes-Gladstein's, and theirs has to be converted first: their
     # axis is *percent of model premium*, ours is volatility points.  The
@@ -930,13 +934,15 @@ def main():
     #
     # First, the closed form against the walk it is an approximation of.  The
     # gap is not noise and is not allowed to drift: BETA is a b -> infinity
-    # constant applied at b = 0.28 of a step, and it reads low by 8%.
+    # constant applied at b = 0.28 of a step, and it reads low -- by 8% at
+    # mu = 7%, and by 34% at mu = 10%, where sigma = 40% sits just past the
+    # lots' boundary (38.7%) and only 0.9% of lots are trapped.
     walk = trapped_fraction_walk(hi_vol, "P")
     cf = trapped_fraction(hi_vol, "P")
     check("trapped fraction: the walk itself (section 07 quotes this)",
-          walk["trapped"], 0.04436, 5e-5)
+          walk["trapped"], 0.00902, 5e-5)
     check("  ...and eq:trapped's closed form runs this far below it",
-          1 - cf / walk["trapped"], 0.078, 0.004)
+          1 - cf / walk["trapped"], 0.340, 0.004)
     check("  the walk's own [lower, upper] bracket has closed",
           walk["bracket"], 0.0, 2e-6)
     # Second, the zero-depth end, where the answer is published rather than
@@ -1025,14 +1031,14 @@ def main():
     check("on overlapping 21-day windows, constant sigma: up-beta",
           const["over"][0], 0.173, 0.015)
     check("...down-beta, near the published 0.85", const["over"][1], 0.825, 0.015)
-    check("...plain beta", const["over"][2], 0.470, 0.015)
+    check("...plain beta", const["over"][2], 0.455, 0.015)
     check("...a strike 2% above spot: up-beta",
           bxm_beta.measure(offset=0.02, **kw)["over"][0], 0.293, 0.015)
     lev = bxm_beta.measure(sv=True, **kw)
     check("with the S&P's swings and its leverage effect: up-beta",
           lev["over"][0], 0.384, 0.02)
     check("...down-beta", lev["over"][1], 0.833, 0.02)
-    check("...plain beta, against the published 0.62", lev["over"][2], 0.599, 0.02)
+    check("...plain beta, against the published 0.62", lev["over"][2], 0.578, 0.02)
     # The calibration, measured on the simulated paths as it was on the index.
     check("...the simulated swings: sd of log monthly vol (index 0.48-0.51)",
           lev["stats"][0], 0.49, 0.02)
@@ -1084,7 +1090,9 @@ def main():
     # Re-pinned 2026-11-23, when the simulator's event clock took the float drift's
     # stray draws out of its paths: eight figures moved, each inside its standard
     # error (E[I] with the leverage effect the most, 9.909 to 9.939 lots), and none
-    # at the precision section 09 quotes.
+    # at the precision section 09 quotes.  Re-pinned 2026-12-11 at the running example's
+    # mu = 10% (TODO II-44): every figure moved but the spreads and the volatility at
+    # assignment, which do not depend on the drift.
     print("--- Section 09: this book's betas and holding time under changing volatility ---")
     import wheel_sim as W
     _eta = W.SV_SD_LOGVOL * sqrt(2 * log(2) / W.SV_HALF_LIFE)
@@ -1102,14 +1110,14 @@ def main():
     _d3, _d4 = 0.0006, 0.00006       # half a unit in the printed third / fourth place
     for _name, _row, _g, _want in (
             ("one volatility", _c, _sv_agg[0],
-             (None, None, None, None, 0.036, 0.080, 0.408, 11.314, 1.089,
-              (0.378, 0.039), (0.0161, 0.0010))),
+             (None, None, None, None, 0.036, 0.110, 0.424, 8.086, 0.779,
+              (0.355, 0.019), (0.0183, 0.0011))),
             ("moving, no leverage effect", _n, _sv_agg[1],
-             (0.804, 0.976, 0.904, 0.784, 0.041, 0.099, 0.416, 10.684, 1.018,
-              (0.368, 0.037), (0.0198, 0.0051))),
+             (0.740, 0.967, 0.867, 0.714, 0.041, 0.140, 0.438, 7.451, 0.710,
+              (0.338, 0.017), (0.0219, 0.0055))),
             ("moving, leverage effect", _l, _sv_agg[2],
-             (0.884, 0.988, 0.949, 0.863, 0.034, 0.093, 0.474, 9.939, 0.977,
-              (0.307, 0.038), (0.0116, 0.0017)))):
+             (0.850, 0.986, 0.931, 0.825, 0.036, 0.123, 0.492, 7.289, 0.717,
+              (0.284, 0.021), (0.0152, 0.0021)))):
         up, dn, pl, upx, sd, near, first, inv, held, km, exits = _want
         for _key, _v in (("up-beta", up), ("down-beta", dn), ("plain beta", pl),
                          ("up-beta, no premium", upx)):
@@ -1303,18 +1311,19 @@ def main():
     # The capital boundary (model.temp_boundaries): the components' increments telescope,
     # so a surviving lot's capital grows at sP^2 - m a year in the long run, the permanent
     # variance in place of sigma^2.  Read off the walk itself, exits and all: a cohort's
-    # E[e^x; held] over its hundredth year, at sigma = 28% where both grow and the walk
-    # settles within the century (measured 2026-12-08: +1.73% against +1.74%, and the
-    # constant walk +3.31% against sigma^2 - m = +3.34%; at 22.5% the two are still
-    # 0.05 and 0.16 points short at a century, converging).
-    for temp in ("none", "fitted"):
-        hi = model.replace(STD, sigma=0.28, temp=temp)
+    # E[e^x; held] over its hundredth year, where it grows and the walk settles within the
+    # century: at mu = 7% both at sigma = 28% (measured 2026-12-08: +1.73% against +1.74%,
+    # and the constant walk +3.31% against sigma^2 - m = +3.34%).  At 10% (2026-12-11) the
+    # components settle at 34% (+1.67% against +1.70%) and the constant walk at 30% (+1.47%
+    # against +1.50%); further out the constant walk is still a point short at a century.
+    for temp, s in (("none", 0.30), ("fitted", 0.34)):
+        hi = model.replace(STD, sigma=s, temp=temp)
         o = occupation(hi, "P", h=0.01, x_max=16.0, j_max=1300)
         b, w = o["basis"], 26
         late = log(b[-1] / b[-1 - w]) / (w * hi.tau_c)
         var = model.temp_boundaries(hi)["sp2"] if temp == "fitted" else hi.sigma ** 2
         what = "the components" if temp == "fitted" else "constant sigma"
-        check(f"{what} @ sigma 28%: a cohort's capital grows at the long-run rate",
+        check(f"{what} @ sigma {s:.0%}: a cohort's capital grows at the long-run rate",
               late, var - (hi.mu - hi.delta), 0.0005)
 
     print("--- Section 06: a price that partly comes back ---")
@@ -1350,11 +1359,11 @@ def main():
 
     # L_max over the gamma_s grid, on the unbounded horizon.  The hand figures
     # from the design discussion were 1.02 at eps = 1% and 1.14 at eps = 10%
-    # for gamma_s = 0.25: the first is confirmed, the second is 1.13.
+    # for gamma_s = 0.25 at mu = 7%: the first was confirmed, the second was 1.13.
     check("survival exponent is the census exponent, not a new constant",
-          crit_p["tail_exponent"], 1.25, 0.01)
-    LMAX = [(1.00, 1.0000, 1.0000), (0.50, 1.0127, 1.0861),
-            (0.25, 1.0192, 1.1349), (0.15, 1.0218, 1.1557)]
+          crit_p["tail_exponent"], 2.75, 0.01)
+    LMAX = [(1.00, 1.0000, 1.0000), (0.50, 1.1034, 1.2762),
+            (0.25, 1.1635, 1.4807), (0.15, 1.1894, 1.5821)]
     print(f"      {'gamma_s':>8} {'ceiling':>8} {'L(eps=1%)':>10}"
           f" {'L(eps=10%)':>11} {'% of ceiling':>13}")
     for gs, l1, l10 in LMAX:
@@ -1375,12 +1384,12 @@ def main():
     G = Config(p_star=0.20, gamma_s=0.25)
     L10 = max_leverage(G, "P", 0.10)
     f10 = liquidation_barrier(L10, G.gamma_s)
-    check("barrier at the 10%-tolerance leverage", f10, 0.15849, 0.00005)
-    check("...which is a drawdown of", 1 - f10, 0.84151, 0.00005)
+    check("barrier at the 10%-tolerance leverage", f10, 0.43288, 0.00005)
+    check("...which is a drawdown of", 1 - f10, 0.56712, 0.00005)
     prev = -1.0
-    for H, want, tol in [(5.0, 0.0000116, 1e-7), (10.0, 0.0010614, 1e-6),
-                         (30.0, 0.0249255, 1e-6), (100.0, 0.0778552, 1e-6),
-                         (1000.0, 0.0999984, 1e-6)]:
+    for H, want, tol in [(5.0, 0.0168693, 1e-7), (10.0, 0.0466168, 1e-6),
+                         (30.0, 0.0886782, 1e-6), (100.0, 0.0997790, 1e-6),
+                         (1000.0, 0.1000000, 1e-6)]:
         got = liquidation_prob(G, "P", L10, horizon=H)
         check(f"P(liquidated by {H:.0f}y) at L = {L10:.4f}", got, want, tol)
         if got <= prev:
@@ -1397,12 +1406,12 @@ def main():
 
     # The Q-world matched pair.  At theta_Q = 0.25 the same book is priced as
     # one that gets sold out: the leverage carrying a 10% real-world risk
-    # carries 63% under the pricing measure, alongside section 10's "the
+    # carries 81% under the pricing measure, alongside section 10's "the
     # market prices this stock as one whose inventory never clears".
     check("Q-world liquidation probability at the P-world's L_max",
-          liquidation_prob(G, "Q", L10), 0.63096, 0.00005)
+          liquidation_prob(G, "Q", L10), 0.81113, 0.00005)
     check("Q-world liquidation probability at 30y",
-          liquidation_prob(G, "Q", L10, horizon=30.0), 0.07312, 0.00005)
+          liquidation_prob(G, "Q", L10, horizon=30.0), 0.39883, 0.00005)
     check("Q-world L_max at eps = 10% is no leverage at all",
           max_leverage(G, "Q", 0.10), 1.0001, 0.0002)
     # The reflection term needs log N(z) in a tail where NormalDist.cdf is
@@ -1413,12 +1422,14 @@ def main():
     for z in (-3.0, -5.0, -6.9, -7.0):
         check(f"log N({z}) across the asymptotic crossover",
               model._log_ncdf(z) - log(N(z)), 0.0, 2e-5)
-    for H in (1e-9, 1e-3, 0.1, 1.0):
+    # Out to a tenth of a year: at mu = 10% the 10% barrier is a 57% drawdown, and
+    # a year's chance of reaching it is a few in a million rather than below 1e-12.
+    for H in (1e-9, 1e-3, 0.1):
         p = first_passage_prob(a10, nu_p, STD.sigma, H)
         if not 0.0 <= p <= 1e-12:
             FAILURES.append(f"first passage at H = {H:g} is not a small probability")
     print(f"PASS  short horizons stay finite and tiny "
-          f"(H = 1e-9 .. 1y at a = {a10:.3f})")
+          f"(H = 1e-9 .. 0.1y at a = {a10:.3f})")
 
     # The cash policy enters as a displacement of nu, so the whole survival
     # block above is the g = 0 case: an operator who services the interest and
@@ -1435,17 +1446,21 @@ def main():
     check("survival exponent at g = 0 is the census exponent",
           2 * model._drift(STD, "P", 0.0)[0] / STD.sigma**2, th_p, 1e-12)
     # nu - g <= 0 is the third boundary: the debt outgrows the price's median.
+    # At mu = 7% the operator who withdraws all income and accrues the interest,
+    # g = r_b, was past it (nu 2.5% against 5%); at 10% nu clears r_b by half a
+    # point, so the boundary is exercised a point past nu instead.
     check("the drift the debit-to-value ratio sees, at g = r_b",
-          model._drift(STD, "P", STD.r_b)[0], -0.025, 1e-12)
+          model._drift(STD, "P", STD.r_b)[0], 0.005, 1e-12)
+    g_out = nu_p + 0.01
     check("liquidation is certain once the debt outgrows the price",
-          liquidation_prob(G, "P", L10, g=STD.r_b), 1.0, 0.0)
-    check("...and no leverage survives it", max_leverage(G, "P", 0.10, g=STD.r_b),
+          liquidation_prob(G, "P", L10, g=g_out), 1.0, 0.0)
+    check("...and no leverage survives it", max_leverage(G, "P", 0.10, g=g_out),
           1.0, 0.0)
-    check("the boundary sits at g = nu", nu_p, 0.025, 1e-12)
+    check("the boundary sits at g = nu", nu_p, 0.055, 1e-12)
     # And it is independent of the other two, which is what earns it a place
-    # beside them in section 10 rather than a footnote: at g = r_b the account
+    # beside them in section 10 rather than a footnote: past g = nu the account
     # fails on a stock whose own two criteria are untouched by the financing.
-    c_g = criteria(STD, "P", g=STD.r_b)
+    c_g = criteria(STD, "P", g=g_out)
     if not (c_g["count_ok"] and c_g["capital_ok"] and not c_g["account_ok"]):
         FAILURES.append("the account criterion is not independent of the other two")
     print("PASS  the account criterion fails where both of the stock's hold")
@@ -1464,20 +1479,25 @@ def main():
     G25 = Config(p_star=0.20, gamma_s=0.25)
     I_inf, lam = f["I"], f["lambda"]
     # Section 11's account is the model's own thirty-year capital at market value, as
-    # section 09 quotes it -- 11.59 until the near grid was extrapolated (TODO II-32).
-    A30 = 11.52
+    # section 09 quotes it -- 11.59 until the near grid was extrapolated (TODO II-32),
+    # 11.52 until the running example's mu went to 10% (TODO II-44).
+    A30 = 8.23
     check("section 11's account is section 09's thirty-year capital",
           model.economics(STD, "P", model.occupation(STD, "P"), horizon=30.0)["mv_capital"],
           A30, 0.005)
     L_max = max_leverage(G25, "P", 0.10)
     A_star = I_inf / L_max
     check("A*, the equity a wheel needs at portfolio margin (eps = 10%)",
-          A_star, 19.23, 0.02)
+          A_star, 6.81, 0.02)
     check("...unlevered, which is just E[I(inf)]",
-          I_inf / max_leverage(STD, "P", 0.10), 21.82, 0.02)
+          I_inf / max_leverage(STD, "P", 0.10), 10.08, 0.02)
     check("...and at the most aggressive margin available",
           I_inf / max_leverage(Config(p_star=0.20, gamma_s=0.15), "P", 0.10),
-          18.88, 0.02)
+          6.37, 0.02)
+    # At mu = 7% section 11's account, A30, was 0.6 of A*, so the stopping rule bound
+    # on it; at 10% A30 exceeds A* and never fills.  The mechanism checks below that
+    # need a binding account take one at the same 0.6 of A*.
+    A_bind = 0.6 * A_star
     check("the stopping rule implementing a 10% tolerance",
           survival_utilization(G25, "P", 0.10), 0.25 * L_max, 1e-15)
 
@@ -1490,7 +1510,7 @@ def main():
     # Interpolating inside the call period: the answer must land in the period
     # the staircase named, and strictly below it (the staircase rounds up).
     worst, prev_t = 0.0, -1.0
-    for cap in (1.0, 5.0, 11.4, 13.15, 17.02, 21.5):
+    for cap in (c * I_inf for c in (0.046, 0.23, 0.52, 0.60, 0.78, 0.985)):
         t = time_to_inventory(STD, far_p, lam, cap)
         # what the map returned before interpolation: the right-hand end of
         # whichever call period the target fell in.
@@ -1507,7 +1527,7 @@ def main():
         prev_t, worst = t, max(worst, step - t)
     print(f"PASS  interpolation stays inside its call period "
           f"(worst {worst * 365:.1f} days of {STD.tau_c * 365:.0f})")
-    check("...and it barely moves the 90%-of-stationary figure", t90, 90.4, 0.1)
+    check("...and it barely moves the 90%-of-stationary figure", t90, 19.0, 0.1)
 
     # Throughput retention is A/A* exactly, and the stopping rule binds --
     # realized leverage IS L_max -- everywhere below A*.  Above it the account
@@ -1522,9 +1542,9 @@ def main():
           sat_star["throughput"], 1.0, 1e-12)
     if sat_star["T_sat"] != float("inf"):
         FAILURES.append("T_sat is finite at A*")
-    check("just below A* it does saturate, but only after centuries",
+    check("just below A* it does saturate, but only after decades",
           saturation(G25, "P", far_p, 0.10, equity=0.99 * A_star,
-                     econ=f)["T_sat"], 270.0, 5.0)
+                     econ=f)["T_sat"], 56.2, 1.0)
 
     # The unconstrained limit, which is II-3's regression guard carried into
     # the capacity block: unlimited equity never blocks, never borrows, and
@@ -1577,14 +1597,17 @@ def main():
           "(f* = 1, so g_max = -inf)")
     # The draw at the leverage an untended account drifts to: it is negative,
     # which is a demand for deposits rather than a permission to withdraw, and
-    # it happens at a leverage whose reported return on equity is HIGHER.
-    L_reach = I_inf / A30
-    drift = saturation(G25, "P", far_p, 0.10, equity=A30,
+    # it happens at a leverage whose reported return on equity is HIGHER.  On an
+    # account the stopping rule binds on: A30 did at mu = 7% (-0.268 a year, and
+    # -0.244 at A = 11.59 before II-32), but at 10% it drifts only to 1.22, short
+    # of the survivable 1.48, so A_bind stands in.
+    L_reach = I_inf / A_bind
+    drift = saturation(G25, "P", far_p, 0.10, equity=A_bind,
                        L_max=L_reach, econ=f)
     check("...where the sustainable draw is a deposit, per year",
-          drift["draw"], -0.268, 0.001)          # -0.244 at A = 11.59, before II-32
+          drift["draw"], -0.402, 0.001)
     check("...while its excess return on equity reads higher, not lower",
-          drift["roe_excess"], 0.0297, 0.0005)
+          drift["roe_excess"], 0.1065, 0.0005)
 
     # II-14's constrained no-arbitrage identity, in its analytic half.  Under
     # the pricing measure a blocked, levered wheel must still earn r on equity
@@ -1644,31 +1667,35 @@ def main():
     lo_vol = stationary_converged(Config(p_star=0.20, sigma=0.15), "P")
     if not lo_vol["tail_ok"] or lo_vol["tail_gap"] is not None:
         FAILURES.append("the converger doubled a walk that had already died")
-    cut = stationary_converged(STD, "P", j_max=1000, j_cap=2000)
+    # The cap is set well inside the walk's settling time, sigma^2/nu^2 = 13 years
+    # (170 periods) at mu = 10%; at 7%, 64 years, a cap of 1000-2000 did the same.
+    cut = stationary_converged(STD, "P", j_max=200, j_cap=400)
     if cut["tail_ok"] or not cut["tail_gap"] > 1e-2:
         FAILURES.append("a truncated tail was reported as converged")
     print(f"PASS  the tail converger calls both cases "
-          f"(sigma=15% dies in {lo_vol['steps']} periods; a cap of 2000 is "
+          f"(sigma=15% dies in {lo_vol['steps']} periods; a cap of 400 is "
           f"still growing at {cut['tail_gap']:.1%} a doubling)")
 
-    # The boundary guard.  sigma = 30% at mu = 7% is nu = 0 exactly, which
-    # floating point delivers as 7e-18: theta*x_max > 8 then asks for a grid
-    # of 4e18 cells.  The cell must be refused, not attempted.
-    edge = model._sweep_cell(Config(sigma=0.30), "P", 19.23, 0.25, 0.10)
+    # The boundary guard.  sigma = 30% at mu = 7% was nu = 0 exactly, which
+    # floating point delivered as 7e-18: theta*x_max > 8 then asks for a grid
+    # of 4e18 cells.  The cell must be refused, not attempted.  At mu = 10% the
+    # boundary is sqrt(0.15), and the float just below it delivers nu = +3e-17.
+    s_zero = 0.38729833462074165
+    edge = model._sweep_cell(Config(sigma=s_zero), "P", A_star, 0.25, 0.10)
     if edge["resolved"] or not edge["count_ok"]:
         FAILURES.append("the nu = 0 cell was not refused as unresolvable")
     print(f"PASS  the sweep refuses the boundary cell rather than resolving it "
-          f"(sigma = 30%, mu = 7%: nu = {edge['nu']:.1e} > 0 by rounding alone)")
+          f"(sigma = {s_zero:.4%}: nu = {edge['nu']:.1e} > 0 by rounding alone)")
 
     # One pinned cell, at the cheap end of the sweep: a quieter stock needs
-    # less than half the equity, and survivable leverage -- which is 1.13 at
-    # the running example -- is worth three times as much discount there.
-    quiet = model._sweep_cell(Config(sigma=0.15), "P", 19.23, 0.25, 0.10)
-    check("A* at sigma = 15%", quiet["A*"], 7.97, 0.02)
+    # less than half the equity, and survivable leverage -- which is 1.48 at
+    # the running example (1.13 at mu = 7%) -- buys half again as much discount.
+    quiet = model._sweep_cell(Config(sigma=0.15), "P", A_star, 0.25, 0.10)
+    check("A* at sigma = 15%", quiet["A*"], 3.31, 0.02)
     check("...where survivable leverage is much higher", quiet["L_max"],
-          1.5340, 0.001)
-    check("...and the equity discount leverage buys, against 12% at sigma=20%",
-          1 - 1 / quiet["L_max"], 0.348, 0.002)
+          1.9983, 0.001)
+    check("...and the equity discount leverage buys, against 32% at sigma=20%",
+          1 - 1 / quiet["L_max"], 0.500, 0.002)
 
     # ------------------------------------------------------------------
     # Section 11's own numbers.  The blocks above check that the working-capital
@@ -1691,48 +1718,50 @@ def main():
     # A* of 93.65.  Section 08 quotes three of the T_sat figures too, and they
     # are those same cases -- one check, cited from two sections.
     #
-    # The draw ladder at A = A30.  Every column of it is a case in
-    # `examples/account_cash.py`; what is left here is the SHAPE the section
-    # claims, which no single case can assert -- the two bottom rows of the
-    # table move in opposite directions all the way up the ladder.
-    LADDER = (1.0000, 1.0192, 1.1349, 1.2500, 1.5000, round(I_inf / A30, 4))
-    # The draw is NOT monotone at the bottom of the ladder: from L = 1 to
-    # L = 1.0192 it rises by 2bp, because a barrier that far away (f* = 0.025,
-    # a 97.5% drawdown) tolerates a debit that GROWS at 1.25%/yr, which is worth
-    # slightly more than the interest on the tiny debit costs.  So the claim the
-    # section makes -- and the one checked here -- is that the draw is flat to
-    # within a few basis points as far as the survivable leverage and collapses
-    # past it, while the reported return rises the whole way.
+    # The draw ladder, on an account the stopping rule binds on (A_bind, above).
+    # Every column of section 11's own ladder is a case in `examples/account_cash.py`;
+    # what is left here is the SHAPE the section claims, which no single case can
+    # assert -- the two bottom rows of the table part company past the survivable
+    # leverage.  The rungs: none, L_max at 1% and at 10%, two past it, and the
+    # leverage at which the account's capacity meets the whole stationary book.
+    L1 = max_leverage(G25, "P", 0.01)
+    LADDER = (1.0, round(L1, 4), round(L_max, 4), round(L_max + 0.12, 4),
+              round(L_max + 0.4, 4), round(I_inf / A_bind, 4))
+    # At mu = 7% the draw was flat to within 2bp from L = 1 to L_max, and the claim
+    # was flatness.  At 10% it rises to L_max -- 7.5% of equity unlevered, 8.7% there
+    # -- because the barrier, a 57% drawdown away, tolerates a debit growing nearly
+    # as fast as the interest on it.  What holds at both, and is checked here, is
+    # that the draw peaks at the survivable leverage and collapses through zero past
+    # it, while the reported return rises the whole way.
     prev_roe = -1.0
+    draws = []
     for L in LADDER:
-        s = saturation(G25, "P", far_p, 0.10, equity=A30, L_max=L, econ=f)
+        s = saturation(G25, "P", far_p, 0.10, equity=A_bind, L_max=L, econ=f)
         if s["roe_excess"] <= prev_roe:
             FAILURES.append(f"RoE does not rise with leverage at L = {L}")
         prev_roe = s["roe_excess"]
-    flat = [saturation(G25, "P", far_p, 0.10, equity=A30, L_max=L,
-                       econ=f)["draw"] / A30 for L in (1.0, 1.0192, 1.1349)]
-    if max(flat) - min(flat) > 0.001:
-        FAILURES.append("the draw is not flat up to the survivable leverage")
-    steep = [saturation(G25, "P", far_p, 0.10, equity=A30, L_max=L,
-                        econ=f)["draw"] / A30 for L in (1.1349, 1.25, 1.5, LADDER[-1])]
+        draws.append(s["draw"] / A_bind)
+    if not all(a < b for a, b in zip(draws[:3], draws[1:3])):
+        FAILURES.append("the draw does not rise to the survivable leverage")
+    steep = draws[2:]
     if not all(b < a for a, b in zip(steep, steep[1:])) or steep[-1] >= 0:
         FAILURES.append("the draw does not collapse through zero past L_max")
     print("PASS  up the leverage ladder the reported return rises the whole "
-          "way while the cash that may be drawn is flat, then falls through zero")
+          "way while the cash that may be drawn peaks at L_max, then falls through zero")
 
     # ...and it is flat along the OTHER axis, which is the tautology that makes
     # the frontier's A column constant: g_max solves the equation L_max was
     # solved from, so wherever the stopping rule binds it returns g = 0.
-    for A in (1.0, 5.0, A30, 19.0):
-        s = saturation(G25, "P", far_p, 0.10, equity=A, econ=f)
-        check(f"draw is a flat 4.59% of equity at A = {A}", s["draw"] / A,
-              0.0459, 0.0002)
+    for frac in (0.05, 0.26, 0.6, 0.99):
+        s = saturation(G25, "P", far_p, 0.10, equity=frac * A_star, econ=f)
+        check(f"draw is a flat 8.68% of equity at A = {frac:g} A*",
+              s["draw"] / (frac * A_star), 0.0868, 0.0002)
 
-    # Two quantities both called sustainable, a factor of two apart.  The draw
+    # Two quantities both called sustainable, a factor of five apart.  The draw
     # that keeps the account stationary in SHARES is derived, not tuned.
-    # 2.05% since TODO II-35 credited the account's cash.
+    # 2.05% since TODO II-35 credited the account's cash; 1.73% at mu = 10%.
     check("the draw that holds the account's size, r + excess - m",
-          STD.r + f["econ_excess"] - (STD.mu - STD.delta), 0.0205, 0.0005)
+          STD.r + f["econ_excess"] - (STD.mu - STD.delta), 0.0173, 0.0005)
 
     if not I_inf / A30 < 1.0 / G25.gamma_s:
         FAILURES.append("the strategy's own demand exceeds the broker's ceiling")
@@ -1765,32 +1794,38 @@ def main():
     # carries the whole "A* is a function of the stock" argument.  Six cells,
     # each its own stationary solve, so they go out together rather than one
     # after another -- serially they are half this script's runtime.
-    loud, lo, hi, mu10, mu13, dead, edge = pmap(
+    # Every cell is sized against the running example's own A*, as an account the
+    # running example fills exactly.  At mu = 7% sigma = 25% lay past the capital
+    # boundary (21.2%); at 10% that boundary is 27.4%, and the cell past it that the
+    # boundary check needs is sigma = 30%.
+    s_edge = sqrt(STD.mu - STD.delta)
+    loud, lo, hi, mu07, mu13, dead, edge, past = pmap(
         model._sweep_job,
-        [(Config(sigma=0.25), "P", 19.23, 0.25, 0.10),
-         (Config(sigma=0.195), "P", 19.23, 0.25, 0.10),
-         (Config(sigma=0.205), "P", 19.23, 0.25, 0.10),
-         (Config(mu=0.10), "P", 19.23, 0.25, 0.10),
-         (Config(mu=0.13), "P", 19.23, 0.25, 0.10),
-         (Config(mu=0.04), "P", 19.23, 0.25, 0.10),
-         (Config(sigma=0.212), "P", 19.23, 0.25, 0.10)])
-    check("A* at sigma = 25%", loud["A*"], 48.97, 0.05)
-    check("...E[W] there", loud["E[W]"], 4.73, 0.02)
+        [(Config(sigma=0.25), "P", A_star, 0.25, 0.10),
+         (Config(sigma=0.195), "P", A_star, 0.25, 0.10),
+         (Config(sigma=0.205), "P", A_star, 0.25, 0.10),
+         (Config(mu=0.07), "P", A_star, 0.25, 0.10),
+         (Config(mu=0.13), "P", A_star, 0.25, 0.10),
+         (Config(mu=0.04), "P", A_star, 0.25, 0.10),
+         (Config(sigma=s_edge), "P", A_star, 0.25, 0.10),
+         (Config(sigma=0.30), "P", A_star, 0.25, 0.10)])
+    check("A* at sigma = 25%", loud["A*"], 13.41, 0.05)
+    check("...E[W] there", loud["E[W]"], 1.51, 0.02)
     check("...what an account sized for the running example retains",
-          loud["throughput"], 0.393, 0.003)
-    check("...and how long it takes to find out", loud["T_sat"], 29.9, 0.3)
-    check("...where survivable leverage has collapsed to nearly nothing",
-          1 - 1 / loud["L_max"], 0.004, 0.001)
+          loud["throughput"], 0.508, 0.003)
+    check("...and how long it takes to find out", loud["T_sat"], 5.98, 0.3)
+    check("...where survivable leverage has fallen to",
+          1 - 1 / loud["L_max"], 0.145, 0.001)
     check("the ratio in equity required between a 20-vol and a 25-vol stock",
-          loud["A*"] / A_star, 2.5, 0.05)
+          loud["A*"] / A_star, 1.97, 0.05)
     # The elasticity is LOCAL, and the local value is not the secant out to
-    # sigma = 25% (4.19), which is what makes the sensitivity worse as
+    # sigma = 25% (3.04), which is what makes the sensitivity worse as
     # volatility rises rather than constant.  Both are quoted, so both are here.
     check("d ln A* / d ln sigma at the running example",
-          log(hi["A*"] / lo["A*"]) / log(0.205 / 0.195), 3.46, 0.05)
+          log(hi["A*"] / lo["A*"]) / log(0.205 / 0.195), 2.78, 0.05)
     check("...against the secant out to sigma = 25%",
-          log(loud["A*"] / A_star) / log(0.25 / 0.20), 4.19, 0.05)
-    for cell, mu, want in ((mu10, 0.10, 6.81), (mu13, 0.13, 3.74)):
+          log(loud["A*"] / A_star) / log(0.25 / 0.20), 3.04, 0.05)
+    for cell, mu, want in ((mu07, 0.07, 19.23), (mu13, 0.13, 3.74)):
         check(f"A* at mu = {mu:.0%}", cell["A*"], want, 0.02)
     if dead["count_ok"]:
         FAILURES.append("mu = 4% should have no stationary anything")
@@ -1803,12 +1838,12 @@ def main():
     # balance: what diverges past the capital boundary is the equity demanded,
     # and the collapse to zero throughput belongs to the COUNT boundary.
     if abs(edge["theta"] - 1.0) > 0.005:
-        FAILURES.append("sigma = 21.2% is not the capital boundary")
-    check("A* on the capital boundary itself (sigma = 21.2%)",
-          edge["A*"], 23.69, 0.05)
+        FAILURES.append(f"sigma = {s_edge:.1%} is not the capital boundary")
+    check(f"A* on the capital boundary itself (sigma = {s_edge:.1%})",
+          edge["A*"], 18.46, 0.05)
     check("...what an account sized for the running example still runs there",
-          edge["throughput"], 0.812, 0.005)
-    if not (edge["throughput"] > loud["throughput"] > 0.0):
+          edge["throughput"], 0.369, 0.005)
+    if not (edge["throughput"] > past["throughput"] > 0.0):
         FAILURES.append("throughput does not decay across the capital boundary")
 
     # ------------------------------------------------------------------
@@ -1821,12 +1856,14 @@ def main():
     # the full-size run is `wheel_sim.py --scenario constrained`.
     print("--- Structural: the constrained simulator against the closed forms ---")
     import wheel_sim as W
-    GS, LEV, EQ, YEARS, NP = 0.25, 2.0, 5.0, 30.0, 384
-    # The account is levered well past survivable on purpose.  At the
-    # survivable 1.13x the barrier is an 84% drawdown and P(liquidation) is a
-    # few parts in a thousand -- unmeasurable at any path count this file can
-    # afford -- while at L = 2 it is a 33% drawdown and the same machinery is
-    # exercised against a probability of order a half.
+    GS, LEV, EQ, YEARS, NP = 0.25, 2.0, 2.5, 30.0, 384
+    # The account is levered well past survivable on purpose: at L = 2 the
+    # barrier is a 33% drawdown and the machinery is exercised against a
+    # probability of order a half.  (At mu = 7% the survivable 1.13x put it an
+    # 84% drawdown away, at a few parts in a thousand; at 10% the survivable
+    # 1.48x is a 57% drawdown.)  Its equity is a quarter of the stationary
+    # book, so that the capacity LEV*EQ is half of it, as 10 lots was of 21.8
+    # at mu = 7%.
     w_stat = STD.r + f["econ_excess"] - (STD.mu - STD.delta)
     P_con = W.Params(delta=0.025, years=YEARS, paths=NP, seed=20260729,
                      gamma_s=GS, equity=EQ, u_star=GS * LEV,
@@ -1896,15 +1933,18 @@ def main():
     # credited cash moved from 2.00% to 2.05%, and a different draw re-samples
     # which puts are refused on every path.  The 20-year correction moved from
     # 0.210 to 0.159, two standard errors; the 5- and 10-year ones stayed in
-    # tolerance (0.037 and 0.064 against 0.042 and 0.085).
-    for (H, _, _, _, _, co, _), want in zip(rows, (0.0422, 0.0851, 0.1590)):
+    # tolerance (0.037 and 0.064 against 0.042 and 0.085).  Re-pinned 2026-12-11 at
+    # mu = 10% (TODO II-44), on an account of 2.5 rather than 5: the closed form's
+    # 20-year risk at L = 2 fell from 0.431 to 0.211, the operating book's from 0.62
+    # to 0.60, so the correction more than doubled, 0.159 to 0.365.
+    for (H, _, _, _, _, co, _), want in zip(rows, (0.0469, 0.1484, 0.3646)):
         check(f"the wheel's own correction to survival at {H:.0f}y", co[0],
               want, 0.03)
         if co[0] <= 0:
             FAILURES.append(f"the correction is not adverse at {H}y")
-    check("operating-book liquidation by 20y at L = 2", rows[2][4][0], 0.6236,
+    check("operating-book liquidation by 20y at L = 2", rows[2][4][0], 0.6042,
           0.05)
-    check("...against the closed form's", rows[2][2][0], 0.4314, 0.001)
+    check("...against the closed form's", rows[2][2][0], 0.2105, 0.001)
     # The mechanism is a ratchet: a price rise lets the operator sell more
     # puts, so the debit grows with the book and the account never de-levers
     # the way a frozen one does, while a price fall blocks and leaves it where
@@ -1923,10 +1963,10 @@ def main():
     # ------------------------------------------------------------------
     if args.full:
         print("--- Stationary figures, Richardson-extrapolated (slow) ---")
-        check("stationary E[T] (Standard, P), years", f["E[T]"], 2.10, 0.03)
-        check("Siegmund closed form for E[T]", f["E[T]_siegmund"], 1.91, 0.03)
-        check("stationary E[I] (Standard, P)", f["I"], 21.82, 0.30)
-        check("years to reach 90% of stationary E[I]", t90, 90.4, 1.0)
+        check("stationary E[T] (Standard, P), years", f["E[T]"], 0.97, 0.03)
+        check("Siegmund closed form for E[T]", f["E[T]_siegmund"], 0.87, 0.03)
+        check("stationary E[I] (Standard, P)", f["I"], 10.08, 0.30)
+        check("years to reach 90% of stationary E[I]", t90, 19.0, 1.0)
         # The Q-world stationary figures are quoted as round numbers in the
         # text: at nu = 0.5% the mean is carried by the far tail, so the
         # tolerances here are what the article actually claims, not more.

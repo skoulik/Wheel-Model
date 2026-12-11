@@ -87,31 +87,33 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, leverage=None,
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("--gamma-s 0.25", {
-        "theta": (1.25, 0.005),         # "where theta = 1.25"
-        "L_max": (1.1349, 0.0005),      # L_max table, portfolio margin at eps=10%
-        "u_rule": (0.2837, 0.0010),     # "u* = gamma_s*L_max = 0.28"
-        "f_star": (0.158, 0.001),       # "f* = 0.158, an 84% drawdown"
-        "drawdown": (0.84, 0.005),      # "an 84% drawdown"
+        "theta": (2.75, 0.005),         # "where theta = 1.25"
+        "L_max": (1.4807, 0.0005),      # L_max table, portfolio margin at eps=10%
+        "u_rule": (0.3702, 0.0010),     # "u* = gamma_s*L_max = 0.28"
+        "f_star": (0.433, 0.001),       # "f* = 0.158, an 84% drawdown"
+        "drawdown": (0.57, 0.005),      # "an 84% drawdown"
         # the horizon row: "0.001%  0.11%  2.49%  5.68%  7.79%"
-        "p_horizons": ([0.00001, 0.0011, 0.0249, 0.0568, 0.0779], 0.0005),
+        "p_horizons": ([0.01687, 0.0466, 0.0887, 0.0982, 0.0998], 0.0005),
         "p_ever": (0.10, 1e-4),         # the tolerance it was solved under
     }, note="portfolio margin at eps = 10%, the section's worked account"),
     Case("--gamma-s 1.00", {
         "L_max": (1.0000, 0.0005),      # "fully paid ... 1.0000"
     }, note="shares paid in full: no leverage whatever the tolerance"),
     Case("--gamma-s 0.50", {
-        "L_max": (1.0861, 0.0005),      # Reg T, eps = 10%
+        "L_max": (1.2762, 0.0005),      # Reg T, eps = 10%
     }, note="Reg T at eps = 10%"),
     Case("--gamma-s 0.50 --eps 0.01", {
-        "L_max": (1.0127, 0.0005),      # Reg T, eps = 1%
+        "L_max": (1.1034, 0.0005),      # Reg T, eps = 1%
     }, note="Reg T at eps = 1%"),
     Case("--gamma-s 0.25 --eps 0.01", {
-        "L_max": (1.0192, 0.0005),      # portfolio margin, eps = 1%
+        "L_max": (1.1635, 0.0005),      # portfolio margin, eps = 1%
     }, note="portfolio margin at eps = 1%"),
     Case("--gamma-s 0.15", {
-        "L_max": (1.1557, 0.0005),      # "most aggressive", eps = 10%
+        "L_max": (1.5821, 0.0005),      # "most aggressive", eps = 10%
     }, note="the most aggressive margin at eps = 10%"),
     Case("--gamma-s 0.25 --measure Q", {
         "theta": (0.25, 0.005),         # "the tail exponent falls ... to theta = 0.25"

@@ -16,7 +16,7 @@ held, the gap below the strike at assignment averaged over the assigned units:
     V1  each name's sigma, pooled drift      the sigma heterogeneity alone
     V2  each name's sigma and drift          the drift over the whole window,
                                              not only the days a lot is held
-    V3  each name's sigma, mu = 7%           the article's market, for reference
+    V3  each name's sigma, the article's mu  the article's market, for reference
 
 A name's sigma is the mean over its lots of the 120-day realised volatility at
 each lot's end, the quantity `measure_parameters` pools; its drift is its mean
@@ -50,7 +50,8 @@ import prices
 from analyze_statement import (STATEMENTS_GLOB, build_lots, excluded_symbols,
                                parse, units)
 from live_ledger import realized_vol, wheel_universe
-from model import census_weights, depth_census, expected_drop, occupation, strike
+from model import (Config, census_weights, depth_census, expected_drop, occupation,
+                   strike)
 import model_vs_live as mvl
 
 DELTA = 0.025
@@ -251,7 +252,8 @@ def main():
     variants = (("V0 pooled sigma, pooled drift", lambda s: (sig_pool, drift_pool)),
                 ("V1 name sigma, pooled drift", lambda s: (sigma[s], drift_pool)),
                 ("V2 name sigma, name drift", lambda s: (sigma[s], drift[s])),
-                ("V3 name sigma, mu = 7%", lambda s: (sigma[s], 0.07 - DELTA)))
+                (f"V3 name sigma, mu = {Config().mu:.0%}",
+                 lambda s: (sigma[s], Config().mu - DELTA)))
     depths = mvl.lot_day_depths(completed, open_lots, px, end)
     positive = [x for _, _, x, _ in depths if x > 0]
     live_S = kaplan_meier(completed, open_lots, end)

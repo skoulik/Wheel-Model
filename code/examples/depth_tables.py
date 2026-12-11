@@ -158,24 +158,26 @@ def _draw_states(fig, ax, cfg=None, measure="P", **kw):
 FIGURES = [Figure("depth-exit-premium", _draw), Figure("depth-states", _draw_states)]
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "depths": ([0.0155, 0.03, 0.05, 0.10, 0.15, 0.20], 1e-9),
         # fig:depth-exit-premium read at the depths the prose quotes -- q:
-        "q": ([0.404, 0.306, 0.193, 0.039, 0.004, 0.000], 0.002),
+        "q": ([0.419, 0.321, 0.205, 0.042, 0.004, 0.000], 0.002),
         # and c_c:
         "cc": ([0.0161, 0.0110, 0.0060, 0.0009, 0.0001, 0.0000], 0.0002),
     }, note="the running example, four-week calls"),
     Case("--depths 0.0155,0.03,0.05", {
         # the same first three columns, reached through the reader's --depths
-        "q": ([0.404, 0.306, 0.193], 0.002),
+        "q": ([0.419, 0.321, 0.205], 0.002),
         "cc": ([0.0161, 0.0110, 0.0060], 0.0002),
     }, note="a reader's own depth list"),
     Case("--n 13", {
         # section 06 contrasts the four-week clock with a quarterly one: the
         # same ten log-points that read 0.039 above read 0.174 here, because
         # the depth is 1.8 of one period's jostle there and 1.0 of it here.
-        "q": ([0.463, 0.406, 0.331, 0.174, 0.075, 0.026], 0.002),
+        "q": ([0.493, 0.435, 0.358, 0.194, 0.086, 0.031], 0.002),
         "cc": ([0.0354, 0.0293, 0.0221, 0.0098, 0.0036, 0.0011], 0.0002),
     }, note="a quarterly call clock, for section 06's cliff-edge comparison"),
 ]

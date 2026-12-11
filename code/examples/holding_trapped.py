@@ -92,6 +92,8 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "count_ok": (True, 0),          # section 07: "Everything above assumed ν > 0"
@@ -101,19 +103,19 @@ CASES = [
         "zero": (0.0, 1e-9),
     }, note="running example: favourable drift, nothing trapped"),
     Case("--sigma 0.40", {
-        "nu": (-0.035, 0.0005),         # "ν = −3.5%"
+        "nu": (-0.005, 0.0005),         # "ν = −3.5%"
         "count_ok": (False, 0),
-        "trapped": (0.0444, 0.0002),    # "4.4% of every assignment permanently trapped"
-        "trapped_cf": (0.0409, 0.0002),  # what eq:trapped as printed gives
-        "shortfall": (0.078, 0.005),    # "the closed form runs 8% low"
+        "trapped": (0.0090, 0.0002),    # "4.4% of every assignment permanently trapped"
+        "trapped_cf": (0.0060, 0.0002),  # what eq:trapped as printed gives
+        "shortfall": (0.340, 0.005),    # "the closed form runs 8% low"
         "lam": (10.4, 0.1),             # arrivals unchanged by sigma under P
-        "growth": (0.461, 0.005),       # "grows by λ × 4.4% ≈ 0.46 lots a year"
+        "growth": (0.094, 0.005),       # "grows by λ × 4.4% ≈ 0.46 lots a year"
         # The published endpoint, and the one number here that is exact rather
         # than computed: Janssen & van Leeuwaarden theorem 1.  A route that
         # gets the entry-law figure right and misses this has the shape wrong.
-        "zero": (0.033838, 0.000005),
-        "theta": (0.024, 0.001),        # "theta = |nu|*sqrt(tau_c)/sigma = 0.024"
-        "zero_cf": (0.027881, 0.000005),
+        "zero": (0.004893, 0.000005),
+        "theta": (0.004, 0.001),        # "theta = |nu|*sqrt(tau_c)/sigma = 0.024"
+        "zero_cf": (0.004031, 0.000005),
         "zero_shortfall": (0.176, 0.002),   # "17.6% low, worst where strikes are furthest out"
     }, note="sigma = 40%, where ν goes negative"),
     # The put clock, not the call clock, is what moves the arrival rate: tau_c
@@ -121,10 +123,10 @@ CASES = [
     # and the whole difference in the trapped share is the entry law getting
     # shallower.  Section 07 quotes the pair against each other.
     Case("--sigma 0.40 --tau-p 0.07692 --n 1", {
-        "nu": (-0.035, 0.0005),
-        "trapped": (0.0559, 0.0002),    # "falls from 5.6% to 4.4%"
+        "nu": (-0.005, 0.0005),
+        "trapped": (0.0115, 0.0002),    # "falls from 5.6% to 4.4%"
         "lam": (2.60, 0.02),            # "the arrival rate quadruples"
-        "growth": (0.145, 0.002),       # "0.46 lots a year against 0.15"
+        "growth": (0.030, 0.002),       # "0.46 lots a year against 0.15"
     }, note="monthly put clock: fewer arrivals, deeper entries, more trapped"),
     # INF-6's regression guard, and the only Case in the suite that varies the
     # cadence.  lambda = p*/T, so a monthly put sold monthly arrives 2.40 times
@@ -138,7 +140,7 @@ CASES = [
     Case("--tau-p 0.0833333", {
         "lam": (2.40, 0.01),
         "count_ok": (True, 0),          # cadence does not touch the drift
-        "nu": (0.025, 0.0005),
+        "nu": (0.055, 0.0005),
     }, note="monthly cadence: the arrival rate must follow tau_p"),
 ]
 

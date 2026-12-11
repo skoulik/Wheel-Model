@@ -86,20 +86,22 @@ def compute(cfg=None, measure="P", horizon=None, g=0.0, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "nu": (0.025, 0.0005),          # section 10: "ν +2.5%"
+        "nu": (0.055, 0.0005),          # section 10: "ν +2.5%"
         "count_ok": (1, 0),             # "lots come back ✔"
-        "m": (0.045, 0.0005),           # "real world (m = 4.5%)"
+        "m": (0.075, 0.0005),           # "real world (m = 4.5%)"
         "sigma2": (0.04, 0.0005),       # sigma = 20%
         "capital_ok": (1, 0),           # "capital comes back ✔ by 1.2 points"
-        "nu_minus_g": (0.025, 0.0005),  # "ν is the ceiling on g": 2.5% of room
+        "nu_minus_g": (0.055, 0.0005),  # "ν is the ceiling on g": 2.5% of room
         "account_ok": (1, 0),           # at g = 0 the third collapses onto the first
-        "theta": (1.25, 0.01),          # "tail exponent θ 1.25"
-        "sigma_count": (0.300, 0.001),    # the table: "sigma < 30.0%"
-        "sigma_capital": (0.212, 0.001),  # "sigma < 21.2%"
-        "delta_count": (0.050, 0.001),    # "delta < 5.0%"
-        "delta_capital": (0.030, 0.001),  # "delta < 3.0%"
+        "theta": (2.75, 0.01),          # "tail exponent θ 1.25"
+        "sigma_count": (0.387, 0.001),    # the table: "sigma < 30.0%"
+        "sigma_capital": (0.274, 0.001),  # "sigma < 21.2%"
+        "delta_count": (0.080, 0.001),    # "delta < 5.0%"
+        "delta_capital": (0.060, 0.001),  # "delta < 3.0%"
     }, note="Standard regime, real world"),
     Case("--measure Q", {
         "nu": (0.005, 0.0005),          # "ν +0.5%"
@@ -113,46 +115,51 @@ CASES = [
     # The third boundary, which is a statement about the operator rather than
     # the stock: the same stock clears both of its own criteria at every g.
     Case("--g 0.05", {
-        "nu_minus_g": (-0.025, 0.0005),  # "g = r_b = 5% against ν = 2.5%"
+        "nu_minus_g": (0.005, 0.0005),  # g = r_b = 5% against ν = 5.5%
+        "account_ok": (1, 0),            # survived by half a point (failed at mu = 7%)
+        "count_ok": (1, 0),
+        "capital_ok": (1, 0),
+    }, note="withdraw the income and accrue the interest: the closed form's "
+            "g = r_b, which the account now survives by half a point"),
+    Case("--g 0.065", {
+        "nu_minus_g": (-0.010, 0.0005),  # a debt growing a point faster than ν
         "account_ok": (0, 0),            # the account does not survive it
         "count_ok": (1, 0),              # while the stock is untouched:
         "capital_ok": (1, 0),            #   both of ITS criteria still hold
-    }, note="withdraw the income and accrue the interest: the closed form's "
-            "g = r_b, which fails on a stock that clears the other two"),
-    Case("--g 0.025", {
+    }, note="a debt growing faster than the price's median fails on a stock "
+            "that clears the other two"),
+    Case("--g 0.055", {
         "nu_minus_g": (0.0, 1e-12),      # the boundary itself, g = nu
     }, note="the account boundary in the operator's own dial; the sign of a "
             "margin this small is float noise, so only its size is claimed"),
-    Case("--sigma 0.30", {
-        "nu": (0.0, 1e-6),              # "μ − δ > σ²/2 ... σ below 30%"
+    Case("--sigma 0.3872983", {
+        "nu": (0.0, 1e-6),              # μ − δ > σ²/2: σ below 38.7%
         "theta": (0.0, 1e-6),           # count boundary is theta = 0
-    }, note="the count boundary in sigma; nu arrives as +7e-18, not 0"),
-    Case("--sigma 0.212", {
-        "theta": (1.0, 0.005),          # "the capital boundary sits at σ < 21.2%"
+    }, note="the count boundary in sigma, sqrt(2(mu - delta)) to seven places"),
+    Case("--sigma 0.2739", {
+        "theta": (1.0, 0.005),          # the capital boundary: σ below 27.4%
     }, note="the capital boundary in sigma is theta = 1"),
-    Case("--delta 0.05", {
-        "nu": (0.0, 1e-6),              # table: count boundary "δ < 5.0%"
+    Case("--delta 0.08", {
+        "nu": (0.0, 1e-6),              # table: count boundary "δ < 8.0%"
         "theta": (0.0, 1e-6),
     }, note="the count boundary in dividend yield"),
-    Case("--delta 0.03", {
-        "theta": (1.0, 0.005),          # table: capital boundary "δ < 3.0%"
-    }, note="the capital boundary in dividend yield"),
     # The ν row of section 09's dividend sweep: ν = μ − δ − σ²/2 = 5.0% − δ.  The
     # δ = 2.5% column is the default Case above (ν +2.5%); the lots and capital
     # each row grows are in returns_capital.py, the excess in returns_benchmark.py.
     Case("--delta 0.0", {
-        "nu": (0.050, 0.0005),          # the sweep: "δ 0%  ν +5.0%"
+        "nu": (0.080, 0.0005),          # the sweep: "δ 0%  ν +5.0%"
     }, note="no dividend"),
     Case("--delta 0.01", {
-        "nu": (0.040, 0.0005),          # "δ 1%  ν +4.0%"
+        "nu": (0.070, 0.0005),          # "δ 1%  ν +4.0%"
     }, note="a 1% yielder"),
     Case("--delta 0.04", {
-        "nu": (0.010, 0.0005),          # "δ 4%  ν +1.0%"
+        "nu": (0.040, 0.0005),          # "δ 4%  ν +1.0%"
     }, note="a 4% yielder"),
     Case("--delta 0.06", {
-        "nu": (-0.010, 0.0005),         # "δ 6%  ν −1.0%" -- past the count boundary
-        "count_ok": (0, 0),             # "ν has gone negative there"
-    }, note="a 6% yielder: ν negative, lots no longer all return"),
+        "nu": (0.020, 0.0005),          # "δ 6%  ν +2.0%" (−1.0% at mu = 7%)
+        "count_ok": (1, 0),             # lots still return (they did not at 7%)
+        "theta": (1.0, 0.005),          # table: capital boundary "δ < 6.0%"
+    }, note="a 6% yielder: on the capital boundary in dividend yield"),
 ]
 
 

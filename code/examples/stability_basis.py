@@ -56,10 +56,12 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "theta": (1.25, 0.01),          # section 10: "tail exponent θ 1.25"
-        "m": (0.045, 0.0005),           # "real world (m = 4.5%)"
+        "theta": (2.75, 0.01),          # section 10: "tail exponent θ 1.25"
+        "m": (0.075, 0.0005),           # "real world (m = 4.5%)"
         "sigma2": (0.04, 0.0005),       # sigma = 20%
         "basis_shrinks": (1, 0),        # "shrinks in expectation only if σ² < m"
         "capital_converges": (1, 0),    # "converges only if θ > 1" -- 1.25 > 1
@@ -69,8 +71,8 @@ CASES = [
         "basis_shrinks": (0, 0),        # sigma^2 = 4% > m = 2.5%
         "capital_converges": (0, 0),    # "expected capital is infinite" -- 0.25 < 1
     }, note="under the market's pricing drift the tail no longer decays"),
-    Case("--sigma 0.212", {
-        "theta": (1.0, 0.005),          # "the capital boundary sits at σ < 21.2%"
+    Case("--sigma 0.2739", {
+        "theta": (1.0, 0.005),          # the capital boundary: σ below 27.4%
     }, note="theta = 1 is the boundary the capital integral converges at"),
 ]
 

@@ -642,7 +642,7 @@ def _ui(u):
     return int(round((u - U_GRID[0]) / (U_GRID[1] - U_GRID[0])))
 
 
-RUNNING = {"sigma": 0.20, "mu": 0.07, "r": 0.05, "delta": 0.025, "p_star": 0.20,
+RUNNING = {"sigma": 0.20, "mu": 0.10, "r": 0.05, "delta": 0.025, "p_star": 0.20,
            "jumps": True, "earnings": True}
 
 

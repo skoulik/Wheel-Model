@@ -140,7 +140,7 @@ class Params:
     cadence: float = None      # T >= tau_p; None -> T = tau_p
     r: float = 0.05
     gamma_p: float = 0.20      # put margin fraction, matching model.Config
-    mu: float = 0.07           # TOTAL expected return; price drifts at mu - delta
+    mu: float = 0.10           # TOTAL expected return; price drifts at mu - delta
     sigma: float = 0.20
     delta: float = 0.0         # gross dividend yield
     withhold: float = 0.15     # withholding tax fraction on dividends
@@ -1500,7 +1500,7 @@ def _sweep_row(P):
 def dividend_sweep(args):
     """Carry-vs-recovery trade-off: sweep the gross yield at fixed total return.
 
-    The 'alt' row holds the PRICE drift at 7% instead (total return 9.5%) --
+    The 'alt' row holds the PRICE drift at 10% instead (total return 12.5%) --
     the convention we argue against, included as a sensitivity check.
     """
     print("\n" + "=" * 72)
@@ -1508,8 +1508,8 @@ def dividend_sweep(args):
     print("=" * 72)
     print("     delta     nu   mean I   cap(mkt)  cap(cost)   prem/T   div/T"
           "   excess/yr")
-    rows = [("0.0%", 0.07, 0.000), ("1.0%", 0.07, 0.010), ("2.5%", 0.07, 0.025),
-            ("4.0%", 0.07, 0.040), ("6.0%", 0.07, 0.060), ("alt 2.5%", 0.095, 0.025)]
+    rows = [("0.0%", 0.10, 0.000), ("1.0%", 0.10, 0.010), ("2.5%", 0.10, 0.025),
+            ("4.0%", 0.10, 0.040), ("6.0%", 0.10, 0.060), ("alt 2.5%", 0.125, 0.025)]
     params = [Params(years=30.0, paths=args.paths or 200, seed=args.seed,
                      mu=mu, delta=delta) for _, mu, delta in rows]
     for (label, mu, delta), P, r in zip(rows, params, pmap(_sweep_row, params)):
@@ -2546,7 +2546,7 @@ def magnitudes(args):
     for proc, kw in MAG_PROCESSES:
         for regime, ps in (("Standard", 0.20), ("Conservative", 0.10)):
             for years, spread in ((30.0, 0.0), (30.0, 0.01), (10.0, 0.0), (5.0, 0.0)):
-                for drift, mu in (("real", 0.07), ("twin", 0.05)):
+                for drift, mu in (("real", 0.10), ("twin", 0.05)):
                     cases.append((proc, regime, years, spread, drift, Params(
                         p_star=ps, delta=0.025, mu=mu, years=years, paths=paths,
                         seed=args.seed + MAG_HORIZON_SEED[years], iv_spread=spread,
@@ -2753,10 +2753,10 @@ def main():
         P = Params(
             years=10.0, paths=args.paths or 300, seed=args.seed,
             regimes=[
-                Regime(0.00, 0.07, 0.20),
+                Regime(0.00, 0.10, 0.20),
                 Regime(2.00, log(0.7) / 0.25, 0.35),
                 Regime(2.25, 0.00, 0.20),
-                Regime(5.25, 0.07, 0.20),
+                Regime(5.25, 0.10, 0.20),
             ],
         )
         agg = simulate(P)

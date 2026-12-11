@@ -94,41 +94,43 @@ def compute(cfg=None, measure="P", horizon=30.0, ctx=None, **kw):
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "beta_up": (0.828, 0.0005),     # section 09: "0.83", and "0.828" beside Conservative
+        "beta_up": (0.762, 0.0005),     # section 09: "0.83", and "0.828" beside Conservative
         "beta_dn": (1.000, 0.001),      # "exactly one on the way down"
-        "delta_dn20": (1.070, 0.005),   # "1.07" after a 20% fall
-        "held_dn20": (0.983, 0.005),    # "0.98 of the capital, the part of it in shares"
-        "delta_flat": (0.932, 0.0005),  # "the 0.932 ... at thirty years"
-        "delta_up20": (0.607, 0.005),   # "0.61 after a 20% rise"
+        "delta_dn20": (1.098, 0.005),   # "1.07" after a 20% fall
+        "held_dn20": (0.976, 0.005),    # "0.98 of the capital, the part of it in shares"
+        "delta_flat": (0.908, 0.0005),  # "the 0.932 ... at thirty years"
+        "delta_up20": (0.494, 0.005),   # "0.61 after a 20% rise"
         "put_dn20": (1.000, 0.002),     # the put is the whole of the excess
         "put_up20": (0.000, 0.002),     # and contributes nothing on the way up
     }, note="Standard regime, 30y census"),
     Case("--horizon 5", {
-        "delta_flat": (0.8740, 0.0005),  # "0.874 ... at five", the young book fig:book-exposure adds
-        "delta_dn20": (1.144, 0.005),   # "1.14 after a 20% fall against 1.07"
+        "delta_flat": (0.8601, 0.0005),  # "0.874 ... at five", the young book fig:book-exposure adds
+        "delta_dn20": (1.164, 0.005),   # "1.14 after a 20% fall against 1.07"
     }, note="the five-year book, the figure's second pair of curves"),
     Case("--p-star 0.10", {
-        "beta_up": (0.823, 0.0005),     # "0.828 to 0.823": the strike dial barely moves it
+        "beta_up": (0.756, 0.0005),     # "0.828 to 0.823": the strike dial barely moves it
         "beta_dn": (1.000, 0.001),
     }, note="Conservative: the dial barely moves the asymmetry"),
     # n is the lever that does move it, and it is section 07's grid tax again:
     # a call period four times the put period gives the stock four times as
     # long to run away from a strike frozen at the start of it.
     Case("--n 1", {
-        "beta_up": (0.927, 0.005),      # "0.93 when calls run on the put clock"
-        "beta_gap": (0.073, 0.005),
+        "beta_up": (0.896, 0.005),      # "0.93 when calls run on the put clock"
+        "beta_gap": (0.104, 0.005),
     }, note="calls on the put clock"),
     Case("--n 13", {
-        "beta_up": (0.682, 0.005),      # "0.68 at quarterly calls"
-        "beta_gap": (0.318, 0.005),
+        "beta_up": (0.580, 0.005),      # "0.68 at quarterly calls"
+        "beta_gap": (0.420, 0.005),
     }, note="quarterly calls against weekly puts"),
     # Higher volatility REDUCES the asymmetry: lots run deeper, so their frozen
     # calls sit further out of the money and give away less of the recovery.
     Case("--sigma 0.30", {
-        "beta_up": (0.870, 0.005),
-        "beta_gap": (0.131, 0.005),
+        "beta_up": (0.835, 0.005),
+        "beta_gap": (0.165, 0.005),
     }, note="sigma = 30%, where the asymmetry shrinks"),
 ]
 

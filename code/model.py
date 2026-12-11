@@ -247,7 +247,7 @@ class Config:
     n: int = 4                 # tau_c = n * tau_p = 4 weeks, the "monthly" call
     cadence: float = None      # T >= tau_p; None -> T = tau_p
     r: float = 0.05
-    mu: float = 0.07           # TOTAL expected return; price drifts at mu - delta
+    mu: float = 0.10           # TOTAL expected return; price drifts at mu - delta
     sigma: float = 0.20        # realized volatility
     delta: float = 0.025       # gross dividend yield
     withhold: float = 0.15

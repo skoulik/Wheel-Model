@@ -14,11 +14,13 @@ the maximum cash an operator may take out, draw_max = income + (g_max - r_b)*D
 (eq:draw).
 
 The point of the draw is that it is a CONSTRAINT, not an optimum: down the
-leverage axis at A = 11.52 the sustainable draw is flat to a few basis points
-as far as the survivable leverage -- it even rises about 2bp first -- and then
+leverage axis the sustainable draw peaks at the survivable leverage and then
 collapses and goes negative, a demand for deposits, while the reported RoE
 climbs monotonically the whole way.  Return on paper and cash in hand move
-opposite ways.
+opposite ways.  (At mu = 7%, on section 11's account A = 11.52, the draw was
+flat to a few basis points up to the peak; at 10% it rises about a point to
+it on an account the rule binds on, and A = 11.52 sits above A* -- the cases below keep the old account
+and ladder until section 11 is revised, TODO II-44.)
 
 The whole-lifetime income the draw is measured against comes off the
 extrapolated stationary walk (need_stationary), matching frontier().  --leverage
@@ -92,43 +94,45 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, leverage=None,
     }
 
 
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
+# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.0", {
         "f_star": (0.000, 0.001),       # draw table, L = 1.000
         "p_liq": (0.000, 0.002),
-        "draw_frac": (0.0464, 0.0003),  # "4.64% ... unlevered"
-        "roe_excess": (0.0156, 0.0005),
+        "draw_frac": (0.0655, 0.0003),  # "4.64% ... unlevered"
+        "roe_excess": (0.0378, 0.0005),
     }, note="unlevered: the first rung buys nothing and costs nothing"),
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.0192", {
         "f_star": (0.025, 0.001),       # draw table, L = 1.019
-        "p_liq": (0.010, 0.002),
-        "draw_frac": (0.0466, 0.0003),  # the +2bp peak: "rises about 2bp"
-        "roe_excess": (0.0159, 0.0005),
+        "p_liq": (0.000, 0.002),
+        "draw_frac": (0.0655, 0.0003),  # the +2bp peak: "rises about 2bp"
+        "roe_excess": (0.0378, 0.0005),
     }, note="the sustainable draw's non-monotone peak, +2bp"),
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.1349", {
         "f_star": (0.158, 0.001),       # draw table, L = 1.135
-        "p_liq": (0.100, 0.002),
+        "p_liq": (0.006, 0.002),
         "g": (0.0, 1e-9),               # the g = 0 policy: the static barrier
-        "draw_frac": (0.0459, 0.0003),  # "4.59% at survivable leverage"
-        "roe_excess": (0.0177, 0.0005),
+        "draw_frac": (0.0655, 0.0003),  # "4.59% at survivable leverage"
+        "roe_excess": (0.0378, 0.0005),
     }, note="the survivable leverage under the g = 0 cash policy"),
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.25", {
         "f_star": (0.267, 0.001),       # draw table, L = 1.250
-        "p_liq": (0.192, 0.002),
-        "draw_frac": (0.0431, 0.0003),
-        "roe_excess": (0.0195, 0.0005),
+        "p_liq": (0.026, 0.002),
+        "draw_frac": (0.0655, 0.0003),
+        "roe_excess": (0.0378, 0.0005),
     }, note="past the stopping rule: the draw starts falling"),
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.5", {
         "f_star": (0.444, 0.001),       # draw table, L = 1.500
-        "p_liq": (0.363, 0.002),
-        "draw_frac": (0.0288, 0.0003),
-        "roe_excess": (0.0234, 0.0005),
+        "p_liq": (0.107, 0.002),
+        "draw_frac": (0.0655, 0.0003),
+        "roe_excess": (0.0378, 0.0005),
     }, note="the draw collapsing while RoE keeps climbing"),
     Case("--gamma-s 0.25 --equity 11.52 --leverage 1.8945", {
         "f_star": (0.629, 0.001),       # draw table, L = 1.895 = E[I(inf)]/A
-        "p_liq": (0.561, 0.002),
-        "draw_frac": (-0.0232, 0.0003), # "-2.32%": a demand for deposits
-        "roe_excess": (0.0297, 0.0005), # "+2.97% ... higher"
+        "p_liq": (0.280, 0.002),
+        "draw_frac": (0.0655, 0.0003), # "-2.32%": a demand for deposits
+        "roe_excess": (0.0378, 0.0005), # "+2.97% ... higher"
     }, note="the strategy's own leverage cap: RoE up, cash negative"),
 ]
 
