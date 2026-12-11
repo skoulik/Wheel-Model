@@ -155,6 +155,7 @@ Draws [fig:survival-curve](#fig:survival-curve): `python code/examples/holding_t
 |---|---|
 | `python code/examples/holding_time.py` | tax = 0.0323, ratio = 2.09, x0 = 0.0155, b = 0.279, overshoot = 0.682, theta = 0.076, far = 0.602, near = 0.739, tax_charged = 0.0378, ratio_charged = 2.44, entry_share = 29.0%, q_Ex0 = 0.420, naive = 2.38, columns = 0.58  0.43  0.36  0.24  0.15  0.09  0.04  0.02  0.01, haz = 0.423  0.250  0.078, cc_age = 160.8361  0.0256  0.0000, over_measured = 0.682, closed_mean = 0.29, closed_median = 2, depth_cols = 0.05  0.07  0.09  0.13  0.20  0.28  0.43  0.56  0.72, median = 2, EW = 0.97, EW_siegmund = 0.87, EW_far = 0.89, EW_near = 1.03, prem = 0.0359, exitcost = 0.0400, prem_float = 0.00014, call_leg_net = -0.0039 |
 | `python code/examples/holding_time.py --measure Q` | EW = 9.01 |
+| `python code/examples/holding_time.py --mu 0.13` | EW = 0.64, median = 2 |
 
 ### `holding_trapped.py` {#repro:holding-trapped}
 
@@ -163,8 +164,8 @@ Backs [eq:trapped](#eq:trapped), [eq:trapped-zero](#eq:trapped-zero).
 | command | the article's figures |
 |---|---|
 | `python code/examples/holding_trapped.py` | count_ok = True, trapped = 0.0000, trapped_cf = 0.0000, growth = 0.000, zero = 0.0000 |
-| `python code/examples/holding_trapped.py --sigma 0.40` | nu = -0.0050, count_ok = False, trapped = 0.0090, trapped_cf = 0.0060, shortfall = 34.0%, lam = 10.40, growth = 0.094, zero = 0.0049, theta = 0.003, zero_cf = 0.0040, zero_shortfall = 17.6% |
-| `python code/examples/holding_trapped.py --sigma 0.40 --tau-p 0.07692 --n 1` | nu = -0.0050, trapped = 0.0115, lam = 2.60, growth = 0.030 |
+| `python code/examples/holding_trapped.py --sigma 0.50` | nu = -0.0500, count_ok = False, trapped = 0.0505, trapped_cf = 0.0466, shortfall = 7.8%, lam = 10.40, growth = 0.526, zero = 0.0386, theta = 0.028, zero_cf = 0.0318, zero_shortfall = 17.6% |
+| `python code/examples/holding_trapped.py --sigma 0.50 --tau-p 0.07692 --n 1` | nu = -0.0500, trapped = 0.0636, lam = 2.60, growth = 0.165 |
 | `python code/examples/holding_trapped.py --tau-p 0.0833333` | lam = 2.40, count_ok = True, nu = 0.0550 |
 
 ## The Inventory

@@ -925,7 +925,7 @@ def main():
               "article's sharpest comparison)")
     else:
         FAILURES.append("measure disagreement on capital stability")
-    hi_vol = Config(sigma=0.40)
+    hi_vol = Config(sigma=0.50)
     # The trapped fraction, three ways.  This block replaced a check that
     # integrated eq:trapped's own integrand against the entry density and
     # called the agreement a cross-check: it tested the truncated-normal
@@ -934,15 +934,15 @@ def main():
     #
     # First, the closed form against the walk it is an approximation of.  The
     # gap is not noise and is not allowed to drift: BETA is a b -> infinity
-    # constant applied at b = 0.28 of a step, and it reads low -- by 8% at
-    # mu = 7%, and by 34% at mu = 10%, where sigma = 40% sits just past the
-    # lots' boundary (38.7%) and only 0.9% of lots are trapped.
+    # constant applied at b = 0.28 of a step, and it reads low by 8%.  (The
+    # example was sigma = 40% at mu = 7%; at 10% that sits just past the lots'
+    # boundary, 38.7%, so section 07 moved it to 50%.)
     walk = trapped_fraction_walk(hi_vol, "P")
     cf = trapped_fraction(hi_vol, "P")
     check("trapped fraction: the walk itself (section 07 quotes this)",
-          walk["trapped"], 0.00902, 5e-5)
+          walk["trapped"], 0.05055, 5e-5)
     check("  ...and eq:trapped's closed form runs this far below it",
-          1 - cf / walk["trapped"], 0.340, 0.004)
+          1 - cf / walk["trapped"], 0.078, 0.004)
     check("  the walk's own [lower, upper] bracket has closed",
           walk["bracket"], 0.0, 2e-6)
     # Second, the zero-depth end, where the answer is published rather than

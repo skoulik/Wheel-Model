@@ -284,40 +284,40 @@ def _draw_survival(fig, ax, cfg=None, measure="P", ctx=None, **kw):
 FIGURES = [Figure("survival-curve", _draw_survival)]
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
+# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44).  Section 07's
+# quotes are revised; prem, exitcost and prem_float quote section 09, which is not yet.
 CASES = [
     Case("", {
         "tax": (0.0323, 0.0005),        # section 07: "0.5826 x 0.20 x sqrt(1/13)"
         "ratio": (2.09, 0.05),          # what beta alone would say
         "x0": (0.0155, 0.0005),
         "b": (0.279, 0.002),            # "0.28 of one period's step"
-        "overshoot": (0.682, 0.005),    # "the grid charges 0.667"
-        "theta": (0.076, 0.001),        # "theta = nu*sqrt(tau_c)/sigma = 0.035"
-        "far": (0.602, 0.002),          # "beta + theta/4 = 0.591"
-        "near": (0.739, 0.002),         # "e^(beta*theta)/sqrt(2) = 0.722"
+        "overshoot": (0.682, 0.005),    # "the grid charges 0.682"
+        "theta": (0.076, 0.001),        # "theta = nu*sqrt(tau_c)/sigma = 0.076"
+        "far": (0.602, 0.002),          # "beta + theta/4 = 0.602"
+        "near": (0.739, 0.002),         # "e^(beta*theta)/sqrt(2) = 0.739"
         "tax_charged": (0.0378, 0.0005),
         "ratio_charged": (2.44, 0.03),  # "2.4 times the typical entry depth"
         "entry_share": (0.290, 0.01),   # "29% entry, 71% grid"
-        "q_Ex0": (0.420, 0.005),        # "a 40% chance of leaving on its first call"
-        "naive": (2.38, 0.02),          # "would have said ten weeks" (x4 wk)
+        "q_Ex0": (0.420, 0.005),        # "a 42% chance of leaving on its first call"
+        "naive": (2.38, 0.02),          # "would have said ... under ten weeks" (x4 wk)
         "columns": ([0.58, 0.43, 0.36, 0.24, 0.15, 0.09, 0.04, 0.02, 0.01], 0.005),
-        # "0.41 on the first call, 0.23 on the second, 0.07 by the eighth"
+        # "0.42 on the first call, 0.25 on the second, 0.08 by the eighth"
         "haz": ([0.423, 0.250, 0.078], 0.002),
-        # "160 basis points ... about a hundredth of one ... below a millionth"
+        # "161 basis points ... about a fortieth of one ... below a millionth"
         "cc_age": ([160.836, 0.0256, 0.0000], 0.002),
-        # "the same 0.667 steps", measured -- against 0.667 inferred through Wald
+        # "the same 0.682 steps", measured -- against 0.682 inferred through Wald
         "over_measured": (0.682, 0.005),
-        # "the mean holding time is 0.30 years against the true 2.10"
+        # "the mean holding time is 0.29 years against the true 0.97"
         "closed_mean": (0.29, 0.01),
         # "eight weeks either way" -- 2 call periods, as the true median
         "closed_median": (2, 0),
         "depth_cols": ([0.05, 0.07, 0.09, 0.13, 0.20, 0.28, 0.43, 0.56, 0.72], 0.005),
         "median": (2, 0),               # "a median of eight weeks"
         "EW": (0.97, 0.02),             # eq:holding
-        "EW_siegmund": (0.9, 0.05),     # eq:holding-siegmund, "9% below"
-        # The bracket: both ends are published constants and the exact 2.10
-        # sits between them, which is what section 07 quotes instead of "9%".
+        "EW_siegmund": (0.87, 0.005),   # eq:holding-siegmund, "10% below"
+        # The bracket: both ends are published constants and the exact 0.97
+        # sits between them, which is what section 07 quotes instead of "10%".
         "EW_far": (0.89, 0.02),
         "EW_near": (1.03, 0.02),
         "prem": (0.0359, 0.001),        # section 09: "a lot collects 3.73% ... in call premiums"
@@ -330,6 +330,10 @@ CASES = [
     Case("--measure Q", {
         "EW": (9.0, 1.0),               # "E[W] ~ 9 years" -- a round figure on
     }, note="under the market's pricing drift"),   # purpose, see the section
+    Case("--mu 0.13", {
+        "EW": (0.64, 0.005),            # "at the twentieth century's mu ~ 13% the mean
+        "median": (2, 0),               #  is 0.64 years"; the median does not move
+    }, note="the twentieth century's equity premium"),
 ]
 
 
