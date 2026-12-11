@@ -47,31 +47,29 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "nu": nu,
         "jostle": jostle,
         "drift_step": drift_step,
-        # a ratio the section displays as one ("a factor of twenty-nine");
+        # a ratio the section displays as one ("a factor of thirteen");
         # guarded so the vanishing-nu case prints inf rather than dividing by ~0.
         "ratio": jostle / drift_step if abs(drift_step) > 1e-12 else float("inf"),
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
         "m": (0.075, 0.0005),           # section 05: "delta = 2.5%, so m = 7.5%"
-        "nu": (0.055, 0.0005),          # section 06: "nu = 7% - 2.5% - 2% = 2.5%"
+        "nu": (0.055, 0.0005),          # section 06: "nu = 10% - 2.5% - 2% = 5.5%"
         # Tolerances here are tighter than the article's own rounding on
         # purpose: these two set the scale of everything downstream, and the
         # checks they replaced in verify_examples.py pinned them to 1e-5.
         "jostle": (0.05547, 0.00002),   # "0.2 x sqrt(1/13) = 0.055"
-        "drift_step": (0.004231, 0.000002),  # "0.025 / 13 = 0.0019"
-        "ratio": (13.1, 1.0),           # "Noise beats drift by a factor of 29"
+        "drift_step": (0.004231, 0.000002),  # "0.055 / 13 = 0.0042"
+        "ratio": (13.1, 1.0),           # "noise beats drift by a factor of thirteen"
     }, note="Standard regime, real world"),
     Case("--measure Q", {
         "m": (0.025, 0.0005),           # m = r - delta = 5% - 2.5%
         "nu": (0.005, 0.0005),          # "the same formula gives nu = ... = 0.5%"
     }, note="under the market's pricing drift"),
     Case("--sigma 0.3872983", {
-        "nu": (0.0, 1e-6),              # "sigma = 30% would cut nu ... to zero" at mu = 7%
+        "nu": (0.0, 1e-6),              # "sigma ~ 39% would cut nu ... to zero"
     }, note="the volatility at which nu vanishes, sqrt(2(mu - delta))"),
     Case("--n 13", {
         # section 06 sets the four-week jostle against a quarterly one to show

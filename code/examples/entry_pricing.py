@@ -199,8 +199,6 @@ FIGURES = [Figure("early-exercise-call", _draw_early_exercise)]
 # The structural fields -- parity, screen_check, and delta_fd against
 # delta_put -- are asserted in EVERY case, because they are what makes the
 # off-default cases evidence rather than decoration.
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44).  Section 05's
-# quotes are revised; nu_log's section 06 quote still reads mu = 7%.
 CASES = [
     Case("", {
         "m": (0.075, 1e-9),              # mu - delta, the real world
@@ -229,7 +227,7 @@ CASES = [
     }, note="Standard regime, the article's parameters"),
     Case("--measure Q", {
         "m": (0.025, 1e-9),              # r - delta, the pricing drift
-        "nu_log": (0.005, 1e-9),         # section 06's "five times smaller"
+        "nu_log": (0.005, 1e-9),         # section 06's "eleven times smaller"
         "k": (0.9770, 0.0005),
         "n_md2": (0.2000, 1e-4),         # strike and price in the same world:
         "delta_put": (0.192234, 1e-6),   #   N(-d2) comes back to p* exactly
