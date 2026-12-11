@@ -684,6 +684,23 @@ day, each figure as the article's μ − r (log growth plus σ²/2, less the bil
 temporary-components walk is keyed by it), the checks, the figures and the prose —
 a plan to agree first — with the 20th century's ≈ 8 shown where a result turns on μ − r.
 
+**The model step is done** (`99bf3bc`, 2026-12-11): constants, caches, checks, appendix and
+figures at μ = 10%, every check passing; the prose lags, flagged above each moved `CASES` list.
+Where the prose must change its argument and not only its figures:
+- §07: the mean holding time is 0.97 y under both volatility models, so the bracket goes; the
+  trapped example at σ = 40% sits just past the moved boundary (38.7%), with 0.9% trapped and
+  the closed form 34% low, and wants a higher σ.
+- §09: cash on cost basis no longer falls through zero (+1.36% at thirty years); the wheel
+  trails the same capital in the stock by 0.36 points, and break-even is about 0.6 vol points;
+  the dividend sweep's 6% yielder is no longer past the count boundary.
+- §10: at g = r_b the account now survives (ν 5.5% against 5%); the σ = 28% example sits
+  inside the temporary components' capital boundary (30.7%).
+- §11: the account at the 30-year capital (8.23) exceeds A* (6.81) and never fills; the draw
+  peaks at the survivable leverage instead of staying flat; there the barrier is a 57% drawdown,
+  8.9% likely within thirty years. Its constrained recount, and the scenarios that feed only
+  prose, are still to run.
+- §15: x\* sits 69% below the strike.
+
 ## Part III — Many assets
 
 Neither file exists. This is Stage 3 of the restructure and the largest single block of
