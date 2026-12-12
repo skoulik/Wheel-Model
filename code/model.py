@@ -3470,28 +3470,33 @@ def max_leverage(C, measure, eps, gamma_s=None, g=0.0):
 # probability):
 #
 #  * UNIFORM THINNING.  The constrained steady state is taken to be the
-#    unconstrained stationary one scaled by lambda_eff/lambda.  Measured
-#    against a simulated control over the same sixty years, the count, the
-#    income and the implied E[W] all survive it to under 1%, so the income and
-#    RoE figures below rest on solid ground.  What bends is the composition,
-#    and only once the account is saturated: mean depth +5%, the deepest bin
-#    +3.8 points.  A blocked book is DEEPER than a thinned one, not shallower
-#    as the design discussion guessed, because the arrivals blocking refuses
-#    are the newest ones and a new lot is a shallow lot.
+#    unconstrained stationary one scaled by lambda_eff/lambda.  Measured on an
+#    account that blocks but cannot be sold out (a sold-out path would leave one
+#    side of the comparison), against a simulated control over the same sixty
+#    years, the count, the income and the implied E[W] all survive it to about
+#    2%, so the income and RoE figures below rest on solid ground.  What bends
+#    is the composition, once the account starts refusing: mean depth +4%, the
+#    deepest bin +1.6 points.  A blocked book is DEEPER than a thinned one, not
+#    shallower as the design discussion guessed, because the arrivals blocking
+#    refuses are the newest ones and a new lot is a shallow lot.
+#
+#    Thinning is a statement about AVERAGES, and so is A*.  One name's book
+#    piles up as the price falls, so an account above A* by the averages still
+#    meets its capacity: at the running example the model's 30y capital (8.23,
+#    above A* = 6.81) is refused a put on 98.5% of simulated paths.
 #
 #    What is NOT a few per cent is the throughput, if the operator follows the
 #    cash policy these formulas assume.  A/A* is a statement about an account
 #    whose size is constant in SHARES; g = 0 holds the debit constant in
 #    DOLLARS, and a dollar-constant account shrinks against a compounding
-#    price.  Simulated, that halves the throughput -- 32% against the 60% this
-#    block reports at A = 11.52.  The frontier is the arithmetic of a
-#    stationary account; staying stationary costs a draw of about
-#    r + econ_excess - m, which is roughly half the "maximum sustainable"
-#    figure max_sustainable_draw reports.
+#    price.  Simulated on the 30y account, it sells one put in four once it
+#    starts refusing, against two in three under the draw that keeps the
+#    model's account stationary, r + econ_excess - m -- a fifth of the "maximum
+#    sustainable" figure max_sustainable_draw reports.
 #  * THE PUT COLLATERAL IS LEFT OUT of capacity, of the barrier and of the
 #    financing ledger alike -- one exclusion, applied uniformly.  Capacity is
 #    a statement about shares.  The collateral against the one open put is
-#    gamma_p*k* ~ 0.196, which is 1.5% of a saturated running example's
+#    gamma_p*k* ~ 0.196, which is 1.9% of a saturated running example's
 #    capacity, and the price of carrying it through three formulas is worse
 #    than the price of naming it once.  Its interest goes with it, out of the
 #    income and out of the P&L; the premiums' float stays, being the shares'
@@ -3706,7 +3711,7 @@ def frontier(C, measure, far, econ, A_30, eps=0.10):
 # running example's
 #
 # A* = E[I(inf)]/L_max is the equity a wheel needs, and every number in the
-# block above is that quantity at ONE stock, sigma = 20% and mu = 7%.  This
+# block above is that quantity at ONE stock, sigma = 20% and mu = 10%.  This
 # is the only place the article asks how much of it belongs to the stock and
 # how much to the strategy, and the answer sorts the parameters into two
 # kinds that behave nothing alike.
@@ -3717,24 +3722,24 @@ def frontier(C, measure, far, econ, A_30, eps=0.10):
 # in the call length n.  Selling puts twice as often needs twice the equity,
 # which is what anyone would guess before computing anything.
 #
-# The two an operator only ESTIMATES are not benign.  A* runs 7.97 / 19.23 /
-# 49.0 / >126 across sigma = 15 / 20 / 25 / 28% and diverges at 30%, where
+# The two an operator only ESTIMATES are not benign.  A* runs 3.31 / 6.81 /
+# 13.41 / 26.58 across sigma = 15 / 20 / 25 / 30% and diverges at 38.7%, where
 # nu = 0 and lots stop returning at all; the elasticity d ln A*/d ln sigma is
-# about 4.2 at the running example, so a 1% relative error in the volatility
-# estimate is a 4% error in the equity required, and it is unbounded as the
-# boundary is approached.  Along mu it is 3.74 at 13% against 19.23 at 7%,
-# with no stationary state at all at 4%.  Two stocks a practitioner would
-# describe the same way -- "a quality name around 20 vol" -- differ by 2.5x
-# in the equity their wheels need if one of them is actually at 25.
+# about 2.8 at the running example, so a 1% relative error in the volatility
+# estimate is a 2.8% error in the equity required, and it is unbounded as the
+# boundary is approached.  Along mu it is 19.23 at 7%, 6.81 at 10% and 3.74
+# at 13%, with no stationary state at all at 4%.  Two stocks a practitioner
+# would describe the same way -- "a quality name around 20 vol" -- differ by
+# 2x in the equity their wheels need if one of them is actually at 25.
 #
 # Both terms of A* = E[I(inf)]/L_max move the same way, which is why the
 # effect compounds: survivable leverage collapses toward 1 exactly where the
 # inventory demand explodes, so the equity discount the broker's permission
-# buys -- 12% at the running example -- is 35% at sigma = 15% and 0.4% at
-# sigma = 25%.  Leverage stops helping precisely where capital is scarcest.
+# buys -- 32% at the running example -- is 50% at sigma = 15% and 14% at
+# sigma = 25%.  Leverage helps least precisely where capital is scarcest.
 #
 # Two things this sweep deliberately does not report.  Income and RoE:
-# above sigma = 21.2% the capital integral diverges (m > sigma^2 fails) while
+# above sigma = 27.4% the capital integral diverges (m > sigma^2 fails) while
 # the lot count is still perfectly stationary, so every column here is
 # count-based and the divergence is flagged instead of being quietly
 # integrated.  And the Q-world: mu does not enter it, so half the sweep would

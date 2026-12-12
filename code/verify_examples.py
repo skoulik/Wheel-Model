@@ -236,7 +236,7 @@ def _check_moving_volatility():
     # Section 06: "halving either spacing moves nothing the sections that follow quote"
     # (decision 2's fallback, measured 2026-11-23).  Each figure is held to one unit of the
     # last digit Part II quotes its constant-sigma twin to: lots to 0.01 (section 11's
-    # 11.52), shares, deltas and betas to 0.001, the excess to 0.1bp.
+    # 8.23), shares, deltas and betas to 0.001, the excess to 0.1bp.
     for name, flag, half in (("h_slow", "--hs", Config(vol="fitted", vol_hs=0.05)),
                              ("h_fast", "--hf", Config(vol="fitted", vol_hf=0.05))):
         if not (have(fit) and have(half)):
@@ -1595,6 +1595,16 @@ def main():
     A_bind = 0.6 * A_star
     check("the stopping rule implementing a 10% tolerance",
           survival_utilization(G25, "P", 0.10), 0.25 * L_max, 1e-15)
+    # Most of the eventual risk arrives within a career, so a career's tolerance buys
+    # little: the leverage carrying 10% over thirty years, against 1.4807 for ever.
+    lo_L, hi_L = 1.0, 1.0 / G25.gamma_s
+    for _ in range(80):
+        mid_L = 0.5 * (lo_L + hi_L)
+        if liquidation_prob(G25, "P", L=mid_L, horizon=30.0) < 0.10:
+            lo_L = mid_L
+        else:
+            hi_L = mid_L
+    check("sec11: 10% over thirty years permits 1.51 times", lo_L, 1.51, 0.005)
 
     # The transient inverse.  Both entry points must agree exactly, since a
     # capacity of frac*E[I(inf)] lots IS a fraction frac of the stationary
@@ -1703,6 +1713,18 @@ def main():
           drift["draw"], -0.402, 0.001)
     check("...while its excess return on equity reads higher, not lower",
           drift["roe_excess"], 0.1065, 0.0005)
+    # Where the ladder turns negative, and the largest account that settles past it:
+    # "a little past twice the equity", "only an account below about 4.6 share prices".
+    lo_L, hi_L = L_max, 1.0 / G25.gamma_s - 1e-6
+    for _ in range(80):
+        mid_L = 0.5 * (lo_L + hi_L)
+        if saturation(G25, "P", far_p, 0.10, equity=I_inf / mid_L * (1 - 1e-9),
+                      L_max=mid_L, econ=f)["draw"] > 0:
+            lo_L = mid_L
+        else:
+            hi_L = mid_L
+    check("sec11: the draw crosses zero a little past twice the equity", lo_L, 2.19, 0.005)
+    check("...which an account settles at below 4.6 share prices", I_inf / lo_L, 4.6, 0.05)
 
     # II-14's constrained no-arbitrage identity, in its analytic half.  Under
     # the pricing measure a blocked, levered wheel must still earn r on equity
@@ -1787,6 +1809,7 @@ def main():
     # the running example (1.13 at mu = 7%) -- buys half again as much discount.
     quiet = model._sweep_cell(Config(sigma=0.15), "P", A_star, 0.25, 0.10)
     check("A* at sigma = 15%", quiet["A*"], 3.31, 0.02)
+    check("...E[W] there", quiet["E[W]"], 0.64, 0.005)
     check("...where survivable leverage is much higher", quiet["L_max"],
           1.9983, 0.001)
     check("...and the equity discount leverage buys, against 32% at sigma=20%",
@@ -1798,8 +1821,8 @@ def main():
     # correctly, which is a different failure mode and the one an article has.
     #
     # What is deliberately absent: every simulated figure section 11 quotes --
-    # the ratchet's 3.59% against 0.97%, the four cash policies, the census
-    # depths, the thinning table, realized leverage of 0.744 -- comes from
+    # the ratchet's 20.9% against 6.4%, the four cash policies, the census
+    # depths, the thinning table, realized leverage of 0.88 -- comes from
     # `wheel_sim.py --scenario constrained --paths 16000`, which costs minutes
     # rather than seconds.  The small seeded run below pins the same machinery
     # at a configuration this file can afford; the section's figures are the
@@ -1950,6 +1973,7 @@ def main():
     check("...what an account sized for the running example still runs there",
           edge["throughput"], 0.369, 0.005)
     check("sec10: A* at sigma = 30%, past the capital boundary", past["A*"], 26.58, 0.05)
+    check("sec11: E[W] at sigma = 30%", past["E[W]"], 2.62, 0.005)
     check("...where the account sized for the running example runs a quarter of the wheel",
           past["throughput"], 0.256, 0.005)
     check("...and four times the running example's equity", past["A*"] / A_star, 3.9, 0.05)

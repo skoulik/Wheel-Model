@@ -327,12 +327,14 @@ Backs [eq:debit-growth](#eq:debit-growth), [eq:theta-eff](#eq:theta-eff), [eq:gm
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.0` | f_star = 0.0000, p_liq = 0.0%, draw_frac = 6.55%, roe_excess = +3.775% |
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.0192` | f_star = 0.0251, p_liq = 0.0%, draw_frac = 6.55%, roe_excess = +3.775% |
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.1349` | f_star = 0.1585, p_liq = 0.6%, g = 0.0000, draw_frac = 6.55%, roe_excess = +3.775% |
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.25` | f_star = 0.2667, p_liq = 2.6%, draw_frac = 6.55%, roe_excess = +3.775% |
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.5` | f_star = 0.4444, p_liq = 10.8%, draw_frac = 6.55%, roe_excess = +3.775% |
-| `python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.8945` | f_star = 0.6295, p_liq = 28.0%, draw_frac = 6.55%, roe_excess = +3.775% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 1.0` | f_star = 0.0000, p_liq = 0.0%, draw_frac = 7.48%, roe_excess = +4.315% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 1.1635` | f_star = 0.1874, p_liq = 1.0%, draw_frac = 8.33%, roe_excess = +5.021% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 1.4807` | f_star = 0.4329, p_liq = 10.0%, g = 0.0000, draw_frac = 8.68%, roe_excess = +6.390% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 1.75` | f_star = 0.5714, p_liq = 21.5%, draw_frac = 7.31%, roe_excess = +7.552% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 2.0` | f_star = 0.6667, p_liq = 32.8%, draw_frac = 4.15%, roe_excess = +8.631% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 2.5` | f_star = 0.8000, p_liq = 54.1%, draw_frac = -11.38%, roe_excess = +10.788% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 8.23` | L = 1.2246, draw_frac = 8.53% |
+| `python code/examples/account_cash.py --gamma-s 0.25 --equity 5.0 --leverage 4.0` | L = 2.0157, draw_frac = 3.87%, roe_excess = +8.698% |
 
 ### `account_leverage.py` {#repro:account-leverage}
 
@@ -358,5 +360,5 @@ Backs [eq:first-passage](#eq:first-passage), [eq:survive](#eq:survive), [eq:lmax
 | `python code/examples/account_survival.py --gamma-s 0.25 --eps 0.01` | L_max = 1.1635 |
 | `python code/examples/account_survival.py --gamma-s 0.15` | L_max = 1.5821 |
 | `python code/examples/account_survival.py --gamma-s 0.25 --measure Q` | theta = 0.2500, L_max = 1.0001 |
-| `python code/examples/account_survival.py --gamma-s 0.25 --measure Q --leverage 1.1349` | p_ever = 63.0955% |
+| `python code/examples/account_survival.py --gamma-s 0.25 --measure Q --leverage 1.4807` | p_ever = 81.1122% |
 

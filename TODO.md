@@ -695,16 +695,19 @@ Where the prose must change its argument and not only its figures:
   the dividend sweep's 6% yielder is no longer past the count boundary.
 - §10: at g = r_b the account now survives (ν 5.5% against 5%); the σ = 28% example sits
   inside the temporary components' capital boundary (30.7%).
-- §11: the account at the 30-year capital (8.23) exceeds A* (6.81) and never fills; the draw
-  peaks at the survivable leverage instead of staying flat; there the barrier is a 57% drawdown,
-  8.9% likely within thirty years. Its constrained recount, and the scenarios that feed only
-  prose, are still to run.
+- §11 (revised 2026-12-12): the account at the 30-year capital (8.23) exceeds A* (6.81) and
+  never fills on the averages, yet is refused a put on 98.5% of simulated paths; the draw ladder
+  is read by leverage alone (one ladder for every account the rule binds on) and turns negative
+  past L ≈ 2.19, so only accounts below 4.6 settle there; the ratchet is a factor of three, and
+  from an empty book the survivable rule is sold out on 14% of paths by thirty years. Two
+  choices of Sergei's: thinning and the census are measured on an added unlevered account of the
+  same size, since the levered one is sold out on 37% of paths by sixty years and a sold-out path
+  leaves only one side of the comparison (there it read −8.4% on inventory and a shallower book,
+  against +2.3% and 4% deeper unlevered); and the debt's tail sits at half the book
+  (`wheel_sim.DEBT_TAIL` 0.50), the old quarter having fallen inside the rule's third.
 - §15: x\* sits 69% below the strike.
-- Claims unsigned until §11 is revised: `11-constrained.md` on `para:inventory-approach-years`
-  (§08's renamed `ninety-years` anchor), on `para:capital-market-value` (§11 still quotes
-  11.52) and on `para:theta-moving-volatility` (θ_v is 2.08, h's spread 0.94–1.10). §11's account stays at §09's thirty-year capital, now 8.23 (plan question 2, A).
-- The quoted comments in `returns_*` and `account_*` example modules still read μ = 7% beside
-  current literals, under their lag notes: one mechanical pass when §11 is revised.
+- The quoted comments in the `returns_*` example modules still read μ = 7% beside current
+  literals, under their lag notes: one mechanical pass (the `account_*` ones went with §11).
 
 ## Part III — Many assets
 
@@ -734,8 +737,9 @@ are drafted rather than be discovered afterwards.
   premium, which is a single-name price and not an index one.
 - **The distributional claims the single-name analysis handed forward** (was #1). The article
   states that ±√I\* and e^(−I\*) belong to a diversified portfolio of independent wheels, not to
-  one name — on one name the inventory is nothing like Poisson (Var/Mean ≈ 4.8, P(I = 0) ≈ 14%
-  against Poisson's 0.9%). §12 is where that promise is redeemed.
+  one name — on one name the inventory is nothing like Poisson (at μ = 10%, over thirty years from
+  empty: Var/Mean ≈ 6.7, P(I = 0) ≈ 11% against Poisson's 0.2%; `wheel_sim.py --scenario base`,
+  2,000 paths). §12 is where that promise is redeemed.
 
   **§12 carries the figure, and §08 no longer sketches the shape in words** (Sergei,
   2026-09-18). §08's closing subsection used to assert the distribution — "heavily skewed,

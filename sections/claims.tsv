@@ -37,12 +37,15 @@
 10-stability.md	para:price-partly-comes-back	b513274442be	d2a6bbf294b1	2026-12-08
 10-stability.md	para:set-not-fitted	c45f2ec8dd20	8076d726b4a3	2026-12-04
 10-stability.md	para:smaller-book-moving-volatility	0b575ca2e168	a8c431ab8822	2026-12-12
+11-constrained.md	para:capital-market-value	ad0030c38175	9a72442977be	2026-12-12
 11-constrained.md	para:entry-depth-figures	81d5bf4ac46a	5b5f386d53b1	2026-12-11
+11-constrained.md	para:inventory-approach-years	56bdd18e5574	0736040fdf39	2026-12-12
+11-constrained.md	para:theta-moving-volatility	d20802d70d68	dca6c2852e52	2026-12-12
 96-volatility.md	eq:delta-return	9ab2156b13a8	d3c8f9e8b3b4	2026-11-24
 para:answers-entry	eq:x0-mean	b231b797af89	8faeaf09b38b	2026-10-22
 para:answers-entry	para:entry-shallower-than-intuition	b231b797af89	74911bc3e543	2026-10-22
-para:answers-finite-account	para:capacity-from-equity	d2d2ca13b464	1c88a5a88caf	2026-10-22
-para:answers-finite-account	para:margin-call-permission	d2d2ca13b464	a8e8db8e7cd9	2026-10-22
+para:answers-finite-account	para:capacity-from-equity	dd71ccd30a7c	e2878fc95b4b	2026-12-12
+para:answers-finite-account	para:margin-call-permission	dd71ccd30a7c	a8e8db8e7cd9	2026-12-12
 para:answers-holding	eq:holding	4c333fb8e783	fbfe85cdf373	2026-12-11
 para:answers-holding	para:holding-naive-against-mean	4c333fb8e783	c021e8421a98	2026-12-11
 para:answers-inventory	para:length-bias	19f47f70cfd0	07f84c0b3829	2026-10-22

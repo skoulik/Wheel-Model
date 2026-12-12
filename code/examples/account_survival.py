@@ -2,7 +2,7 @@
 
     python code/examples/account_survival.py --gamma-s 0.25
     python code/examples/account_survival.py --gamma-s 0.25 --eps 0.01
-    python code/examples/account_survival.py --gamma-s 0.25 --measure Q --leverage 1.1349
+    python code/examples/account_survival.py --gamma-s 0.25 --measure Q --leverage 1.4807
 
 Backs eq:first-passage, eq:survive and eq:lmax in section 11.  Closed form
 throughout -- the survival exponent theta = 2*nu/sigma^2 is the census tail
@@ -15,16 +15,17 @@ Three distinctions this module keeps sharp.
     both.  `p_horizons` is P(sold out by H) at 5/10/30/60/100 years
     (eq:first-passage); `p_ever` is P(sold out, ever) (eq:survive), the
     tolerance the leverage was solved under.  eps is a statement about
-    unbounded time, and the horizon row is what it costs over a career.
+    unbounded time, and the horizon row is how much of it arrives within a
+    career: at the running example nine tenths inside thirty years.
 
 *   The Q-WORLD matched pair.  Under the pricing measure the exponent falls
-    from theta = 1.25 to 0.25, so a leverage carrying a 10% real-world
+    from theta = 2.75 to 0.25, so a leverage carrying a 10% real-world
     liquidation risk carries far more: run --measure Q --leverage <the real
     L_max> to price the same book under the market's own drift.
 
-*   VERY SMALL probabilities are expected, not a bug.  P(sold out by 5y) at the
-    survivable leverage is ~0.001%, and the reflection term needs log N in a
-    tail where the ordinary normal CDF underflows to zero; model.py's
+*   VERY SMALL probabilities are expected, not a bug.  P(sold out by H) at a
+    low leverage or a short horizon can be far below 0.001%, and the reflection
+    term needs log N in a tail where the ordinary normal CDF underflows to zero; model.py's
     first_passage_prob switches to a Mills-ratio asymptotic around z = -7 and
     the fields stay finite at every argument.
 """
@@ -87,16 +88,14 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, leverage=None,
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("--gamma-s 0.25", {
-        "theta": (2.75, 0.005),         # "where theta = 1.25"
+        "theta": (2.75, 0.005),         # "where theta = 2.75"
         "L_max": (1.4807, 0.0005),      # L_max table, portfolio margin at eps=10%
-        "u_rule": (0.3702, 0.0010),     # "u* = gamma_s*L_max = 0.28"
-        "f_star": (0.433, 0.001),       # "f* = 0.158, an 84% drawdown"
-        "drawdown": (0.57, 0.005),      # "an 84% drawdown"
-        # the horizon row: "0.001%  0.11%  2.49%  5.68%  7.79%"
+        "u_rule": (0.3702, 0.0010),     # "u* = gamma_s*L_max = 0.37"
+        "f_star": (0.433, 0.001),       # "f* = 0.433, a 57% drawdown"
+        "drawdown": (0.57, 0.005),      # "a 57% drawdown"
+        # the horizon row: "1.69%  4.66%  8.87%  9.82%  9.98%"
         "p_horizons": ([0.01687, 0.0466, 0.0887, 0.0982, 0.0998], 0.0005),
         "p_ever": (0.10, 1e-4),         # the tolerance it was solved under
     }, note="portfolio margin at eps = 10%, the section's worked account"),
@@ -119,8 +118,8 @@ CASES = [
         "theta": (0.25, 0.005),         # "the tail exponent falls ... to theta = 0.25"
         "L_max": (1.00008, 0.0001),     # "L_max is 1.00008"
     }, note="the market's pricing drift permits no leverage at all"),
-    Case("--gamma-s 0.25 --measure Q --leverage 1.1349", {
-        "p_ever": (0.631, 0.002),       # "carries 63% under the pricing measure"
+    Case("--gamma-s 0.25 --measure Q --leverage 1.4807", {
+        "p_ever": (0.811, 0.002),       # "carries 81% under the pricing measure"
     }, note="the real-world L_max priced under the market's drift"),
 ]
 

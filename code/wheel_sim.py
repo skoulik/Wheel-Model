@@ -113,10 +113,13 @@ DEPTH_EDGES = [0.0, 0.02, 0.04, 0.07, 0.10, 0.15, 0.22, 0.35, float("inf")]
 KM_HORIZONS_M = [3, 6, 9, 12, 24, 36, 60, 120]
 DRAW_POLICIES = ("service", "retain", "income", "stationary")
 # The debt's tail, which is what orders the cash policies: a debit past this share
-# of the book's market value is about twice the survivable stopping rule's, so the
-# account is refused every put and holds a frozen book -- the static barrier's own
-# assumption -- and what the policy does to the debit there decides the rest.
-DEBT_TAIL = 0.25
+# of the book's market value is half again the survivable stopping rule's (a third,
+# 1 - 1/L_max at the running example) and well short of the barrier's three
+# quarters, so the account is refused every put and holds a frozen book -- the
+# static barrier's own assumption -- and what the policy does to the debit there
+# decides the rest.  Sergei, 2026-12-12 (a quarter until mu went to 10%, when it
+# fell inside the rule).
+DEBT_TAIL = 0.50
 
 # Path batches for the constrained scenario.  Fixed, and NOT derived from the
 # core count: each batch seeds its own generator, so the answer is the same
@@ -1721,8 +1724,9 @@ def report_constrained(P, agg, ctl, ref, name):
     thr_ps = 1 - agg.ps_blocked / max(1, agg.ps_sales)
     print(f"\n-- uniform thinning, tested against the control over the same "
           f"{P.years:g} years --")
-    print(f"   ({alive / max(1, len(agg.t_liq)):.0%} of paths survive the run,"
-          f" and the rows below are conditional on that)")
+    print(f"   ({alive / max(1, len(agg.t_liq)):.0%} of paths survive the run; the"
+          f" constrained column counts a path only while it is alive, the control"
+          f" all along)")
     I_c, y_c = _run_totals(agg, P)
     I_u, y_u = _run_totals(ctl, P) if ctl is not None else (float("nan"),) * 2
     print(f"   {'':<26}{'constrained':>12} {'thinned ctl':>12} {'error':>9}"
@@ -1873,21 +1877,28 @@ def constrained(args):
             report_constrained(P, agg, control, ref, name)
         return P, agg
 
-    # Two accounts, chosen for what each can settle.
+    # Three accounts, chosen for what each can settle.
     #
     # A_30 at the survivable stopping rule is the article's own case: the
     # model's 30-year capital, run under the leverage II-4 says carries a 10%
-    # eventual risk.  It is where the census and the throughput mean something
-    # -- and, as it turns out, where the barrier means nothing, because a
-    # 1.13x rule and integer lots leave the account barely borrowing at all.
+    # eventual risk -- a 57% drawdown at the running example.  Its survival
+    # columns are the section's.
+    #
+    # A_30 unlevered (L = 1, so u* = gamma_s and nothing is borrowed) blocks but
+    # cannot be sold out.  It is the test of uniform thinning and of the census:
+    # in the levered run a liquidated path stops counting while the control on
+    # the same path goes on, and the paths liquidated are the deep-book ones, so
+    # there the thinning and census columns measure liquidation as well as
+    # blocking (37% of paths by sixty years at mu = 10%).
     #
     # A = 5 at L = 2 is the account that actually uses its margin: legal
     # (u = 0.50 against a broker's ceiling of 1) and far past survivable, so
-    # the barrier is a 33% drawdown instead of an 84% one and the paired
-    # estimator has something to measure.  It is the untended account of
-    # II-13, in the one form that also blocks.
+    # the barrier is a 33% drawdown and the paired estimator has a probability
+    # of order a half to measure.  At A = 5 the strategy's own appetite caps
+    # leverage at E[I(inf)]/A = 2.02, so it is the untended account of II-13,
+    # in the one form that also blocks.
     # At the two decimals the article states it, so the runs are the account it quotes and
-    # match the analytic examples' --equity exactly (11.52 since TODO II-32).
+    # match the analytic examples' --equity exactly (8.23 at mu = 10%).
     A_30 = round(model.economics(C0, "P", model.occupation(C0, "P"),
                                  horizon=30.0)["mv_capital"], 2)
     # Every headline run takes the stationary draw, because that is the only
@@ -1897,6 +1908,9 @@ def constrained(args):
     base = run(A_30, L_max, "stationary",
                f"A = {A_30:.2f} lots, at the survivable stopping rule "
                f"L = {L_max:.4f}", control=ctl)
+    run(A_30, 1.0, "stationary",
+        f"A = {A_30:.2f} lots, unlevered L = 1.00 (blocks, cannot be sold out: "
+        f"the thinning and census test)", control=ctl)
     run(5.0, 2.0, "stationary",
         "A = 5.00 lots, levered L = 2.00 (legal, and far past survivable)",
         control=ctl)
@@ -1911,7 +1925,7 @@ def constrained(args):
     # It runs at the PRUDENT account, not the levered one: the columns below
     # are properties of a running account, and at L = 2 most paths are
     # liquidated inside the horizon, so every one of them would be measured on
-    # the price-up survivors.  Here 88% survive.
+    # the price-up survivors.  Here 63% survive the sixty years.
     print("\n" + "=" * 78)
     print(f"CASH POLICY at A = {A_30:.2f} lots, L = {L_max:.4f}: what is done "
           f"with the income")

@@ -1,8 +1,8 @@
 """The finite account: what the operator does with the cash.
 
-    python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52
-    python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.1349
-    python code/examples/account_cash.py --gamma-s 0.25 --equity 11.52 --leverage 1.8945
+    python code/examples/account_cash.py --gamma-s 0.25 --equity 8.23
+    python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 1.4807
+    python code/examples/account_cash.py --gamma-s 0.25 --equity 4.0 --leverage 2.5
 
 Backs eq:debit-growth, eq:theta-eff, eq:gmax and eq:draw in section 11.  A cash
 policy enters survival in exactly one way, by displacing the drift: the debit
@@ -17,10 +17,10 @@ The point of the draw is that it is a CONSTRAINT, not an optimum: down the
 leverage axis the sustainable draw peaks at the survivable leverage and then
 collapses and goes negative, a demand for deposits, while the reported RoE
 climbs monotonically the whole way.  Return on paper and cash in hand move
-opposite ways.  (At mu = 7%, on section 11's account A = 11.52, the draw was
-flat to a few basis points up to the peak; at 10% it rises about a point to
-it on an account the rule binds on, and A = 11.52 sits above A* -- the cases below keep the old account
-and ladder until section 11 is revised, TODO II-44.)
+opposite ways.  Where the stopping rule binds, the draw as a share of equity
+depends on the leverage alone, so the ladder is read on one small account; how
+far up it a given account climbs is E[I(inf)]/A, the leverage at which its
+book settles.
 
 The whole-lifetime income the draw is measured against comes off the
 extrapolated stationary walk (need_stationary), matching frontier().  --leverage
@@ -30,7 +30,7 @@ the static barrier the section's earlier figures assume.
 
 Two limits to name.  The g = r_b figure the section quotes for the withdraw-
 everything policy is debit_growth() at draw = income, but the section's realized
-+1.5% and the four-policy liquidation column are SIMULATED (wheel_sim.py
+rate and the four-policy liquidation column are SIMULATED (wheel_sim.py
 --scenario constrained), not closed form, and are not this module's to
 reproduce.  And theta_eff (eq:theta-eff) has no standalone model.py function --
 it lives inside max_leverage/max_debit_growth via the displaced drift -- so it
@@ -94,48 +94,62 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, leverage=None,
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
+# The ladder.  Wherever the stopping rule binds, draw/A and RoE depend on the
+# leverage alone (uniform thinning scales the income, the debit and the equity
+# together), so every rung is read on one account small enough to carry all of
+# them: A = 4, whose book could reach E[I(inf)]/A = 2.52.
 CASES = [
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.0", {
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 1.0", {
         "f_star": (0.000, 0.001),       # draw table, L = 1.000
         "p_liq": (0.000, 0.002),
-        "draw_frac": (0.0655, 0.0003),  # "4.64% ... unlevered"
-        "roe_excess": (0.0378, 0.0005),
-    }, note="unlevered: the first rung buys nothing and costs nothing"),
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.0192", {
-        "f_star": (0.025, 0.001),       # draw table, L = 1.019
-        "p_liq": (0.000, 0.002),
-        "draw_frac": (0.0655, 0.0003),  # the +2bp peak: "rises about 2bp"
-        "roe_excess": (0.0378, 0.0005),
-    }, note="the sustainable draw's non-monotone peak, +2bp"),
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.1349", {
-        "f_star": (0.158, 0.001),       # draw table, L = 1.135
-        "p_liq": (0.006, 0.002),
+        "draw_frac": (0.0748, 0.0003),  # "7.48%", unlevered
+        "roe_excess": (0.0432, 0.0005), # "from 4.32%"
+    }, note="unlevered: the bottom of the ladder"),
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 1.1635", {
+        "f_star": (0.187, 0.001),       # draw table, L = 1.164 (L_max at eps = 1%)
+        "p_liq": (0.010, 0.002),
+        "draw_frac": (0.0833, 0.0003),
+        "roe_excess": (0.0502, 0.0005),
+    }, note="L_max at eps = 1%"),
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 1.4807", {
+        "f_star": (0.433, 0.001),       # draw table, L = 1.481
+        "p_liq": (0.100, 0.002),
         "g": (0.0, 1e-9),               # the g = 0 policy: the static barrier
-        "draw_frac": (0.0655, 0.0003),  # "4.59% at survivable leverage"
-        "roe_excess": (0.0378, 0.0005),
-    }, note="the survivable leverage under the g = 0 cash policy"),
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.25", {
-        "f_star": (0.267, 0.001),       # draw table, L = 1.250
-        "p_liq": (0.026, 0.002),
-        "draw_frac": (0.0655, 0.0003),
-        "roe_excess": (0.0378, 0.0005),
+        "draw_frac": (0.0868, 0.0003),  # "rises by about a point as far as the
+                                        #  survivable leverage"; "a flat 8.68%"
+        "roe_excess": (0.0639, 0.0005),
+    }, note="the survivable leverage under the g = 0 cash policy: the draw's peak"),
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 1.75", {
+        "f_star": (0.571, 0.001),       # draw table, L = 1.750
+        "p_liq": (0.215, 0.002),
+        "draw_frac": (0.0731, 0.0003),
+        "roe_excess": (0.0755, 0.0005),
     }, note="past the stopping rule: the draw starts falling"),
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.5", {
-        "f_star": (0.444, 0.001),       # draw table, L = 1.500
-        "p_liq": (0.107, 0.002),
-        "draw_frac": (0.0655, 0.0003),
-        "roe_excess": (0.0378, 0.0005),
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 2.0", {
+        "f_star": (0.667, 0.001),       # draw table, L = 2.000
+        "p_liq": (0.328, 0.002),
+        "draw_frac": (0.0415, 0.0003),
+        "roe_excess": (0.0863, 0.0005),
     }, note="the draw collapsing while RoE keeps climbing"),
-    Case("--gamma-s 0.25 --equity 11.52 --leverage 1.8945", {
-        "f_star": (0.629, 0.001),       # draw table, L = 1.895 = E[I(inf)]/A
-        "p_liq": (0.280, 0.002),
-        "draw_frac": (0.0655, 0.0003), # "-2.32%": a demand for deposits
-        "roe_excess": (0.0378, 0.0005), # "+2.97% ... higher"
-    }, note="the strategy's own leverage cap: RoE up, cash negative"),
+    Case("--gamma-s 0.25 --equity 4.0 --leverage 2.5", {
+        "f_star": (0.800, 0.001),       # draw table, L = 2.500
+        "p_liq": (0.541, 0.002),
+        "draw_frac": (-0.1138, 0.0003), # "-11.38%": a demand for deposits
+        "roe_excess": (0.1079, 0.0005), # "to 10.79%"
+    }, note="RoE up, cash negative"),
+    # Where accounts settle on the ladder, at E[I(inf)]/A: the thirty-year account
+    # under its stopping rule, which it never reaches, and A = 5 untended (the
+    # broker's ceiling, L = 4, permitted).
+    Case("--gamma-s 0.25 --equity 8.23", {
+        "L": (1.2246, 0.0005),          # "settles at 1.22"
+        "draw_frac": (0.0853, 0.0003),  # "may draw 8.53% of its equity a year"
+    }, note="the thirty-year account settles below its stopping rule"),
+    Case("--gamma-s 0.25 --equity 5.0 --leverage 4.0", {
+        "L": (2.0157, 0.0005),          # "settles at 2.02"
+        "draw_frac": (0.0387, 0.0003),  # "has fallen to 3.9% of equity per year"
+        "roe_excess": (0.0870, 0.0005), # "reads higher, 8.70% against 4.32%"
+    }, note="an account of five share prices, untended"),
 ]
-
 
 if __name__ == "__main__":
     run_cli(sys.modules[__name__])

@@ -2,7 +2,7 @@
 
     python code/examples/account_capacity.py
     python code/examples/account_capacity.py --gamma-s 0.25
-    python code/examples/account_capacity.py --gamma-s 0.25 --equity 11.52
+    python code/examples/account_capacity.py --gamma-s 0.25 --equity 8.23
 
 Backs eq:capacity, eq:astar, eq:lambda-eff, eq:income-capacity and
 eq:capacity-lots in section 11.  Inventory is no longer an output: a finite
@@ -78,9 +78,10 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, ctx=None, **kw):
     ceiling = model.leverage(cfg, u=1.0)                      # = 1/gamma_s
     # eq:capacity-lots at today's price: I_max = A/gamma_s = ceiling*A, computed
     # by saturation at the broker's ceiling so model.py does the arithmetic.
-    # Its realized L is the leverage an untended account drifts to: the strategy
-    # holds only E[I(inf)] however much it is permitted, so L = E[I(inf)]/A caps
-    # out below the ceiling (1.895 against a permitted 4.00 at A = 11.52).
+    # Its realized L is the leverage an untended account settles at in the model's
+    # steady state: the book settles at E[I(inf)] however much is permitted, so
+    # L = E[I(inf)]/A caps out below the ceiling (1.22 against a permitted 4.00 at
+    # A = 8.23).  An average, not a bound: one name's book swings above it.
     broker_sat = model.saturation(cfg, measure, occ, eps,
                                   L_max=ceiling, econ=econ)
     return {
@@ -105,67 +106,65 @@ def compute(cfg=None, measure="P", horizon=None, eps=0.10, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "I_inf": (10.08, 0.05),         # eq:little's "21.8 lots" carried in
+        "I_inf": (10.08, 0.05),         # eq:little's "10.08 lots" carried in
         "EW": (0.97, 0.02),             # eq:holding
         "L_max": (1.0000, 0.0005),      # fully paid: no leverage
         "A_ceiling": (10.08, 0.05),     # A* table, gamma_s = 1.00
-        "A_star": (10.08, 0.05),        # "1.00 | 21.82 | 21.82"
+        "A_star": (10.08, 0.05),        # "1.00 | 10.08 | 10.08"
     }, note="the unconstrained operator (gamma_s = 1, A = inf)"),
     Case("--gamma-s 0.25", {
         "L_max": (1.4807, 0.0005),
-        "A_ceiling": (2.52, 0.02),      # "sized ... at 5.46 share prices"
-        "A_star": (6.81, 0.05),        # "They need 19.23"
-        "permission_gap": (2.7, 0.05),  # "a factor of 3.5"; also the income
-                                        # overstatement "3.5x at 0.25"
-        "equity_discount": (0.32, 0.005),  # "buys a 12% discount"
-    }, note="portfolio margin: A* is 19.23 against a ceiling implying 5.46"),
+        "A_ceiling": (2.52, 0.02),      # "size the account at 2.52 share prices"
+        "A_star": (6.81, 0.05),        # "They need 6.81"
+        "permission_gap": (2.7, 0.05),  # "a factor of 2.7"; also the income
+                                        # overstatement "2.7x at 0.25"
+        "equity_discount": (0.32, 0.005),  # "buys a 32% discount"
+    }, note="portfolio margin: A* is 6.81 against a ceiling implying 2.52"),
     Case("--gamma-s 0.50", {
         "A_ceiling": (5.04, 0.02),     # A* table, gamma_s = 0.50
         "A_star": (7.90, 0.05),
-        "permission_gap": (1.6, 0.05),  # "1.8x at gamma_s = 0.50"
+        "permission_gap": (1.6, 0.05),  # "1.6x at gamma_s = 0.50"
     }, note="Reg T"),
     Case("--gamma-s 0.15", {
         "A_ceiling": (1.51, 0.02),      # A* table, gamma_s = 0.15
-        "A_star": (6.37, 0.05),        # "18.88 against 3.27 ... a factor of 5.8"
-        "permission_gap": (4.2, 0.05),  # "5.8x at 0.15", and the summary's
-                                        # "a factor of 5.8"
+        "A_star": (6.37, 0.05),        # "6.37 against 1.51 ... a factor of 4.2"
+        "permission_gap": (4.2, 0.05),  # "4.2x at 0.15", and the summary's
+                                        # "a factor of 4.2"
     }, note="the most aggressive margin"),
-    # At mu = 7% the model's own 30y capital (11.52) was 0.6 of A*; at 10% it is 8.23,
-    # above A* = 6.81, so it never saturates and has no T_sat to claim.
+    # The model's own 30y capital, 8.23, sits above A* = 6.81: by the averages it never
+    # saturates and has no T_sat (simulated, it refuses puts on almost every path).
     Case("--gamma-s 0.25 --equity 8.23", {
         "capacity": (12.19, 0.05),      # throughput table, A = 8.23
-        "throughput": (1.000, 0.005),   # "runs at 60% throughput" at mu = 7%
-        "drift_L": (1.225, 0.001),      # "realized leverage is capped at
-                                        #  E[I(inf)]/A -- 1.895 at A = 11.52"
+        "throughput": (1.000, 0.005),   # throughput table, A = 8.23
+        "drift_L": (1.225, 0.001),      # "The thirty-year account settles at
+                                        #  1.22"
     }, note="the model's own 30y capital, at portfolio margin: above A*"),
     Case("--gamma-s 0.25 --equity 3.00", {
         "capacity": (4.44, 0.05),       # throughput table, A = 3.00
         "throughput": (0.441, 0.005),   # throughput table, A = 3.00
-        "T_sat": (1.8, 0.1),            # "under a year at A = 3"
-    }, note="a small account: under a year to saturate"),
+        "T_sat": (1.8, 0.1),            # "under two at A = 3"
+    }, note="a small account: under two years to saturate"),
     Case("--gamma-s 0.25 --equity 5.50", {
-        "capacity": (8.14, 0.05),       # throughput table (A = 15.00 at mu = 7%)
+        "capacity": (8.14, 0.05),       # throughput table, A = 5.50
         "throughput": (0.808, 0.005),
         "T_sat": (10.9, 0.1),
-    }, note="a large account short of A*: 81% throughput"),
+    }, note="an account short of A*: 81% throughput"),
     Case("--gamma-s 0.25 --equity 5.00", {
         "capacity": (7.40, 0.05),       # throughput table, A = 5.00
-        "throughput": (0.735, 0.005),   # "a quarter of its rate"
-        "T_sat": (7.5, 0.1),            # "2.4 years at A = 5"
-    }, note="a small account: a quarter of the strategy"),
+        "throughput": (0.735, 0.005),   # throughput table, A = 5.00
+        "T_sat": (7.5, 0.1),            # "7.5 years at A = 5"
+    }, note="a small account: three quarters of the strategy"),
     Case("--gamma-s 0.25 --equity 1.00", {
         "capacity": (1.48, 0.05),       # throughput table, A = 1.00
-        "throughput": (0.147, 0.003),   # "at A = 1 at a twentieth"
-        "T_sat": (0.2, 0.1),            # "0.1"
-    }, note="a tiny account: a twentieth of the strategy"),
+        "throughput": (0.147, 0.003),   # throughput table, A = 1.00
+        "T_sat": (0.2, 0.1),            # throughput table, A = 1.00
+    }, note="a tiny account: a seventh of the strategy"),
     Case("--gamma-s 0.25 --equity 6.74", {
-        "capacity": (9.98, 0.05),       # throughput table (A = 19.04 at mu = 7%)
+        "capacity": (9.98, 0.05),       # throughput table, A = 6.74
         "throughput": (0.990, 0.003),
-        "T_sat": (56.7, 1.0),           # "one running 99% of it waits 270" at 7%
+        "T_sat": (56.7, 1.0),           # "one running 99% of it waits fifty-seven"
     }, note="just below A*: 99% throughput, 56 years to saturate"),
     Case("--gamma-s 0.25 --measure Q", {
         "A_star": (93.65, 0.10),        # Q matched pair: "A*, equity required 93.65"
