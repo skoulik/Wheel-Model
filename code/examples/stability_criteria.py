@@ -114,7 +114,7 @@ CASES = [
     # the stock: the same stock clears both of its own criteria at every g.
     Case("--g 0.05", {
         "nu_minus_g": (0.005, 0.0005),  # g = r_b = 5% against ν = 5.5%
-        "account_ok": (1, 0),            # survived by half a point (failed at mu = 7%)
+        "account_ok": (1, 0),            # survived by half a point
         "count_ok": (1, 0),
         "capital_ok": (1, 0),
     }, note="withdraw the income and accrue the interest: the closed form's "
@@ -145,17 +145,17 @@ CASES = [
     # δ = 2.5% column is the default Case above (ν +2.5%); the lots and capital
     # each row grows are in returns_capital.py, the excess in returns_benchmark.py.
     Case("--delta 0.0", {
-        "nu": (0.080, 0.0005),          # the sweep: "δ 0%  ν +5.0%"
+        "nu": (0.080, 0.0005),          # the sweep: "δ 0%  ν +8.0%"
     }, note="no dividend"),
     Case("--delta 0.01", {
-        "nu": (0.070, 0.0005),          # "δ 1%  ν +4.0%"
+        "nu": (0.070, 0.0005),          # "δ 1%  ν +7.0%"
     }, note="a 1% yielder"),
     Case("--delta 0.04", {
-        "nu": (0.040, 0.0005),          # "δ 4%  ν +1.0%"
+        "nu": (0.040, 0.0005),          # "δ 4%  ν +4.0%"
     }, note="a 4% yielder"),
     Case("--delta 0.06", {
-        "nu": (0.020, 0.0005),          # "δ 6%  ν +2.0%" (−1.0% at mu = 7%)
-        "count_ok": (1, 0),             # lots still return (they did not at 7%)
+        "nu": (0.020, 0.0005),          # "δ 6%  ν +2.0%"
+        "count_ok": (1, 0),             # "Its lots still come back"
         "theta": (1.0, 0.005),          # table: capital boundary "δ < 6.0%"
     }, note="a 6% yielder: on the capital boundary in dividend yield"),
     Case("--mu 0.13", {

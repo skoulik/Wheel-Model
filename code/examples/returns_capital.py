@@ -83,66 +83,64 @@ def compute(cfg=None, measure="P", horizon=30.0, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "inv": (8.04, 0.05),           # section 09: "11.33 lots held"
-        "mv_capital": (8.23, 0.05),    # eq:capital: "a total of 11.52"
-        "capital": (11.17, 0.06),       # "the margin ... brings the total to 18.10"
-        "lots_basis": (10.97, 0.06),    # "the bases come to 17.91"
-        "basis_per_lot": (1.37, 0.005),  # "1.58 share prices a lot on average"
-        "gap": (2.9, 0.1),              # "the gap between them -- 6.6 share prices"
-        "gap_per_lot": (0.37, 0.005),   # "or 0.58 a lot"
-        "deep_gap": (0.56, 0.005),      # "account for 73% of the gap"
+        "inv": (8.04, 0.05),           # section 09: "8.04 lots held on average"
+        "mv_capital": (8.23, 0.05),    # "brings the total to 8.23"; eq:capital
+        "capital": (11.17, 0.06),       # "the margin ... brings the total to 11.17"
+        "lots_basis": (10.97, 0.06),    # "the bases come to 10.97"
+        "basis_per_lot": (1.37, 0.005),  # "1.37 share prices a lot on average"
+        "gap": (2.9, 0.1),              # "the gap between them -- 2.9 share prices"
+        "gap_per_lot": (0.37, 0.005),   # "or 0.37 a lot"
+        "deep_gap": (0.56, 0.005),      # "account for 56% of the gap"
     }, note="Standard regime, 30y"),
     Case("--p-star 0.10", {
-        "inv": (3.88, 0.05),            # Conservative: "lots held 5.46"
-        "mv_capital": (4.07, 0.05),     # "capital (market) 5.65"
-        "capital": (5.48, 0.06),        # "capital (cost) 8.82"
+        "inv": (3.88, 0.05),            # Conservative: "lots held 3.88"
+        "mv_capital": (4.07, 0.05),     # "capital (market) 4.07"
+        "capital": (5.48, 0.06),        # "capital (cost) 5.48"
     }, note="Conservative regime"),
     # The cadence sweep of section 09 ("The one dial the model says is free").
-    # What cadence really sets is the capital the position needs -- 11.52 share
-    # prices a name at weekly against 3.28 at quarterly -- while the return per
-    # unit of that capital barely moves.  The weekly column is the default Case
+    # What cadence really sets is the capital the position needs -- 8.23 share
+    # prices a name at weekly against 2.52 at quarterly -- and how much of its
+    # exposure the calls sell.  The weekly column is the default Case
     # above; the excess each row earns is in returns_benchmark.py.  n = 4
     # throughout, so the call period stays four put periods.
     Case("--tau-p 0.0384615385", {
-        "inv": (5.73, 0.05),            # the table: "biweekly  lots held 7.99"
-        "mv_capital": (5.92, 0.05),     # "capital (market) 8.19"
+        "inv": (5.73, 0.05),            # the table: "biweekly  lots held 5.73"
+        "mv_capital": (5.92, 0.05),     # "capital (market) 5.92"
     }, note="biweekly cadence, n = 4"),
     Case("--tau-p 0.0833333333", {
-        "inv": (3.94, 0.05),            # "monthly  5.41"
-        "mv_capital": (4.13, 0.05),     # "5.60"
+        "inv": (3.94, 0.05),            # "monthly  3.94"
+        "mv_capital": (4.13, 0.05),     # "4.13"
     }, note="monthly cadence, n = 4"),
     Case("--tau-p 0.25", {
-        "inv": (2.33, 0.05),            # "quarterly  3.09"
-        "mv_capital": (2.52, 0.05),     # "3.28"
+        "inv": (2.33, 0.05),            # "quarterly  2.33"
+        "mv_capital": (2.52, 0.05),     # "2.52"
     }, note="quarterly cadence, n = 4"),
-    # The dividend sweep of section 09 ("Dividends, resolved"): yield doubles the
-    # inventory and nearly triples the cost-basis capital.  The δ = 2.5% column is
+    # The dividend sweep of section 09 ("Dividends, resolved"): yield "nearly
+    # double[s] the inventory and more than double[s] the cost-basis capital".  The δ = 2.5% column is
     # the default Case above; the true excess each row earns is in
     # returns_benchmark.py, and ν in stability_criteria.py.
     Case("--delta 0.0", {
-        "inv": (6.26, 0.05),            # the table: "δ 0%  lots held 8.49"
-        "mv_capital": (6.46, 0.05),     # "capital (market) 8.68"
-        "capital": (8.08, 0.10),       # "capital (cost) 12.02"
+        "inv": (6.26, 0.05),            # the table: "δ 0%  lots held 6.26"
+        "mv_capital": (6.46, 0.05),     # "capital (market) 6.46"
+        "capital": (8.08, 0.10),       # "capital (cost) 8.08"
     }, note="no dividend"),
     Case("--delta 0.01", {
-        "inv": (6.89, 0.05),            # "δ 1%  9.50"
-        "mv_capital": (7.08, 0.05),     # "9.69"
-        "capital": (9.12, 0.10),       # "14.04"
+        "inv": (6.89, 0.05),            # "δ 1%  6.89"
+        "mv_capital": (7.08, 0.05),     # "7.08"
+        "capital": (9.12, 0.10),       # "9.12"
     }, note="a 1% yielder"),
     Case("--delta 0.04", {
-        "inv": (9.50, 0.05),           # "δ 4%  13.57"
-        "mv_capital": (9.69, 0.05),    # "13.76"
-        "capital": (14.04, 0.10),       # "23.84"
+        "inv": (9.50, 0.05),           # "δ 4%  9.50"
+        "mv_capital": (9.69, 0.05),    # "9.69"
+        "capital": (14.04, 0.10),       # "14.04"
     }, note="a 4% yielder"),
     Case("--delta 0.06", {
-        "inv": (12.03, 0.05),           # "δ 6%  17.22"
-        "mv_capital": (12.22, 0.05),    # "17.41"
-        "capital": (19.80, 0.10),       # "35.26" -- ν < 0 here, a non-converging snapshot
-    }, note="a 6% yielder, past the count boundary"),
+        "inv": (12.03, 0.05),           # "δ 6%  12.03"
+        "mv_capital": (12.22, 0.05),    # "12.22"
+        "capital": (19.80, 0.10),       # "19.80" -- on the capital boundary, a non-converging snapshot
+    }, note="a 6% yielder, on the capital boundary"),
 ]
 
 

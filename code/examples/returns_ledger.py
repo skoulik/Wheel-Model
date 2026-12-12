@@ -20,22 +20,20 @@ independent of --horizon (which drives the single-horizon breakdown above the
 table); section 09 shows it for both regimes, the Conservative rows from
 --p-star 0.10, and its equity row comes from returns_leverage.py.  True excess
 rises with the horizon in both regimes, following the book's delta (TODO
-II-34) -- 1.38% to 1.49% from five years to thirty in the Standard regime,
-1.33% to 1.46% in the Conservative -- while cash on cost basis falls through
-zero in both, at 21.2 years in the Standard regime.  Cash on market value sits
-between the two and splits the cash line's error: mostly numerator at five
-years (6.1% against 1.38%, cost basis taking back 1.8 points), mostly
-denominator at thirty (1.76% against 1.49%, cost basis at 1.57 times market
+II-34) -- 3.90% to 4.15% from five years to thirty in the Standard regime,
+3.73% to 4.04% in the Conservative -- while cash on cost basis falls, to 1.36%
+at thirty years in the Standard regime, without crossing zero.  Cash on market
+value sits between the two and splits the cash line's error: mostly numerator
+at five years (7.4% against 3.90%, cost basis taking back 1.8 points), mostly
+denominator at thirty (3.6% against 4.15%, cost basis at 1.36 times market
 value).  fig:two-ledgers draws the three returns against the horizon.
 
-Case values are in dollars per period.  Comments quote the prose they back,
-and section 09 is being rewritten to these values
-(drafts/2026-11-06-dollars-per-period-plan.md), so until it is, some quotes
-show the figure measured at the exit price.
+Case values are in dollars per period, and the comments quote the prose they
+back.
 
 Horizon-weighted; hangs off the near-grid killed walk (see `holding_time.py`).
 Note: the appreciation term is E[I]*m -- the section writes it as exactly that
-("for 11.33 lots at m = 4.5%, 0.5097 a year") -- and has no economics() field
+("for 8.04 lots at m = 7.5%, 0.6029 a year") -- and has no economics() field
 of its own; it is the product of two returned fields.
 """
 
@@ -340,92 +338,90 @@ def compute(cfg=None, measure="P", horizon=30.0, ctx=None,
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "appreciation": (0.6029, 0.0020),   # "for 11.33 lots ... 0.5097 a year"
-        "acq_loss": (0.1554, 0.0010),       # eq:mark-loss: "0.1553 per year"
-        "call_away_loss": (0.4047, 0.0005),  # eq:giveaway: "0.3891 per year"
+        "appreciation": (0.6029, 0.0020),   # "for 8.04 lots at m = 7.5%, 0.6029 a year"
+        "acq_loss": (0.1554, 0.0010),       # eq:mark-loss: "0.1554 per year"
+        "call_away_loss": (0.4047, 0.0005),  # eq:giveaway: "0.4047 per year"
         "overpay": (0.015, 0.0005),         # "by 1.5% of the price the put was sold at"
-        "giveaway_per_exit": (0.040, 0.0005),  # "3.9% of a share price for each
+        "giveaway_per_exit": (0.040, 0.0005),  # "4.0% of a share price for each
                                                #   lot called away"
-        "net": (0.0428, 0.0002),           # the ledger's "net -0.0347"
+        "net": (0.0428, 0.0002),           # the ledger's "net +0.0428"
         # The decomposition table's 30 y column, and the horizon the figure marks.
-        "balance": (20.7, 0.1),             # "meet at about thirty-seven years"; "equal at 37"
-        "econ_pnl": (0.7535, 0.0005),       # eq:excess: E[Pi] = 0.7481
-        "econ_excess": (0.0415, 0.0001),    # eq:excess: "+1.49% per year"
+        "balance": (20.7, 0.1),             # "the curves meet at about twenty-one years"
+        "econ_pnl": (0.7535, 0.0005),       # eq:excess: E[Pi] = 0.7535
+        "econ_excess": (0.0415, 0.0001),    # eq:excess: "+4.15% per year"
         # The two-ledger table's Standard rows (5/10/30y): true excess rising,
-        # cash falling through zero.
+        # cash on cost basis falling.
         "table_lots": ([4.72, 6.04, 8.04], 0.05),
         "table_mv": ([4.91, 6.23, 8.23], 0.05),
         "table_cost": ([5.72, 7.67, 11.17], 0.06),
-        "table_excess": ([0.0390, 0.0403, 0.0415], 0.0001),  # "Standard's from 1.38% to 1.49%"
+        "table_excess": ([0.0390, 0.0403, 0.0415], 0.0001),  # "Standard's from 3.90% to 4.15%"
         "table_cash": ([0.0567, 0.0352, 0.0136], 0.0005),
         "table_cash_mv": ([0.0742, 0.0548, 0.0363], 0.0005),
-        # The equity paragraph: "1.21% rather than 1.38% at five years, 1.40%
-        # rather than 1.49% at thirty".  By hand, the same dollars over k + E[I]
-        # instead of gamma_p*k + E[I]: 0.013805*5.58/6.36 and 0.014923*11.52/12.30.
+        # The equity paragraph: "3.37% rather than 3.90% at five years, 3.79%
+        # rather than 4.15% at thirty".  By hand, the same dollars over k + E[I]
+        # instead of gamma_p*k + E[I]: 0.0390*4.91/5.69 and 0.0415*8.23/9.01.
         "table_cash_secured": ([0.0337, 0.0358, 0.0379], 0.0001),
         # The cash-on-cost paragraph at thirty years: the numerator has come
-        # right and the error is all denominator; and the line's zero.
-        "cash_mv": (0.0363, 0.0005),        # "cash on market value reads 1.8%"
-        "basis_ratio": (1.36, 0.005),       # "1.57 times market value"
-        # "crosses zero a little after year twenty" (21.6) at mu = 7%; at 10% cash on
-        # cost basis stays positive (1.36% at thirty years) and crosses nowhere in two
-        # centuries, so cash_cost_zero prints "--" and is not asserted.
+        # close and most of the error is the denominator.
+        "cash_mv": (0.0363, 0.0005),        # "cash on market value reads 3.6%"
+        "basis_ratio": (1.36, 0.005),       # "1.36 times market value"
+        # Cash on cost basis stays positive (1.36% at thirty years) and crosses zero
+        # nowhere in two centuries, so cash_cost_zero prints "--" and is not asserted.
     }, note="Standard regime"),
     # The decomposition table's other columns.  At five years the costs are
-    # twice the gain, and Track A's cash on market value is the number an
-    # operator would take for the economic return: 6.1% over r, against 1.38%.
+    # half as large again as the gain, and Track A's cash on market value is the
+    # number an operator would take for the economic return: 7.4% over r,
+    # against 3.90%.
     Case("--horizon 5", {
-        "net": (-0.17, 0.005),              # "the net is -0.27 a year"
-        "cost_ratio": (1.5, 0.05),          # "the costs are twice the gain"
-        "income": (0.61, 0.005),            # "take 0.27 a year off its 0.62"
-        "cash_mv": (0.074, 0.0005),         # "reports +6.1%"
+        "net": (-0.17, 0.005),              # "the net is -0.17 a year"
+        "cost_ratio": (1.5, 0.05),          # "the costs are half as large again as the gain"
+        "income": (0.61, 0.005),            # "take 0.17 a year off its 0.61"
+        "cash_mv": (0.074, 0.0005),         # "reports +7.4%"
         "basis_gap": (0.0175, 0.0005),      # "cost basis takes back only 1.8 points"
-        "econ_excess": (0.0390, 0.0001),    # "1.38% at five years"
+        "econ_excess": (0.0390, 0.0001),    # "3.90% at five years"
     }, note="Standard regime, five years"),
     Case("--horizon 10", {
         "net": (-0.09, 0.005),
     }, note="Standard regime, ten years"),
     Case("--horizon 50", {
-        "net": (0.09, 0.005),               # "by fifty the gain is ahead"
+        "net": (0.09, 0.005),               # the gain well ahead ("by thirty the gain is ahead")
     }, note="Standard regime, fifty years"),
-    # "1.53% at a hundred": the economic figure rises with the horizon.
+    # "4.21% at a hundred": the economic figure rises with the horizon.
     Case("--horizon 100", {
         "econ_excess": (0.0421, 0.0001),
     }, note="Standard regime, a hundred years"),
     Case("--p-star 0.10", {
-        "econ_excess": (0.0404, 0.0005),    # Conservative: "true excess +1.46%"
+        "econ_excess": (0.0404, 0.0005),    # Conservative: "true excess +4.04%"
         # The two-ledger table's Conservative rows, which the Conservative
         # subsection's 30 y line repeats.
-        "table_lots": ([2.28, 2.92, 3.88], 0.05),   # "lots held 5.46"
-        "table_mv": ([2.48, 3.11, 4.07], 0.05),     # "capital (market) 5.65"
-        "table_cost": ([2.87, 3.80, 5.48], 0.06),   # "capital (cost) 8.82"
-        "table_excess": ([0.0373, 0.0388, 0.0404], 0.0001),  # "Conservative's from 1.32% to 1.46%"
-        "table_cash": ([0.0541, 0.0339, 0.0132], 0.0005),  # "cash-on-cost -0.68%"
+        "table_lots": ([2.28, 2.92, 3.88], 0.05),   # "lots held 3.88"
+        "table_mv": ([2.48, 3.11, 4.07], 0.05),     # "capital (market) 4.07"
+        "table_cost": ([2.87, 3.80, 5.48], 0.06),   # "capital (cost) 5.48"
+        "table_excess": ([0.0373, 0.0388, 0.0404], 0.0001),  # "Conservative's from 3.73% to 4.04%"
+        "table_cash": ([0.0541, 0.0339, 0.0132], 0.0005),  # "cash-on-cost +1.32%"
         "table_cash_mv": ([0.0704, 0.0526, 0.0352], 0.0005),
     }, note="Conservative regime"),
     # "What if the dividend never falls?" -- the sticky-dividend fixed point.  The
-    # extra carry is real and outweighed: four basis points at thirty years, and
+    # extra carry is real and outweighed: two basis points at thirty years, and
     # negative.  All four rows of that table.
     Case("--sticky", {
-        "sticky_F": ([1.018, 1.032, 1.075], 0.001),        # "inflation factor 1.020 1.039 1.113"
-        "sticky_delta_eff": ([0.0254, 0.0258, 0.0269], 0.0001),  # "δ_eff 2.55% 2.60% 2.78%"
-        "sticky_excess": ([0.0390, 0.0402, 0.0413], 0.0002),     # "true excess +1.37% +1.42% +1.46%"
-        "sticky_change": ([0.0000, -0.0001, -0.0002], 0.0001),  # "change −0.01pp −0.01pp −0.04pp"
-        "sticky_gap": ([-0.0053, -0.0045, -0.0036], 0.0001),        # "gap vs buy-and-hold -0.19pp -0.15pp -0.10pp"
-        "sticky_inv_rise": (0.020, 0.003),      # "inventory rises 3.4%"
-        "sticky_capital_rise": (0.027, 0.004),  # "cost-basis capital 5.1%"
+        "sticky_F": ([1.018, 1.032, 1.075], 0.001),        # "inflation factor 1.018 1.032 1.075"
+        "sticky_delta_eff": ([0.0254, 0.0258, 0.0269], 0.0001),  # "δ_eff 2.54% 2.58% 2.69%"
+        "sticky_excess": ([0.0390, 0.0402, 0.0413], 0.0002),     # "true excess +3.90% +4.02% +4.13%"
+        "sticky_change": ([0.0000, -0.0001, -0.0002], 0.0001),  # "change −0.00pp −0.01pp −0.02pp"
+        "sticky_gap": ([-0.0053, -0.0045, -0.0036], 0.0001),        # "gap vs buy-and-hold -0.53pp -0.45pp -0.36pp"
+        "sticky_inv_rise": (0.020, 0.003),      # "inventory rises 2.0%"
+        "sticky_capital_rise": (0.027, 0.004),  # "cost-basis capital 2.7%"
     }, note="Standard regime: the dividend frozen in dollars, at 5/10/30 years"),
     # The depth past which a payout frozen in dollars outruns the drift,
     # x* = ln(1 + ν/δ), with the census mass already beyond it.
     Case("--trap", {
-        "trap_xstar": (1.163, 0.005),       # x* = ln(1 + ν/δ) = ln 2
-        "trap_below": (0.688, 0.001),       # "x* sits 50% below the strike"
-        "trap_beyond": (0.01, 0.01),        # "16% of the thirty-year census already past it"
-    }, note="real world: x* is 50% below the strike"),
+        "trap_xstar": (1.163, 0.005),       # x* = ln(1 + ν/δ) = ln 3.2
+        "trap_below": (0.688, 0.001),       # "x* sits 69% below the strike"
+        "trap_beyond": (0.01, 0.01),        # "1.4% of the thirty-year census already past it"
+    }, note="real world: x* is 69% below the strike"),
     Case("--measure Q --trap", {
         "trap_xstar": (0.182, 0.005),
         "trap_below": (0.167, 0.002),       # "17% below the strike"

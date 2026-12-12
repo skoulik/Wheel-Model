@@ -284,8 +284,6 @@ def _draw_survival(fig, ax, cfg=None, measure="P", ctx=None, **kw):
 FIGURES = [Figure("survival-curve", _draw_survival)]
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44).  Section 07's
-# quotes are revised; prem, exitcost and prem_float quote section 09, which is not yet.
 CASES = [
     Case("", {
         "tax": (0.0323, 0.0005),        # section 07: "0.5826 x 0.20 x sqrt(1/13)"
@@ -320,10 +318,10 @@ CASES = [
         # sits between them, which is what section 07 quotes instead of "10%".
         "EW_far": (0.89, 0.02),
         "EW_near": (1.03, 0.02),
-        "prem": (0.0359, 0.001),        # section 09: "a lot collects 3.73% ... in call premiums"
-        "exitcost": (0.0400, 0.001),    # section 09: "and surrenders 3.91% in upside at call-away"
-        # "0.01% more in interest on them"; "costs a lot 0.16%".  By hand:
-        # 0.03724*(e^(0.05/13) - 1) = 0.000144, and 0.03724 + 0.000144 - 0.03900.
+        "prem": (0.0359, 0.001),        # section 09: "a lot collects 3.59% ... in call premiums"
+        "exitcost": (0.0400, 0.001),    # section 09: "and surrenders 4.00% in upside at call-away"
+        # "0.01% more in interest on them"; "costs a lot 0.39%".  By hand:
+        # 0.03589*(e^(0.05/13) - 1) = 0.000138, and 0.03589 + 0.000138 - 0.03998.
         "prem_float": (0.000138, 0.000005),
         "call_leg_net": (-0.00395, 0.00005),
     }, note="Standard regime"),

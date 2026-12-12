@@ -706,8 +706,6 @@ Where the prose must change its argument and not only its figures:
   against +2.3% and 4% deeper unlevered); and the debt's tail sits at half the book
   (`wheel_sim.DEBT_TAIL` 0.50), the old quarter having fallen inside the rule's third.
 - §15: x\* sits 69% below the strike.
-- The quoted comments in the `returns_*` example modules still read μ = 7% beside current
-  literals, under their lag notes: one mechanical pass (the `account_*` ones went with §11).
 
 ## Part III — Many assets
 

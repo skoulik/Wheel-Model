@@ -13,13 +13,13 @@ of the capital -- pays part of down (TODO II-35), so
 
 Without the cash it would be exactly neutral at every L when the spread equals
 the strategy's own excess return; with it the neutral spread is
-excess*(L - 1)/(L - 1 - c*L), 1.79% at the survivable leverage against an excess
-of 1.49%, falling to 1.53% at the broker's ceiling -- inside the retail spreads
-of 1-3%.  Above it leverage subtracts.
+excess*(L - 1)/(L - 1 - c*L), 4.54% at the survivable leverage against an excess
+of 4.15%, falling to 4.31% at the broker's ceiling -- above the retail spreads
+of 1-3%, so at every one of them borrowing adds.  Above it leverage subtracts.
 
 Three readings, all printed together.  `equity_req` is the second ledger line of
-section 04 -- gamma_p*k posted in full plus gamma_s of the shares -- and the
-leverage it implies, `L_ceiling`, is the broker's own: it is where section 04's
+section 09 -- gamma_p*k posted in full plus gamma_s of the shares -- and the
+leverage it implies, `L_ceiling`, is the broker's own: it is where section 09's
 "close to four times the excess return" comes from, and `p_liq_ceiling` is why
 that number is not about any account that survives.  `L_max` is the leverage
 section 11 finds survivable instead, and the ladder columns walk it across every
@@ -29,7 +29,7 @@ so `diff_ladder` -- the gap between them -- merely scales by L.
 
 Horizon-weighted, off the near-grid killed walk: the excess being levered is
 section 09's own 30-year figure, not the stationary one section 11's frontier
-uses.  The two differ (1.49% against section 11's 1.57%) by the put
+uses.  The two differ (4.15% against section 11's 4.32%) by the put
 collateral, which section 11 excludes, and by the horizon, since in dollars
 per period the excess rises as the book deepens; section 09 quotes its own.
 """
@@ -137,40 +137,38 @@ def compute(cfg=None, measure="P", horizon=30.0, eps=0.10, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("--gamma-s 0.25", {
-        "equity_req": (2.21, 0.02),         # the capital table's new row, 30y
-        "equity_frac": (0.268, 0.005),      # "about a quarter of what is committed"
+        "equity_req": (2.21, 0.02),         # "2.21 at thirty years in the Standard regime"
+        "equity_frac": (0.268, 0.005),      # "a little over a quarter of the market-value capital"
         "table_equity": ([1.37, 1.71, 2.21], 0.005),  # the two-ledger table, Standard
-        "table_equity_frac": ([None, None, 0.27], 0.005),  # "26% of Standard's at thirty years"
-        "L_ceiling": (3.73, 0.02),          # section 04's "close to four times"
-        "dd_ceiling": (0.024, 0.001),       # "1.7% below today's price"
-        "p_liq_ceiling": (0.936, 0.005),    # "97.9%": not a surviving account
-        "net_ceiling": (0.1550, 0.0005),    # "+5.68% at no spread at all"
+        "table_equity_frac": ([None, None, 0.27], 0.005),  # "27% of Standard's at thirty years"
+        "L_ceiling": (3.73, 0.02),          # "levered 3.73 times"
+        "dd_ceiling": (0.024, 0.001),       # "2.4% below today's price"
+        "p_liq_ceiling": (0.936, 0.005),    # "93.6%": not a surviving account
+        "net_ceiling": (0.1550, 0.0005),    # "+15.50%" at no spread at all
         "L_max": (1.4807, 0.0005),          # section 11's survivable leverage
-        "net_survivable": (0.0615, 0.0003), # "+1.69% at zero spread"
+        "net_survivable": (0.0615, 0.0003), # "+6.15% against the unlevered +4.15%"
         "unlevered": (0.0415, 0.0003),      # eq:excess, unchanged at L = 1
-        "neutral_spread": (0.0454, 0.0003), # the crossover, above the excess by the cash
-        "diff_levered": (-0.005394, 0.00002),  # the capital-share gap, levered
+        "neutral_spread": (0.0454, 0.0003), # "4.54%": the crossover, above the excess by the cash
+        "diff_levered": (-0.005394, 0.00002),  # the gap to the stock, levered: "46 to 58 basis points"
         "L_ladder": ([1.0000, 1.2762, 1.4807, 1.5821], 0.0005),
         "net_ladder": ([0.0415, 0.0530, 0.0615, 0.0657], 0.0003),
         "diff_ladder": ([-0.003643, -0.004649, -0.005394, -0.005763], 0.00002),
     }, note="portfolio margin, financing at r: leverage at its most flattering"),
     Case("--gamma-s 0.25 --fin-spread 0.015", {
-        "net_ceiling": (0.1155, 0.0005),    # 3.8x the exposure, +0.09pp of return
-        "net_survivable": (0.0549, 0.0003), # "+1.52% at 1.5%"
+        "net_ceiling": (0.1155, 0.0005),    # "+11.55%" at a 1.5% spread
+        "net_survivable": (0.0549, 0.0003), # the table: "spread 1.5%  +5.49%"
         "net_ladder": ([0.0415, 0.0494, 0.0549, 0.0576], 0.0003),
-    }, note="the keenest retail financing: the whole ladder within 4bp"),
+    }, note="a 1.5% spread: survivable borrowing still adds 1.3 points"),
     Case("--gamma-s 0.25 --fin-spread 0.03", {
-        "net_ceiling": (0.0761, 0.0005),   # "-2.51%": past the crossover
-        "net_survivable": (0.0483, 0.0003), # "+1.36% at 3%"
+        "net_ceiling": (0.0761, 0.0005),   # "+7.61%" at 3%
+        "net_survivable": (0.0483, 0.0003), # the table: "spread 3.0%  +4.83%"
         "net_ladder": ([0.0415, 0.0457, 0.0483, 0.0495], 0.0003),
-    }, note="a 3% spread: every levered row below the unlevered one"),
+    }, note="a 3% spread, still below the 4.54% break-even: borrowing still adds"),
     Case("--gamma-s 0.25 --p-star 0.10", {
         "table_equity": ([0.76, 0.92, 1.16], 0.005),  # the two-ledger table, Conservative
-        # "up to 30% of Conservative's at five": the table's largest share,
+        # "up to 31% of Conservative's at five": the table's largest share,
         # the same put margin beside the smallest book.
         "table_equity_frac": ([0.31, None, None], 0.005),
     }, note="the Conservative regime's equity row"),

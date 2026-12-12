@@ -67,38 +67,36 @@ def compute(cfg=None, measure="P", horizon=30.0, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "put": (0.1651, 0.0010),        # section 09: "put premiums 0.1591 per year"
-        "call": (0.3634, 0.0020),       # "call premiums 0.3716 per year"
-        "premiums": (0.5286, 0.0010),   # the vol-risk-premium table: "20.0% (fair) 0.5307"
-        "dividends": (0.1708, 0.0010),  # "dividends 0.2407 per year"
-        # The account's cash at r (TODO II-35): eq:income "interest 0.0114", and
+        "put": (0.1651, 0.0010),        # section 09: "put premiums 0.1651 per year"
+        "call": (0.3634, 0.0020),       # "call premiums 0.3634 per year"
+        "premiums": (0.5286, 0.0010),   # the vol-risk-premium table: "20.0% (fair) 0.5286"
+        "dividends": (0.1708, 0.0010),  # "dividends 0.1708 per year"
+        # The account's cash at r (TODO II-35): eq:income "interest 0.0113", and
         # the paragraph after it, "0.0098 a year" and "0.0016".  r*gamma_p*k on
         # the collateral, and each leg's premiums times
-        # e^(r*tau) - 1, checked by hand: 0.05*0.2*0.98 and 0.1591*(e^(0.05/52) - 1)
-        # + 0.3706*(e^(0.05/13) - 1).
+        # e^(r*tau) - 1, checked by hand: 0.05*0.2*0.978 and 0.1651*(e^(0.05/52) - 1)
+        # + 0.3634*(e^(0.05/13) - 1).
         "interest": (0.0113, 0.0002),
         "collateral": (0.0098, 0.0001),
         "float": (0.0016, 0.0001),
-        "income": (0.7107, 0.0020),     # eq:income "Track A income 0.7827 per year"
+        "income": (0.7107, 0.0020),     # eq:income "Track A income 0.7107 per year"
     }, note="Standard regime, 30y; call leg pinned transitively"),
     Case("--p-star 0.10", {
-        "income": (0.3465, 0.0020),     # Conservative: "Track A income 0.381/yr"
+        "income": (0.3465, 0.0020),     # Conservative: "Track A income 0.347/yr"
     }, note="Conservative regime"),
     # The volatility-risk-premium sweep of section 09 -- premiums per year as the
     # quote gets richer.  Only the quote moves, so this is the premiums column of
     # that table; the excess it buys is in returns_benchmark.py.
     Case("--iv-spread 0.005", {
-        "premiums": (0.5540, 0.0010),   # the table: "20.5%  0.5565"
+        "premiums": (0.5540, 0.0010),   # the table: "20.5%  0.5540"
     }, note="sigma_IV = 20.5%, half a vol point of overpricing"),
     Case("--iv-spread 0.010", {
-        "premiums": (0.5798, 0.0010),   # "21.0%  0.5828"
+        "premiums": (0.5798, 0.0010),   # "21.0%  0.5798"
     }, note="sigma_IV = 21.0%"),
     Case("--iv-spread 0.020", {
-        "premiums": (0.6327, 0.0010),   # "22.0%  0.6366"
+        "premiums": (0.6327, 0.0010),   # "22.0%  0.6327"
     }, note="sigma_IV = 22.0%"),
 ]
 
