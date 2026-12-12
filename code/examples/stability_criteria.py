@@ -86,22 +86,20 @@ def compute(cfg=None, measure="P", horizon=None, g=0.0, ctx=None, **kw):
     }
 
 
-# Moved to the running example's mu = 10% on 2026-12-11 (TODO II-44); the prose
-# and the quotes beside these literals still read mu = 7% until the section is revised.
 CASES = [
     Case("", {
-        "nu": (0.055, 0.0005),          # section 10: "ν +2.5%"
+        "nu": (0.055, 0.0005),          # section 10: "ν +5.5%"
         "count_ok": (1, 0),             # "lots come back ✔"
-        "m": (0.075, 0.0005),           # "real world (m = 4.5%)"
+        "m": (0.075, 0.0005),           # "real world (m = 7.5%)"
         "sigma2": (0.04, 0.0005),       # sigma = 20%
-        "capital_ok": (1, 0),           # "capital comes back ✔ by 1.2 points"
-        "nu_minus_g": (0.055, 0.0005),  # "ν is the ceiling on g": 2.5% of room
+        "capital_ok": (1, 0),           # "capital comes back ✔ by 7.4 points"
+        "nu_minus_g": (0.055, 0.0005),  # "ν is the ceiling on g": 5.5% of room
         "account_ok": (1, 0),           # at g = 0 the third collapses onto the first
-        "theta": (2.75, 0.01),          # "tail exponent θ 1.25"
-        "sigma_count": (0.387, 0.001),    # the table: "sigma < 30.0%"
-        "sigma_capital": (0.274, 0.001),  # "sigma < 21.2%"
-        "delta_count": (0.080, 0.001),    # "delta < 5.0%"
-        "delta_capital": (0.060, 0.001),  # "delta < 3.0%"
+        "theta": (2.75, 0.01),          # "tail exponent θ 2.75"
+        "sigma_count": (0.387, 0.001),    # the table: "sigma < 38.7%"
+        "sigma_capital": (0.274, 0.001),  # "sigma < 27.4%"
+        "delta_count": (0.080, 0.001),    # "delta < 8.0%"
+        "delta_capital": (0.060, 0.001),  # "delta < 6.0%"
     }, note="Standard regime, real world"),
     Case("--measure Q", {
         "nu": (0.005, 0.0005),          # "ν +0.5%"
@@ -160,6 +158,10 @@ CASES = [
         "count_ok": (1, 0),             # lots still return (they did not at 7%)
         "theta": (1.0, 0.005),          # table: capital boundary "δ < 6.0%"
     }, note="a 6% yielder: on the capital boundary in dividend yield"),
+    Case("--mu 0.13", {
+        "sigma_count": (0.458, 0.001),    # "at the twentieth century's mu ~ 13% the
+        "sigma_capital": (0.324, 0.001),  #  two boundaries stand at 45.8% and 32.4%"
+    }, note="the twentieth century's equity premium"),
 ]
 
 

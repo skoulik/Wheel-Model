@@ -13,7 +13,7 @@ By [the holding-time section](#para:holding-first-passage-question), a lot leave
 
 Above the line, every lot eventually comes back, mean holding time is finite, and Little's law returns a finite inventory. Below it, a fixed fraction of every year's assignments — [eq:trapped](#eq:trapped) — never returns. Those lots accumulate at a constant rate, forever, and no amount of patience recovers them. The failure is not that returns are poor; it is that the strategy has an absorbing state and keeps feeding it.
 
-Rearranged, this is a statement about volatility: the wheel needs **μ − δ > σ²/2**. At μ = 7% and δ = 2.5%, that means σ below **30%**.
+Rearranged, this is a statement about volatility: the wheel needs **μ − δ > σ²/2**. At μ = 10% and δ = 2.5%, that means σ below **38.7%**.
 
 ## The second boundary: does the capital come back?
 
@@ -42,14 +42,14 @@ Seen through [the inventory section](#sec:inventory)'s generalised law, the two 
 
 Below the first boundary the holding times themselves diverge and the count goes with them. Between the two, the count law survives intact and it is the *weighted* total that runs away. So this section is not a separate stability theory bolted onto the inventory section; it is the failure analysis of the identity that section is built on, and the strategy has exactly as many boundaries as that identity has hypotheses.
 
-In volatility terms the capital boundary sits at **σ < 21.2%** — against 30% for the lot count. The two are far apart, and the running example lives between them in an uncomfortable way:
+In volatility terms the capital boundary sits at **σ < 27.4%** — against 38.7% for the lot count. The two are far apart, and the running example sits well inside both:
 
 | | condition | boundary in σ | boundary in δ | Standard regime |
 |---|---|---|---|---|
-| lots come back | μ − δ > σ²/2 | σ < 30.0% | δ < 5.0% | ✔ comfortable |
-| capital comes back | μ − δ > σ² | σ < 21.2% | δ < 3.0% | ✔ **by 1.2 points** |
+| lots come back | μ − δ > σ²/2 | σ < 38.7% | δ < 8.0% | ✔ comfortable |
+| capital comes back | μ − δ > σ² | σ < 27.4% | δ < 6.0% | ✔ **by 7.4 points** |
 
-At σ = 20% and δ = 2.5%, the strategy clears the capital boundary by 1.2 volatility points, or half a point of dividend yield. A quality name at 22% volatility, or the same name raising its payout to 3.5%, is on the other side — where lots still recycle, one by one, but the expected capital tied up in them does not converge.
+At σ = 20% and δ = 2.5%, the strategy clears the capital boundary by 7.4 volatility points, or 3.5 points of dividend yield; at the twentieth century's μ ≈ 13% the two boundaries stand at 45.8% and 32.4%. A name at 28% volatility, or the same name raising its payout to 6%, is on the other side — where lots still recycle, one by one, but the expected capital tied up in them does not converge.
 
 Between the two boundaries lies a regime worth naming, because it is counterintuitive: **every lot comes back, and the capital still runs away.** Inventory is finite, each individual position resolves eventually, nothing looks broken from the inside — and expected capital is unbounded, because the rare very deep lots cost exponentially more than the common shallow ones. An operator in this band who reasons "every position I have ever held has eventually recycled" is stating something true and irrelevant.
 
@@ -57,16 +57,17 @@ Between the two boundaries lies a regime worth naming, because it is counterintu
 
 Unbounded expected capital is a statement about an operator with unlimited money, and no real account has any. [The constrained section](#sec:constrained) gives capacity a ceiling set by the account's equity, and a put whose assignment would breach it is not sold. Nothing can then diverge: the account holds what it can pay for and refuses the rest.
 
-So past the capital boundary what runs away is not the capital committed but the capital *demanded* — A\*, the equity at which the ceiling stops binding — and what shrinks is the fraction of the strategy the account manages to run. Reading that fraction for an account sized at the running example's own A\* of 19.23 share prices, and moving the stock underneath it:
+So past the capital boundary what runs away is not the capital committed but the capital *demanded* — A\*, the equity at which the ceiling stops binding — and what shrinks is the fraction of the strategy the account manages to run. Reading that fraction for an account sized at the running example's own A\* of 6.81 share prices, and moving the stock underneath it:
 
 | σ | where it sits | A\* | share of the strategy that account runs |
 |---|---|---|---|
-| 20.0% | inside both | 19.23 | 100% |
-| 21.2% | *on* the capital boundary | 23.69 | 81% |
-| 25.0% | past it | 48.97 | 39% |
-| 30.0% | on the count boundary | infinite | 0% |
+| 20.0% | inside both | 6.81 | 100% |
+| 25.0% | inside both | 13.41 | 51% |
+| 27.4% | *on* the capital boundary | 18.46 | 37% |
+| 30.0% | past it | 26.58 | 26% |
+| 38.7% | on the count boundary | infinite | 0% |
 
-The crossing is not a cliff. At the capital boundary itself the account is still running four fifths of the wheel, and the fraction reaches zero only at the *first* boundary, where holding time itself is infinite. What the second boundary marks is where the equity required begins to move much faster than the stock does: 25% volatility is not a different asset class from 21%, and it asks for more than twice the money.
+The crossing is not a cliff. At the capital boundary itself the account is still running over a third of the wheel, and the fraction reaches zero only at the *first* boundary, where holding time itself is infinite. What the second boundary marks is where the equity required begins to move much faster than the stock does: 30% volatility is not a different asset class from 20%, and it asks for four times the money.
 
 And note what that failure mode looks like from the inside: **no margin call, no loss, nothing a statement would show.** An account past the capital boundary holds a handful of deep lots, sells a put only when one of them finally leaves, and has quietly stopped being a wheel while every position in it still resolves exactly as promised.
 
@@ -82,11 +83,11 @@ Three things about it earn it a place beside the other two rather than above the
 
 **It is the only one of the three that spares an unlevered account.** An operator who borrows nothing has no debit, no barrier, and no exposure to this boundary whatever the stock does. That is the whole reason it is third rather than first: the other two bind everybody.
 
-**It is the only one of the three the operator can move.** ν belongs to the stock, and all an operator can do about it is own something else. g is a cash policy, revisited every time income arrives, and it moves survival by a factor of about thirty: measured over the thirty years after an account fills up, retaining all income gets **0.29%** of accounts sold out, and withdrawing the income while the interest accrues gets **9.30%** — on identical stocks, at identical leverage, on the same price paths. Retained income repays the debit and de-levers the account; withdrawn income leaves the interest compounding against a price whose median grows at 2.5% while the loan costs 5%. [The constrained section](#sec:constrained) has all four policies and the mechanism in full.
+**It is the only one of the three the operator can move.** ν belongs to the stock, and all an operator can do about it is own something else. g is a cash policy, revisited every time income arrives, and it moves survival by a factor of two and a half: measured over the thirty years after an account fills up, retaining all income gets **12%** of accounts sold out, and withdrawing the income while the interest accrues gets **31%** — on identical stocks, at identical leverage, on the same price paths. Retained income pays the debit down; withdrawn income leaves the interest to compound on it. [The constrained section](#sec:constrained) has all four policies and the mechanism in full.
 
 **And it is the fast one.** The other two can be crossed for years before an operator notices, because all they withhold is recoveries that were never on a schedule to begin with. This one ends the account on a particular morning, at a price someone else chose, and the recovery that follows is no use because the shares are gone.
 
-One caution about the arithmetic, which the same section carries in full. The closed form pins the withdraw-everything policy at g = r_b = 5%, which would cross ν = 2.5% by a clean factor of two; simulated, the rate that policy actually realizes is **about +1.4%**, because withdrawing the income shrinks the account faster than the interest compounds the debit. Read as ν > g, the boundary is then not crossed at all, and the policy is still the one liquidated most often: ν is how fast a book grows while it keeps its lots, and an account shrinking against the price has a book that grows more slowly. ν > g is the criterion for an account that holds its size; the evidence beyond it is the ranking of the policies, not any nominal rate.
+One caution about the arithmetic, which the same section carries in full. The closed form pins the withdraw-everything policy at g = r_b = 5%, just inside ν = 5.5%; simulated, the rate that policy actually realizes is **about +0.9%**, because withdrawing the income shrinks the account faster than the interest compounds the debit. Read as ν > g, the boundary is then far from crossed, and the policy is still the one liquidated most often: ν is how fast a book grows while it keeps its lots, and an account shrinking against the price has a book that grows more slowly. ν > g is the criterion for an account that holds its size; the evidence beyond it is the ranking of the policies, not any nominal rate.
 
 (The two liquidation figures are from `python code/wheel_sim.py --scenario constrained --paths 16000`, at a fixed seed.)
 
@@ -94,18 +95,18 @@ One caution about the arithmetic, which the same section carries in full. The cl
 
 Now run both of the stock's own tests under the market's pricing drift, m = r − δ = 2.5%, which by [the entry section](#para:one-drift-two-readings) is a full reading of the model rather than a different model:
 
-| | real world (m = 4.5%) | the market's prices (m = 2.5%) |
+| | real world (m = 7.5%) | the market's prices (m = 2.5%) |
 |---|---|---|
-| ν | +2.5% | +0.5% |
-| tail exponent θ | 1.25 | **0.25** |
+| ν | +5.5% | +0.5% |
+| tail exponent θ | 2.75 | **0.25** |
 | lots come back | ✔ | ✔ barely |
-| capital comes back | ✔ barely | ✘ **fails** |
-| mean holding time | 2.1 years | ≈ 9 years |
-| equilibrium lots | 21.8 | ≈ 94 |
+| capital comes back | ✔ | ✘ **fails** |
+| mean holding time | 0.97 years | ≈ 9 years |
+| equilibrium lots | 10.1 | ≈ 94 |
 
-**The option market prices this stock as one whose wheel inventory never clears.** Under the measure that sets the premiums the operator collects, holding times run to nine years, equilibrium inventory approaches a hundred lots, and expected capital is infinite. The third boundary tightens in step, since ν is the ceiling on g: the room a levered operator has to take cash out of the account falls from 2.5% a year to half a point.
+**The option market prices this stock as one whose wheel inventory never clears.** Under the measure that sets the premiums the operator collects, holding times run to nine years, equilibrium inventory approaches a hundred lots, and expected capital is infinite. The third boundary tightens in step, since ν is the ceiling on g: the room a levered operator has to take cash out of the account falls from 5.5% a year to half a point.
 
-This is the sharpest statement in the article, and it is not a paradox. Risk-neutral pricing is what the market charges to bear risk; it deliberately assumes away the compensation for holding equities. Reading the wheel in that measure therefore shows the strategy stripped of its only real engine — and what remains does not clear. **The entire difference between a wheel that recycles in two years and one that never recycles is the equity risk premium μ − r = 2%.** The strategy is not an income machine that happens to hold stock. It is a leveraged bet that stocks go up, wearing the costume of an income machine, and its stability rests on the same assumption its returns do.
+This is the sharpest statement in the article, and it is not a paradox. Risk-neutral pricing is what the market charges to bear risk; it deliberately assumes away the compensation for holding equities. Reading the wheel in that measure therefore shows the strategy stripped of its only real engine — and what remains does not clear. **The entire difference between a wheel that recycles in a year and one that never recycles is the equity risk premium μ − r = 5%.** The strategy is not an income machine that happens to hold stock. It is a leveraged bet that stocks go up, wearing the costume of an income machine, and its stability rests on the same assumption its returns do.
 
 ## The ratchet: crash, then flatline
 
@@ -113,29 +114,29 @@ Boundaries describe steady states. The way real portfolios get into trouble is a
 
 A geometric decline — the stock falling by the same percentage repeatedly — is the *benign* case, which is worth knowing because it is the one that sounds most alarming. Each successive assignment happens at a lower price, so each new lot's basis is a fixed fraction of the last, and the total cost basis of infinitely many lots converges like a geometric series. Falling markets, by themselves, do not bury the strategy; they buy inventory ever more cheaply.
 
-What buries it is falling and then *stopping*. Simulating a crash (a quarter with an expected 30% log-drop at 35% volatility) followed by three years of flat market at μ = 0, then a return to calm:
+What buries it is falling and then *stopping*. Simulating a crash (a quarter with an expected 30% log-drop at 35% volatility) followed by three years of flat market at μ = 0, then a return to calm, on a stock that pays no dividend:
 
     year                     1.0    2.0   2.25    3.0    4.0    5.0    6.0    8.0   10.0
-    lots held               3.23   4.98   7.01   9.48  11.38  12.35  13.12  12.89  12.68
-    capital, market value   3.42   5.17   7.21   9.68  11.57  12.55  13.32  13.08  12.88
-    capital, cost basis     3.74   5.89  11.01  14.02  17.51  19.51  21.11  21.49  21.37
-    paper loss (the gap)    0.32   0.72   3.80   4.34   5.94   6.97   7.79   8.41   8.49
+    lots held               3.01   4.47   6.52   9.01  10.90  11.91  12.28  11.17  10.22
+    capital, market value   3.20   4.66   6.72   9.20  11.10  12.10  12.48  11.37  10.42
+    capital, cost basis     3.48   5.23  10.06  13.05  16.44  18.45  19.19  17.67  16.06
+    paper loss (the gap)    0.28   0.57   3.34   3.85   5.35   6.35   6.71   6.30   5.64
 
-Two things happen, and on a weekly cadence the first is no longer negligible. Through the crash quarter itself inventory rises from 5.0 to 7.0 lots: thirteen puts are sold into a falling market in the space of that quarter, where an operator selling monthly would have written three.
+Two things happen, and on a weekly cadence the first is no longer negligible. Through the crash quarter itself inventory rises from 4.5 to 6.5 lots: thirteen puts are sold into a falling market in the space of that quarter, where an operator selling monthly would have written three.
 
-Market-value capital rises with the lot count, 5.2 to 7.2, and it can do nothing else — at market a share is worth a share however far it has fallen, so Track B counts lots and only lots. What nearly doubles is the *cost basis*, 5.9 to 11.0. The difference between the two rows is the accumulated paper loss on standing inventory, as [the returns section](#sec:returns) named it, and it is the one quantity in the table that behaves violently: **more than fivefold in a single quarter, 0.7 to 3.8.** That is the crash's real signature. It is not capital newly committed; it is capital already committed and now under water. And it does not come back with the market: between years 6 and 10 the lot count *falls*, 13.1 to 12.7, while the paper loss goes on *rising*, 7.8 to 8.5.
+Market-value capital rises with the lot count, 4.7 to 6.7, and it can do nothing else — at market a share is worth a share however far it has fallen, so Track B counts lots and only lots. What nearly doubles is the *cost basis*, 5.2 to 10.1. The difference between the two rows is the accumulated paper loss on standing inventory, as [the returns section](#sec:returns) named it, and it is the one quantity in the table that behaves violently: **nearly sixfold in a single quarter, 0.6 to 3.3.** That is the crash's real signature. It is not capital newly committed; it is capital already committed and now under water. And it comes back only slowly with the market: between years 6 and 10 the lot count falls by a sixth, 12.3 to 10.2, and the paper loss by less, 6.7 to 5.6.
 
-But the larger damage is still the flatline that follows. With μ = 0 the drift becomes ν = −4.5%, deep in the unstable region on *both* criteria, and the warehouse simply fills: lots keep arriving at 10.4 a year and essentially none leave. Inventory **more than doubles again** from its pre-crash level over the next four years, and then four *further* years of restored, healthy drift claw back barely a tenth of the peak.
+But the larger damage is still the flatline that follows. With μ = 0 the drift on that stock becomes ν = −2%, in the unstable region on *both* criteria, and the warehouse simply fills: lots keep arriving at 10.4 a year and few leave. Inventory **nearly triples** from its pre-crash level over the next three years, and then almost five *further* years of restored, healthy drift claw back less than a fifth of the peak.
 
 (Those figures come from 300 simulated paths at a fixed seed: `python code/wheel_sim.py --scenario stress --paths 300`.)
 
-That asymmetry — filled in three years, drained in decades — is the ratchet, and it follows directly from the transient of [the inventory section](#sec:inventory). Accumulation happens at the arrival rate, which is fast and constant. Release happens at the first-passage rate, which is slow and gets slower with depth. Through the flatline the warehouse gains about 1.6 lots a year; once healthy drift returns it sheds about 0.35. A strategy whose inventory fills four to five times faster than it drains does not mean-revert in any sense an operator would recognize.
+That asymmetry — filled in three years, drained in decades — is the ratchet, and it follows directly from the transient of [the inventory section](#sec:inventory). Accumulation happens at the arrival rate, which is fast and constant. Release happens at the first-passage rate, which is slow and gets slower with depth. Through the flatline the warehouse gains about 2.0 lots a year; once healthy drift returns it sheds about 0.45. A strategy whose inventory fills four times faster than it drains does not mean-revert in any sense an operator would recognize.
 
 ## Reflexivity: the parameters move together
 
 One last reason the boundaries are closer than they look. The model treats μ, σ and δ as constants. In stress they move, they move at the same time, and every one of them moves the wrong way.
 
-- **Volatility rises in falling markets** — reliably, and by a lot. Since it enters ν quadratically and enters both criteria, a move from 20% to 30% is enough to cross both boundaries at once. That is the level of volatility rising and staying risen, which moves ν directly. It is not what [the returns section](#para:smaller-book-moving-volatility) simulates: there volatility swings around a fixed average variance, and the book's mean holding time shortens rather than lengthens.
+- **Volatility rises in falling markets** — reliably, and by a lot. Since it enters ν quadratically and enters both criteria, a move from 20% to 30% is enough to cross the capital boundary, and one to 40% crosses the count boundary as well. That is the level of volatility rising and staying risen, which moves ν directly. It is not what [the returns section](#para:smaller-book-moving-volatility) simulates: there volatility swings around a fixed average variance, and the book's mean holding time shortens rather than lengthens.
 - **Rising volatility widens the strikes** the operator sells at a fixed p\*, which sounds protective, but the assignments that do occur land deeper.
 - **Dividend cuts** arrive in exactly the same conditions, and δ falling helps ν — but a cut usually signals a fall in μ that more than offsets it.
 - **The operator's own μ estimate** is at its least reliable precisely when it matters most, since the "fundamentally sound" judgment that justifies μ > 0 is being tested by the same event.
@@ -156,10 +157,10 @@ Take S to be ln S_t. Lots come back when the log price drifts up in the long run
 | lots return when m exceeds | σ²/2 = 2.00% | 2.00% |
 | capital returns when m exceeds | σ² = 4.00% | 4.31% |
 
-The lots' boundary stays where it was: the process is scaled so that its variance averages σ², and a mean drift sees that average and little else. The capital's moves by a third of a point, and the running example's m = 4.5% clears it by 0.19 points rather than 0.50 — a volatility that moves takes three fifths of the margin without changing its average.
+The lots' boundary stays where it was: the process is scaled so that its variance averages σ², and a mean drift sees that average and little else. The capital's moves by a third of a point, and the running example's m = 7.5% clears it by 3.19 points rather than 3.50 — a volatility that moves takes a third of a point of the margin without changing its average.
 
 <a id="para:theta-moving-volatility"></a>
-θ carries over the same way. Λ(−θ) = 0 is what insurance mathematics calls the Lundberg equation, and its positive root is the adjustment coefficient for a Markov additive process just as 2ν/σ² is for one σ ([Asmussen](#ref:asmussen-2003), theorem XIII.8.3); call it θ_v. A lot's chance of ever standing x deep falls in proportion to e^(−θ_v·x) as x grows, so θ_v is the rate at which the deep strata thin out, and it exceeds 1 exactly when capital comes back — Λ is convex and zero at zero, so Λ(−1) < 0 and θ_v > 1 say the same thing. At the running example θ_v = 1.08, against θ = 1.25.
+θ carries over the same way. Λ(−θ) = 0 is what insurance mathematics calls the Lundberg equation, and its positive root is the adjustment coefficient for a Markov additive process just as 2ν/σ² is for one σ ([Asmussen](#ref:asmussen-2003), theorem XIII.8.3); call it θ_v. A lot's chance of ever standing x deep falls in proportion to e^(−θ_v·x) as x grows, so θ_v is the rate at which the deep strata thin out, and it exceeds 1 exactly when capital comes back — Λ is convex and zero at zero, so Λ(−1) < 0 and θ_v > 1 say the same thing. At the running example θ_v = 2.08, against θ = 2.75.
 
 ## When part of a move comes back: the boundaries in permanent variance
 
@@ -172,13 +173,13 @@ Holding the temporary parts' shares of σ² at their fitted values, σ_P² is 0.
 
 | | one σ | with the temporary parts |
 |---|---|---|
-| lots come back when σ is below | 30.0% | 33.6% |
-| capital comes back when σ is below | 21.2% | 23.8% |
-| lots come back when δ is below | 5.0% | 5.4% |
-| capital comes back when δ is below | 3.0% | 3.8% |
-| tail exponent θ at the running example | 1.25 | 1.83 |
+| lots come back when σ is below | 38.7% | 43.4% |
+| capital comes back when σ is below | 27.4% | 30.7% |
+| lots come back when δ is below | 8.0% | 8.4% |
+| capital comes back when δ is below | 6.0% | 6.8% |
+| tail exponent θ at the running example | 2.75 | 3.71 |
 
-The running example clears the capital boundary by 3.8 volatility points rather than 1.2. The walk itself agrees, exits and all: at σ = 28%, where both readings' capital runs away, a cohort of lots' expected capital grows by 1.73% a year in its hundredth year, against σ_P² − m = 1.74%, where one σ's walk reads 3.31% against σ² − m = 3.34%.
+The running example clears the capital boundary by 10.7 volatility points rather than 7.4. The walk itself agrees, exits and all, read where each settles within a century: at σ = 34%, past both readings' capital boundaries, a cohort of lots' expected capital grows by 1.67% a year in its hundredth year, against σ_P² − m = 1.70%, and at σ = 30% one σ's walk reads 1.47% against σ² − m = 1.50%.
 
 Both boundaries become easier to clear, and that needs reading with care. The options are still priced at σ, a week's moves still carry nearly all of σ², and a lot assigned in a fall still has most of that fall to climb. What the temporary parts change is how variance accumulates over years, and the boundaries are statements about years. The option market's reading does not move at all. Under the pricing measure the stock's drift is r − δ in every state: an expected rebound is a real-world expected return, like μ itself, and replication prices it away with the rest. So that reading keeps one σ's boundaries, and the distance between the two worlds grows.
 
@@ -190,4 +191,4 @@ The wheel has three failure modes. The first two are slow, silent, and are not "
 2. **m ≤ σ²** — lots come back but the capital in them does not converge, so the strategy's demands grow without bound even while every individual position eventually resolves. Inside a finite account nothing can diverge, and the same crossing appears instead as the equity the strategy demands running away from the equity the account has, with the share of the strategy it manages to run decaying behind it.
 3. **ν ≤ g** — the debit outgrows the price and someone else closes the account. This one *is* losing money on a trade, and it is the fast one; it is also the only one an unlevered operator is exempt from, and the only one any operator can move.
 
-Of the two that bind everybody, the second is the tighter and the less intuitive, and at the article's own running parameters it is 1.2 volatility points away. Whether an operator is inside it is not a matter of temperament or conviction about the company; it is arithmetic on three numbers. Whether they are inside the third is not arithmetic on the stock at all — it is arithmetic on what they do with the cash.
+Of the two that bind everybody, the second is the tighter and the less intuitive, and at the article's own running parameters it is 7.4 volatility points away. Whether an operator is inside it is not a matter of temperament or conviction about the company; it is arithmetic on three numbers. Whether they are inside the third is not arithmetic on the stock at all — it is arithmetic on what they do with the cash.

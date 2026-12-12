@@ -299,6 +299,7 @@ Backs [eq:count-criterion](#eq:count-criterion), [eq:capital-criterion](#eq:capi
 | `python code/examples/stability_criteria.py --delta 0.01` | nu = +0.0700 |
 | `python code/examples/stability_criteria.py --delta 0.04` | nu = +0.0400 |
 | `python code/examples/stability_criteria.py --delta 0.06` | nu = +0.0200, count_ok = 1, theta = 1.0000 |
+| `python code/examples/stability_criteria.py --mu 0.13` | sigma_count = 45.83%, sigma_capital = 32.40% |
 
 ## The Finite Account: Capacity and Survival
 

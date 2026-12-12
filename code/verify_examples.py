@@ -1949,6 +1949,10 @@ def main():
           edge["A*"], 18.46, 0.05)
     check("...what an account sized for the running example still runs there",
           edge["throughput"], 0.369, 0.005)
+    check("sec10: A* at sigma = 30%, past the capital boundary", past["A*"], 26.58, 0.05)
+    check("...where the account sized for the running example runs a quarter of the wheel",
+          past["throughput"], 0.256, 0.005)
+    check("...and four times the running example's equity", past["A*"] / A_star, 3.9, 0.05)
     if not (edge["throughput"] > past["throughput"] > 0.0):
         FAILURES.append("throughput does not decay across the capital boundary")
 

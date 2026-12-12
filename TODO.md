@@ -701,10 +701,8 @@ Where the prose must change its argument and not only its figures:
   prose, are still to run.
 - §15: x\* sits 69% below the strike.
 - Claims unsigned until §11 is revised: `11-constrained.md` on `para:inventory-approach-years`
-  (§08's renamed `ninety-years` anchor) and on `para:capital-market-value` (§11 still quotes
-  11.52). §11's account stays at §09's thirty-year capital, now 8.23 (plan question 2, A).
-- §10 still says a move from σ = 20% to 30% crosses both boundaries; at μ = 10% it crosses
-  only the capital one (27.4%).
+  (§08's renamed `ninety-years` anchor), on `para:capital-market-value` (§11 still quotes
+  11.52) and on `para:theta-moving-volatility` (θ_v is 2.08, h's spread 0.94–1.10). §11's account stays at §09's thirty-year capital, now 8.23 (plan question 2, A).
 - The quoted comments in `returns_*` and `account_*` example modules still read μ = 7% beside
   current literals, under their lag notes: one mechanical pass when §11 is revised.
 
