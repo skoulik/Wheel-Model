@@ -795,21 +795,24 @@ are drafted rather than be discovered afterwards.
 
   **Quantified 2026-07-29 (II-7), and the warning has a second half that is worse than the
   first.** The mistake is not only that demand is bursty *around* its mean: the mean itself is a
-  near-singular function of two parameters nobody knows exactly. A\* runs **7.97 / 19.23 / 48.97
-  / >126** across σ = 15/20/25/28% and diverges at 30%, a local elasticity of **3.5** rising to a
-  4.2 secant by σ = 25% — a 1% relative error in the volatility estimate is a 3.5% error in the
-  equity required, and the sensitivity worsens as volatility rises — while the dials the
-  operator actually chooses (p\*, the cadence, n) move it proportionally and predictably. Sized
-  for the running example and run on a σ = 25% stock, an account retains **39.3% throughput**.
-  Both halves belong in this subsection: the distribution around the mean, and the fragility of
-  the mean. Anything quoting the elasticity must say which of 3.5 and 4.2 it means.
+  near-singular function of two parameters nobody knows exactly. At μ = 10% (TODO II-44, §11) A\*
+  runs **3.31 / 6.81 / 13.41 / 26.58** across σ = 15/20/25/30% and diverges at 38.7%, a local
+  elasticity of **2.8** rising to a 3.0 secant by σ = 25% — a 1% relative error in the volatility
+  estimate is a 2.8% error in the equity required, and the sensitivity worsens as volatility
+  rises — while the dials the operator actually chooses (p\*, the cadence, n) move it
+  proportionally and predictably. Sized for the running example and run on a σ = 25% stock, an
+  account retains **51% throughput**. Both halves belong in this subsection: the distribution
+  around the mean, and the fragility of the mean — and §11 found the first already biting on one
+  name, an account above A\* refused puts on 98.5% of simulated paths. Anything quoting the
+  elasticity must say which of 2.8 and 3.0 it means.
 
   **Cadence is the third sizing dial, handed here by II-19** (measured 2026-07-31, recorded in
-  this item 2026-08-01 so the figures sit where the work is). Capital per name is **11.59** share
-  prices at weekly cadence against **3.28** at quarterly, at the same ~1.5% return on capital — so
-  a 100-share-price account carries **8.6 names doing 89.7 lots/yr, or 30.5 names doing 24.4
+  this item 2026-08-01 so the figures sit where the work is; at μ = 10% since TODO II-44). Capital
+  per name is **8.23** share prices at weekly cadence against **2.52** at quarterly, at 4.15% and
+  3.06% over the risk-free rate, the difference being the exposure the calls sell — so a
+  100-share-price account carries **12.2 names doing 126 lots/yr, or 39.7 names doing 31.7
   lots/yr**. **Cadence buys names by giving up throughput.** It is *not* a capital-efficiency gain:
-  capital per lot of throughput **rises 3.7×** as cadence slows, from 1.11 to 4.10. §09 states the
+  capital per lot of throughput **rises 4.0×** as cadence slows, from 0.79 to 3.15. §09 states the
   invariance and points here; this subsection owns what an operator does with it. **The sizing
   argument may not assume the extra names reduce variance** — that is the distributional claim two
   bullets up, which §12 has to *derive* before sizing is allowed to spend it. II-19 stated the
@@ -1337,7 +1340,7 @@ live data, not only simulation.
   **The puzzle the post-entry drift leaves, which the temporary components deepen** (2026-12-09).
   Live lots rise fast after entry, yet they survive longer early on than the model's: 70% are
   still held at 30 days against 47%. The temporary components shorten holding further, the mean
-  from 2.10 to 1.52 years at the running example, so they explain the excess drift and move T5
+  from 0.97 to 0.77 years at the running example (2.10 to 1.52 at μ = 7%), so they explain the excess drift and move T5
   the wrong way. The candidates are the ones III-1 named:
   - calls struck above the basis, 21% of the call cover on held weekdays (T3; uncovered lots are
     ruled out, a call being open on 96.3% of held weekdays after the delivery day);
@@ -1436,15 +1439,16 @@ live data, not only simulation.
   [Little (2011)](#ref:little-2011) §2.2, via **II-30**, closed 2026-08-04 — §08 now carries the
   window reading and `inventory_little.py` prints W(H)).
 
-  *The trap: a window cannot see E[W], and comparing a live holding time to 2.10 years is a
+  *The trap: a window cannot see E[W], and comparing a live holding time to 0.97 years is a
   category error.* What a window of length H measures is the **in-window** residence — a lot
   assigned in month 12 of a 15-month record contributes three months and is still open. II-30
   gives the model-side comparand, W(H) = E[I over [0,H]]/λ, and at the running example's parameters
-  it reads **13.5 weeks at H = 1.25 y** against E[W] = 2.10 years, a factor of **eight**. (The live
+  it reads **12.7 weeks at H = 1.25 y** against E[W] = 0.97 years, a factor of **four** (13.5
+  weeks against 2.10 years, a factor of eight, at μ = 7%). (The live
   window is now H = 1.57 y and lengthens with every tranche, so recompute W(H) at the window's own
   length rather than reusing the 1.25 y figure.) So the
   quantity to put beside a live mean holding time is W(H) at the live window's own length and the
-  live parameters, computed the same way — not 2.10, and not the median either. This bites nothing
+  live parameters, computed the same way — not 0.97, and not the median either. This bites nothing
   today only because no bullet above quotes a live mean holding time; it bites the moment §14
   does, which is exactly the shape of the calendar/session trap two bullets up.
 

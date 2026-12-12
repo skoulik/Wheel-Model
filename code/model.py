@@ -1254,8 +1254,8 @@ def inventory_at(C, measure, occ, t):
 
     Deliberately distinct from economics(horizon=t)["I"], which is the time
     *average* of E[I(u)] over [0,t].  Both are wanted and they are far apart
-    while the system is still filling: at the running example they read 15.32
-    and 11.33 at thirty years.  The average is the one a return is measured
+    while the system is still filling: at the running example they read 9.61
+    and 8.04 at thirty years.  The average is the one a return is measured
     against, since capital committed across a window is what the window's
     return has to be divided by; this one is what the operator is holding
     when the horizon arrives.
@@ -3244,16 +3244,16 @@ def vol_boundaries(C):
 # answer is that these formulas are RIGHT ABOUT WHAT THEY DESCRIBE and that
 # what they describe is not an operator.  Simulated with the book frozen as
 # the closed form freezes it, the barrier is reproduced at every horizon and
-# at probabilities from 1% to 48%, worst disagreement 1.1 standard errors.
+# at probabilities from 0.9% to 27%, worst disagreement 0.9 standard errors.
 # Simulated with
 # the account allowed to go on selling puts under a utilization rule, the
 # same paths give a different number, because a frozen book DE-LEVERS as the
 # price rises while an operator buys instead: the barrier follows the price up
 # and does not follow it down.  The size of that gap is set by the cash
-# policy, and so is its sign -- at the running example, thirty years past
-# saturation, P(liquidation) runs 0.26% under full retention against a frozen
-# 1.09%, 3.6% under a draw that holds the account's size fixed, and 9.0%
-# under withdrawing the income.  Read these functions as the frozen case, and
+# policy -- at the running example, thirty years past the first refused put,
+# P(liquidation) runs 12.3% under full retention against a frozen 6.4%, 20.9%
+# under the draw meant to hold the account's size fixed, and 31.1% under
+# withdrawing the income.  Read these functions as the frozen case, and
 # the multiple as the operator's.
 # ----------------------------------------------------------------------
 
@@ -3763,7 +3763,7 @@ def _sweep_cell(C, measure, A_ref, gamma_s, eps, x_cap=60.0):
     if not crit["count_ok"]:
         return cell                    # nothing stationary to report at all
     # The census decays like e^{-theta*x}, so a grid sized for the running
-    # example's theta = 1.25 truncates a flatter one.  x_max is set by the
+    # example's theta = 2.75 truncates a flatter one.  x_max is set by the
     # same rule report() applies to the capital integral, theta*x_max > 8.
     #
     # Past x_cap the cell is refused rather than approximated.  It is not a

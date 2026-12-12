@@ -100,10 +100,11 @@ def need_stationary(cfg, measure="P", **kw):
 
     A quantity summed over a lot's entire life -- E[J], E[W], the equilibrium
     inventory, the stationary census -- is carried by the tail, which the near
-    grid truncates at x_max = 4.  The two disagree by more than the article's
-    own precision: E[W] reads 2.03 on the near grid against the extrapolated
-    2.10 that section 07 quotes (2.05 on its coarse grid alone, whose upward
-    O(h^2) bias offset part of the truncation).  Choosing
+    grid truncates at x_max = 4.  Where the tail is flat the two disagree by
+    more than the article's own precision -- at mu = 7% E[W] read 2.03 on the
+    near grid against the extrapolated 2.10 -- and a reader's stock may have
+    such a tail, though at the running example's mu = 10% they agree to 0.001
+    (0.970 against 0.969).  Choosing
     between these is a correctness decision, not a speed one; stationary()
     costs well under a second at the running example.
 

@@ -737,7 +737,7 @@ def main():
     # block.  Capacity needs it because the transient inverse runs centuries
     # into the tail, where a single grid's O(h^2) bias has accumulated; section
     # 07's Wald bracket needs it because the identity is only as exact as the
-    # E[W] put into it, and the near grid reads 2.05 against 2.10.  Solved here
+    # E[W] put into it, and the near grid truncates a flat tail.  Solved here
     # rather than under --full, and --full reuses it.
     (far_p, f, t90), (far_q, g, _) = pmap(
         _stationary_job, [(STD, "P"), (STD, "Q")])

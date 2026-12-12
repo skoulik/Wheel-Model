@@ -85,7 +85,8 @@ def _label(years):
 def requires(cfg, measure="P", horizon=None, **kw):
     # Two walks, and the split is not an oversight.  E[W] sums over a lot's
     # whole life, so it is carried by the tail the near grid truncates and
-    # biases -- it reads 2.05 there against the extrapolated 2.10.  The early
+    # biases wherever that tail is flat (2.05 against the extrapolated 2.10 at
+    # mu = 7%; at the running example's thinner tail they agree to 0.001).  The early
     # survival columns are the other way round: the near grid runs at h = 0.01
     # against the extrapolation's 0.0125, so it resolves the fast lane better,
     # and it is where the section's 0.60/0.46 come from.
@@ -152,7 +153,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     median = model.median_periods(near)
     tax = model.grid_tax(cfg, measure)
     # Off the extrapolated walk, not the near grid: the identity is only as
-    # exact as the E[W] put into it, and the near grid reads 2.05 against 2.10.
+    # exact as the E[W] put into it, and the near grid truncates a flat tail.
     wald = model.overshoot_wald(cfg, measure, full)
     # The section's opening names q at the *typical* entry depth: the naive 1/q
     # argument treats every period as one coin at one depth, so the object is

@@ -14,9 +14,9 @@ and delta and read two margins: nu = m - sigma^2/2 (lots come back when it is
 positive) and m - sigma^2 (their capital comes back when it is positive).  The
 tail exponent theta = 2*nu/sigma^2 packages both -- above 0 the lots recycle,
 above 1 the capital does.  The count boundary sits at theta = 0, the capital
-boundary at theta = 1, and the running example's sigma = 20% puts it at 1.25:
-inside both, the second by a slim margin.  Read the same config under --measure
-Q and the stock crosses back over the capital line it was comfortably inside.
+boundary at theta = 1, and the running example's sigma = 20% puts it at 2.75:
+inside both, comfortably.  Read the same config under --measure Q and the stock
+crosses back over the capital line.
 
 The third margin is nu - g, and --g is the only input here that is not a fact
 about the stock: it is the rate the operator's own cash policy grows a debit

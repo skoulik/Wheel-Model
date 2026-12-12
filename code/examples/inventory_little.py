@@ -78,9 +78,9 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         # returns the time a lot spends INSIDE the window, which is the
         # quantity the window form of the law is about.  It is a ratio of two
         # numbers already above, not a new solve -- and the point of printing
-        # it is that at 30 years it reads 1.10 against a full E[W] of 2.10, so
-        # the window sees about half of each lot and holds about half the
-        # equilibrium inventory.
+        # it is that at 30 years it reads 0.77 against a full E[W] of 0.97, so
+        # the window sees about four fifths of each lot and holds about four
+        # fifths of the equilibrium inventory.
         "residence": [model.economics(cfg, measure, near, horizon=h)["I"]
                       / eq["lambda"] for h in HORIZONS],
         "hlabels": [f"{h:.0f} y" for h in HORIZONS],

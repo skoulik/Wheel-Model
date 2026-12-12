@@ -82,7 +82,7 @@ That is the census at equilibrium, and it weights every call period alike. An op
 
 ρ(x; H)  ∝  Σ_{j≥0}  w_j · f_j(x),   w_j  =  max( 0,  H − (j+½)·τ_c ) / H    {#eq:census-finite}
 
-which is one for the first periods, falls away linearly, and is zero for any period beginning after the window closes. **The census figures below are ρ(x; 30)** wherever the stationary limit is not named — for the same reason [eq:little](#eq:little)'s 21.8 lots gave way to the horizon-indexed numbers above.
+which is one for the first periods, falls away linearly, and is zero for any period beginning after the window closes. **The census figures below are ρ(x; 30)** wherever the stationary limit is not named — for the same reason [eq:little](#eq:little)'s 10.1 lots gave way to the horizon-indexed numbers above.
 
 Figure [fig:depth-census](#fig:depth-census) draws both for the Standard regime, as a share of held time per point of depth:
 
