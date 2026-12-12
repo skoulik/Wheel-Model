@@ -705,7 +705,7 @@ Where the prose must change its argument and not only its figures:
   leaves only one side of the comparison (there it read −8.4% on inventory and a shallower book,
   against +2.3% and 4% deeper unlevered); and the debt's tail sits at half the book
   (`wheel_sim.DEBT_TAIL` 0.50), the old quarter having fallen inside the rule's third.
-- §15: x\* sits 69% below the strike.
+- §15 (revised 2026-12-12): x\* sits 69% below the strike, 1.4% of the thirty-year book past it.
 
 ## Part III — Many assets
 
@@ -1817,7 +1817,10 @@ live data, not only simulation.
 **IV-3. Rewrite §16, the outlook.** Currently a stub whose standing content is the list of
 things deliberately outside the model — the call-strike lever, permanent impairment and the
 dividend cut, the entry filter, transaction costs, skew, moving volatility, depth-dependent
-drift. That list is accurate and should survive. What it cannot be written around until Parts
+drift. That list is accurate and should survive; its last two entries were rewritten on
+2026-12-12 to what stays outside now that §06 carries both processes (the closed forms, sweeps
+and static barrier at one σ, no premium for volatility risk, pooled swings; the market's own
+continuation and reversion, and the two processes never run together). What it cannot be written around until Parts
 III and IV land is the forward-looking half: what the model should become, given what the live
 comparison actually showed. Write last, and rename the file to `16-outlook.md` when Part III
 takes §12 and §13.
@@ -1833,7 +1836,7 @@ and half at the fourth, which is how far a month moves it), and the model has no
 
 **One addition to that list, from II-19:** a **σ_IV(τ) term structure** is the minimal extension
 that would let the model speak to cadence at all. Cadence is currently the one dial the model
-reports as nearly free — 13 bp across a 13× range — where the record says it is not, and the
+reports as free of edge — a point across a 13× range, all of it exposure the calls sell — where the record says it is not, and the
 model's residual tilt even points the wrong way. It is also the first thing a practitioner would
 ask for.
 
