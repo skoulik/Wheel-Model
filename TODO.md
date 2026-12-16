@@ -2264,17 +2264,44 @@ falls in between and has not been measured. Several things hang on it:
   sector fall, and when the sector is still falling at the time of the sale.
 - **After assignment.** A fall can be split into market, sector and the name's own part. Does each
   part come back or keep going, over the put's life (a week, a month) and over a lot's months 2–3?
-  The abstract of Da, Liu & Schaumburg (2014) says investors underreact to industry news, so
-  sector falls would keep going. Not read: only the abstract.
+  The literature points both ways at once:
+  - industries' returns persist, most strongly over the next month
+    ([Moskowitz & Grinblatt 1999](#ref:moskowitz-grinblatt-1999));
+  - industry news reaches the followers slowly, bad news most of all ([Hou 2007](#ref:hou-2007));
+  - the part of a stock's month that news does not explain, measured against its industry,
+    reverses ([Da, Liu & Schaumburg 2014](#ref:da-liu-schaumburg-2014)).
+
+  So the peers' part of a fall would keep going and the name's own part would come back.
 - **Peers' news.** Does a peer's earnings or guidance move the name, and does that move last?
   [Christensen, Timmermann & Veliyev](#ref:christensen-timmermann-veliyev-2024) find that
   announcements raise the chance of jumps in firms that announced nothing.
 - **Clustering.** Assignments that arrive together within a sector concentrate the book. That
   is III-2's common-shock arrivals at the sector level rather than the market's.
 
-To settle: the sector map (the research database's own sector column, or GICS) and the sector's
-index (an equal weight of the universe's names in it, or the sector ETFs). Measure on the universe
-first, as IV-12 does, then check the sign on the live lots.
+**Method settled with Sergei, 2026-12-16.**
+- **Peers, not sectors.** Fixed lists missed 2026's software fall, in which software names fell
+  while chip names in the same sector rose: the research database's sector column, the SPDR
+  sector ETFs and SIC codes all did. A name's peers are the names whose weekly returns, net of
+  the market, correlated most with its own: at least 0.7 times its closest one, 3 to 40 of them.
+  There are two sets, over the 5 years and over the 1 year before.
+- **The pool.** Peers are drawn from today's S&P 500 and the operator's screen, each worth $5B at
+  the date.
+- **The market** is the equal-weight S&P 500 (RSP). Since 2024 the screen's names have barely
+  moved with SPY: an equal-weight basket of them had R² 0.19 against it in 2026.
+- **Refits.** Everything is refitted every 13 weeks from past data only.
+- **The article.** The method is to be described there.
+
+**Measured on the screen's universe, 2010–2026, the same day.**
+- **The split of a week.** A week's variance is about 0.31 the market's, 0.18 the peers' and 0.46
+  the name's own.
+- **The peers' share is growing:** from 0.09 in 2010–14 to 0.27 in 2025–26.
+- **Over four weeks the peers matter more.** Outside 2020 they carry a quarter of a deep
+  four-week fall, more than the market does.
+- **Assignment is unchanged by a peers' fall into the sale.** For IV-12's hypothetical weekly
+  puts at z 1.3, 2020 out, it is 8.6% against 8.8%. It does change after the market's own deep
+  week: 13.8%.
+- **Next:** which part of a fall comes back (the second question above), then the live lots'
+  sign.
 
 ## Infrastructure and assembly
 
