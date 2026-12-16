@@ -2300,8 +2300,27 @@ falls in between and has not been measured. Several things hang on it:
 - **Assignment is unchanged by a peers' fall into the sale.** For IV-12's hypothetical weekly
   puts at z 1.3, 2020 out, it is 8.6% against 8.8%. It does change after the market's own deep
   week: 13.8%.
-- **Next:** which part of a fall comes back (the second question above), then the live lots'
-  sign.
+- **After the fall, the literature's prediction fails.**
+  - **The peers' part neither continues nor clearly comes back.** The one exception is a
+    four-week slide of the peers, a fifth of which is given back within a month, net of the market.
+  - **The name's own part without news does nothing.** The name resumes its drift from the lower
+    level.
+  - **The market's part comes back:** a quarter of a market-led four-week fall within a month and
+    two fifths within a quarter, net of the name's drift.
+  - **The screener therefore gets no flag from the peers.**
+
+**Why the literature differs, measured the same day.** Moskowitz & Grinblatt's industry momentum
+strategy was rerun on Ken French's value-weighted industry portfolios of all CRSP stocks. In their
+period it reproduces: buying last month's three best industries and selling the three worst
+earned 1.16% a month in 1963–95, against their 1.05%. Since 1995 it has weakened in all stocks
+(0.5–0.7% a month, no longer significant). Among today's large caps, the S&P 500 and the
+operator's screen in their 20 industries, it is absent since 2005 (−0.24% a month). That fits
+[Hou](#ref:hou-2007): the momentum lives in small firms that lag their industry's leaders, and
+this universe holds only leaders. **If the article cites any of these authors, it states this
+finding beside them** (Sergei, 2026-12-16): their effect reproduces in their period, has faded
+since, and does not reach the large dividend names the wheel is run on.
+
+**Next:** the live lots' sign.
 
 ## Infrastructure and assembly
 
