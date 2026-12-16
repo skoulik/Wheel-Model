@@ -2320,7 +2320,35 @@ this universe holds only leaders. **If the article cites any of these authors, i
 finding beside them** (Sergei, 2026-12-16): their effect reproduces in their period, has faded
 since, and does not reach the large dividend names the wheel is run on.
 
-**Next:** the live lots' sign.
+**The rest, measured the same day.**
+- **The live book's sign agrees where it has data.**
+  - A peers' fall before the sale does not raise assignment, and the name's own fall does.
+  - The market's deep week came before only three sales.
+  - Lots after a peer-led fall earned the most after their first week, net of beta × RSP. That is
+    the universe's one sign of a give-back, stronger, on 18 lots in one regime.
+- **Peers' news.**
+  - When a peer reports results, the name moves about a tenth of the peer's move, net of the
+    market, and twice that when the peer is the season's first reporter among its peers
+    ([Christensen, Timmermann & Veliyev](#ref:christensen-timmermann-veliyev-2024)).
+  - The move stays: nothing comes back within a week, and a sliver follows over a month.
+  - A peer's release inside a put's life does not change its assignment. Only when a third of
+    the peers or more report inside a weekly put does it edge up (8.8% to 10.0%).
+- **Clustering.**
+  - Two peers' puts are both assigned 1.5 times as often as the week's common rate implies.
+    That holds without results releases and without 2020's crash, so the peers carry a common
+    shock of their own under the market's, III-2's at the peers' level.
+  - A book of ten close peers expects as many assignments a week as ten random names. But it
+    takes five or more at once half as often again (6.6% of weeks against 4.3%).
+  - In the live book, peer pairs show no clustering beyond their expiry's rate, with 248 pairs.
+
+**What it settles.**
+- **For the screener, the peers give no skip rule.** A peer fall, a peer's release and peers'
+  momentum change neither assignment nor recovery enough to act on. The name's own release
+  remains the flag that matters (IV-12).
+- **The deep market week** is the one signal at the sale (13.8% against 8.8%). Whether the
+  premium pays for it needs option prices.
+- **The clustering belongs to §13** and to a later portfolio view: how much of the book sits in
+  one peer set.
 
 ## Infrastructure and assembly
 
