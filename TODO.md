@@ -951,6 +951,14 @@ are drafted rather than be discovered afterwards.
   and a temporary component. The first-week bounce leans to the earnings lots (+82%, borderline).
   Sergei wants both effects placed in the model by theory rather than fitted to the lots.
 
+  **By kind of news** (2026-12-16, IV-12). Counting any Item 2.02 8-K as earnings, not only the
+  picked date, moves one lot of 63, and no figure moves more than a few points. The no-news lots
+  split by whether another material 8-K was filed in the month before entry. Net of beta × NOBL,
+  after the first week: earnings +9% (31 lots), another 8-K +25% [−4 .. +61] (15), nothing filed
+  **+69% [+54 .. +91]** (17). Falls on other filings sit between, as in the universe. In the
+  wider universe of 212 the no-news drift reversion of step 1 below does not appear; IV-12 holds
+  the figures and the open question it raises for the slow component.
+
   **Step 1, from returns alone** (2026-12-08, `drafts/2026-12-08-transient-component.md`). The
   calibration universe is 68 aristocrats from 2005, with no wheel lots. Net of their own
   equal-weight index:
@@ -2187,6 +2195,86 @@ before anything is built on it:
 
 What waits on it: the companion screener, a separate private tool, lists other 8-Ks with their
 items but lets only earnings set its news flag. That changes only on this item's answer.
+
+**Measured 2026-12-16** (`drafts/2026-12-16-news-by-kind.md` and its scripts). Sergei set the
+question the screener needs answered: does an announcement, before the sale or scheduled inside
+the put's life, change the chance of assignment? In plain words, sell the put or skip the name
+until the news settles. The work used three samples:
+- the 68 names;
+- a wider universe of 212: the operator's own screen of 2026-12-13, US filers, loaded with
+  `earnings.py`'s rules into a cache of its own, with the list kept out of the repository;
+- the live book: 828 put units and 63 lots with dated news.
+
+- **A results release inside a weekly put's life raises assignment.** The universe uses
+  hypothetical puts at a fixed distance in the sale's ordinary σ (z), assigned when the expiry
+  close is below the strike. In the 212, a weekly put is assigned 18.2% of the time with a release
+  ahead and 8.7% without, both at z 1.3. At z 1.8 it is 12.5% against 4.3%. z 1.8 is where the live
+  strikes sat over releases, since higher implied volatility moves a strike out, so 12.5% is the
+  rate at the strike actually sold. Four-week puts: 10.9% against 8.3%.
+- **Live, 110 put units spanning a release:**
+  - assigned 13.6%, against 7.4% with no release ahead;
+  - premium 0.68% of the strike against a payoff of 0.76%, so premium less payoff −0.08%, against
+    +0.21% with no release ahead;
+  - assigned lots 5.8% below the strike, against 1.6%.
+- **An announcement before the sale does not change assignment.** Earnings, another 8-K or nothing
+  in the month before gives 8.4–9.0% in the 212 and 7–8% live. A fall into the sale adds a point or
+  two, whatever caused it.
+- **Results 8-Ks off the picked date inside the put's life** raise weekly assignment nearly as
+  much as a release, 15.8% at z 1.3. They come in two kinds:
+  - **regular mid-quarter updates**, from 17 names, predictable from each name's own history:
+    14.7%, and shallow;
+  - **sporadic pre-announcements:** 16.4%, deep, and arriving in about 0.3% of put-weeks.
+- **After a fall, news decides how much of it is permanent.** That matters to the lot, not the
+  put. In the 212, one-day falls of −2 σ on earnings keep falling (−0.08 of the fall at 21
+  sessions). Falls on a material non-earnings 8-K keep falling more: −0.26 at 63 sessions, against
+  +0.05 with nothing filed (difference P 0.97–0.99). The exception is deals (1.01, 1.02, 2.01), which
+  give back about a third within a month. Live lots after the first week, net of β × NOBL: +9%/yr
+  after earnings, +25% after another 8-K, +69% after nothing (III-1).
+- **Drifts down show nothing in the 212.** The 68's slow no-news reversion (+0.11 to +0.12 of
+  the fall at 42–63 sessions) does not appear there (+0.04, −0.00). It is the event-study evidence
+  for the slow temporary component (`reversion.py`, `Config.temp`). **Open:** do the 212's
+  variance ratios carry that component, or is it the aristocrats' own?
+- **Most 8-Ks are not price news.** The two-session move on a filing day, in local σ, against 1.00
+  for an ordinary day:
+
+  | filing | move |
+  |---|---|
+  | earnings | 3.3 |
+  | any other 8-K | 1.2 |
+  | Item 7.01 | 1.4 |
+  | off-date 2.02 | 2.0 |
+  | 5.02, 5.07, 2.03 | ordinary |
+- **Dividends and splits cannot be timed** from the caches, which date them at the ex-date.
+  Today's aristocrats made no ordinary cut, by construction.
+- **Found on the way:** earnings.py's rule (the last Item 2.02 before each periodic report)
+  misses the release in 29 of 4,478 in-sample quarters of the 68, five of them XOM year-ends. That
+  is too small to move the calibration. **Open:** fix the rule, or leave it recorded.
+
+**Still open:** whether the premium over a release is fair in general, beyond one live regime.
+That needs option prices, or the model's fair prices with the earnings calendar. The screener can
+now use these findings. A rule built on the live figures is to be pre-registered before it is used.
+
+**IV-13. What does a sector-wide move do to a name?** (Added 2026-12-16, Sergei.) So far a
+name's move has been split two ways: the market's part, as beta times SPY or NOBL (III-1's
+market split, 2026-12-08), and the rest, treated as the name's own. A sector moving together
+falls in between and has not been measured. Several things hang on it:
+
+- **Assignment.** For the screener the question is whether a put sold now is more likely to be
+  assigned, and so whether to sell it or skip the name until things settle. That matters after a
+  sector fall, and when the sector is still falling at the time of the sale.
+- **After assignment.** A fall can be split into market, sector and the name's own part. Does each
+  part come back or keep going, over the put's life (a week, a month) and over a lot's months 2–3?
+  The abstract of Da, Liu & Schaumburg (2014) says investors underreact to industry news, so
+  sector falls would keep going. Not read: only the abstract.
+- **Peers' news.** Does a peer's earnings or guidance move the name, and does that move last?
+  [Christensen, Timmermann & Veliyev](#ref:christensen-timmermann-veliyev-2024) find that
+  announcements raise the chance of jumps in firms that announced nothing.
+- **Clustering.** Assignments that arrive together within a sector concentrate the book. That
+  is III-2's common-shock arrivals at the sector level rather than the market's.
+
+To settle: the sector map (the research database's own sector column, or GICS) and the sector's
+index (an equal weight of the universe's names in it, or the sector ETFs). Measure on the universe
+first, as IV-12 does, then check the sign on the live lots.
 
 ## Infrastructure and assembly
 
