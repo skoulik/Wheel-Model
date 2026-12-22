@@ -14,14 +14,17 @@ The name comes from an index, so a reader can check who qualifies. S&P Dow Jones
 
 Two cautions come with the index. **First, its volatility is not a stock's.** A basket of several dozen names is steadier than its typical member, because their separate ups and downs partly cancel. Since 1990 the index's volatility has been about 14% a year ([Watts and colleagues](#ref:watts-et-al-2025)), while this article's examples use 20% for a single stock. The model follows one lot at a time, and what carries a lot away from its strike is the price of its own stock. So σ here is always a single stock's volatility, however many lots an account holds; [the portfolio section](#sec:portfolio) takes up what holding many of them changes. Using the index's figure instead would make entries look shallower, holding times shorter, and both stability boundaries further away than they are. The dividend yield has no such problem, since a basket's yield is simply an average of its members'. **Second, the list looks backward.** Twenty-five years of increases say what a company has done, not what it will do, and a company that cuts its dividend leaves the index after the cut, not before it.
 
-One full turn of the wheel:
+The wheel has two parts, and they run side by side. The first runs on a schedule:
 
-1. **Sell a put.** Choose a strike below the current price and sell a put expiring in τ_p years. Collect the premium c_p (expressed, like all premiums here, as a fraction of the stock price).
-2. **If the put expires worthless** (the stock stayed above the strike), keep the premium and go to step 1.
-3. **If the put is assigned** (the stock fell below the strike), buy the shares at the strike. This lot of stock enters *inventory*.
-4. **Sell a covered call** against the lot, expiring in τ_c years, struck at the same level you paid — the put's strike. Collect the premium c_c.
-5. **If the call expires worthless** (the stock has not recovered to the strike), keep the premium and go to step 4 — sell another call on the same lot.
-6. **If the call is exercised** (the stock recovered), deliver the shares at the strike. The lot leaves inventory. Go to step 1.
+1. **Sell a put.** Choose a strike below the current price, sell a put that expires in τ_p years, and collect the premium c_p. (Premiums in this article are always given as a fraction of the stock's price.)
+2. **If the put expires worthless**, because the stock stayed above the strike, keep the premium.
+3. **If the put is assigned**, because the stock fell below the strike, buy the shares at the strike. They enter *inventory* as a new lot.
+
+Either way, the next put is sold on schedule. The second part runs for every lot in inventory:
+
+4. **Sell a covered call** on the lot, expiring in τ_c years, at the put's strike, which is the price you paid. Collect the premium c_c, and the shares' dividends for as long as you hold them.
+5. **If the call expires worthless**, because the stock is still below the strike, keep the premium and go back to step 4.
+6. **If the call is exercised**, because the stock is back above the strike, deliver the shares at the strike. The lot leaves inventory.
 
 Crucially, step 1 does not wait for steps 4–6 to finish. A new put is sold every cadence period *regardless* of how much inventory is currently held. Puts keep arriving; calls keep working off the backlog. This is what makes the system a queue rather than a single loop, and it is also what makes the capital question nontrivial: in a falling market, inventory can pile up faster than it unwinds. The "regardless" is an idealization of unlimited capital, and it is worth flagging as one — an account with a finite balance eventually cannot fund the next assignment and must skip the put, which is [the constrained section](#sec:constrained)'s subject. Everything up to that section is the unconstrained limit, recovered exactly when the balance is large enough that no put sale is ever skipped.
 
