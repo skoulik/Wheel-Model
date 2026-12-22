@@ -2480,13 +2480,13 @@ the moves and flags none of them.
   the distance suggests that most of the rung is the window. Weigh it in §04, in §15's verdict, and
   in the outlook's entry filter, which calls the operator's judgment a different kind of project:
   part of that judgment is now a stated rule with a measured size.
-- **The live record changes policy in December 2026.** From the screener's first run with flags, a
-  name with a results release due is skipped, and the filter and score now order the rest. Later
-  trades therefore cannot test rules 4–6, because the tool applies them. Skipping releases also
-  lowers the assignment rate by itself, from 8.3% of all 828 units to the 7.4% of those with no
-  release inside, which moves P1 whatever the model does. Mark the break in the tranche record. The
-  skip has its dated amendment (2026-12-16); the filter and the score still need one, before the
-  December statement is ingested.
+- **The live record changes policy when the operator starts trading from the screener.** By
+  2026-12-22 he had not: it is still in development. From the first put chosen from it, a name with a
+  results release due is skipped, and the filter and score order the rest. Later trades therefore
+  cannot test rules 4–6, because the tool applies them. Skipping releases also lowers the assignment
+  rate by itself, from 8.3% of all 828 units to the 7.4% of those with no release inside, which moves
+  P1 whatever the model does. On that date, mark the break in the tranche record and amend the
+  selection-rule pre-registration with the filter and score as they then stand.
 - **The selection fit, on the true menus.** Each week's screen as it stood now exists, in place of a
   menu rebuilt from the names traded. Refit before §15 quotes the coefficients.
 - **One regime.** 2019–2026 holds one crash. A timing rule that pays is a claim of mean reversion,
