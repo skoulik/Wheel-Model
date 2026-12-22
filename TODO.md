@@ -1568,10 +1568,10 @@ live data, not only simulation.
   not comparable with a published buy-write beta. §15's ladder is against **an index**, which is
   a third object again. A reader who meets both will conflate them. One sentence in §15 keeping
   them apart, and do not reuse the word "beta" for any rung of the ladder.
-- **This section owes the reader the intervals, and it is the only section that does.** Parts I
-  and II assert twice — in `04-strategy` and `09-returns` — that the overlay shows no gain, with
-  no number anywhere behind it. That is deliberate, the statistics belong here, but it means §15
-  must actually deliver them or the claim is unsupported across the whole article. Required: the
+- **This section owes the reader the intervals, and it is the only section that does.** `09-returns`
+  asserts that the overlay shows no gain, with no number anywhere behind it. That is deliberate,
+  the statistics belong here, but it means §15 must actually deliver them or the claim is
+  unsupported. Required: the
   point estimate, the 90% resampling interval **−21.1% to +0.7% clustered by name** (quote the
   clustered one; −25.5% to +6.1% by lot is the looser alternative), P(excess < 0) = 93%, and the
   sample it rests on (n = 110 names, 236 lots). `live_ledger.py --bootstrap` produces all of it.
@@ -1593,8 +1593,9 @@ live data, not only simulation.
   picks the version. The text follows it at each statement, and the last statement before the
   freeze decides the final one. Crossing zero moves P(excess < 0) from November's 93% to about 95%,
   a small step in evidence, so the two versions are kept close.
-  - **§04** has one wording for both cases, in the text since 2026-12-22: the option machinery
-    "added nothing that the record can show".
+  - **§04** no longer states the overlay's result (2026-12-22, Sergei: Part IV is the place). It
+    says that the operator's judgment mattered more than the option machinery and that this section
+    measures both, which holds in both cases.
   - **§09, interval containing zero:** in the text since 2026-12-22. The overlay "shows no gain" and
     "finished behind, by an amount that nineteen months cannot tell from zero". The old "earned
     **nothing**" and "came to zero" overstated an estimate of −9.36%.
@@ -2474,11 +2475,11 @@ the moves and flags none of them.
   after a fall at the open in any of the three. The 212's variance ratios (IV-12) are the test. Run
   them before Part II's re-read and before §13 is drafted, since a recovery that belongs to the
   market does not diversify.
-- **The size of entry timing.** §04 says that choosing which names to enter, and when, contributed
-  more than everything else, and IV-2's entry-timing rung reads +39.32%. Applied to every name for
-  seven years, the rules earn about 4 points. The two measures differ and cannot be subtracted, but
-  the distance suggests that most of the rung is the window. Weigh it in §04, in §15's verdict, and
-  in the outlook's entry filter, which calls the operator's judgment a different kind of project:
+- **The size of entry timing.** §04 says only that the operator's judgment mattered more than the
+  option machinery, and leaves both to §15. IV-2's entry-timing rung reads +39.32%. Applied to
+  every name for seven years, the rules earn about 4 points. The two measures differ and cannot be
+  subtracted, but the distance suggests that most of the rung is the window. Weigh it in §15's
+  verdict and in the outlook's entry filter, which calls the operator's judgment a different kind of project:
   part of that judgment is now a stated rule with a measured size.
 - **The live record changes policy when the operator starts trading from the screener.** By
   2026-12-22 he had not: it is still in development. From the first put chosen from it, a name with a
