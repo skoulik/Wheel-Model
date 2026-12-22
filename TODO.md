@@ -2250,9 +2250,27 @@ until the news settles. The work used three samples:
   misses the release in 29 of 4,478 in-sample quarters of the 68, five of them XOM year-ends. That
   is too small to move the calibration. **Open:** fix the rule, or leave it recorded.
 
-**Still open:** whether the premium over a release is fair in general, beyond one live regime.
-That needs option prices, or the model's fair prices with the earnings calendar. The screener can
-now use these findings. A rule built on the live figures is to be pre-registered before it is used.
+**The premium over a release, priced 2026-12-17** (`drafts/2026-12-17-release-premium.py`). The same
+hypothetical puts on the 212 names, 2019–2026, priced as IV-14 prices its own, with separate factors
+for weeks holding a release. Premium less payoff, as a share of the strike, the lot marked at expiry:
+
+| put | release inside | none | difference |
+|---|---|---|---|
+| weekly, z 1.8 | +0.007% | +0.003% | none [−0.05 .. +0.06] |
+| weekly, z 1.3 (factor extrapolated) | −0.11% | −0.03% | −0.08 [−0.15 .. 0.00] |
+| four weeks, z 1.3 | +0.25% | +0.03% | +0.22; without 2020 +0.14 [+0.04 .. +0.24] |
+
+- **On average the release is fairly priced** at the distance the operator sells at over one, z 1.8.
+- **The cost is the tail.** The worst twentieth of those puts lose 6.4% of the strike against 2.1%.
+  They are assigned 13.5% of the time against 4.4%, and 3.7% deep against 2.6%.
+- **The live result above does not generalise.** Its shortfall (−0.08% against +0.21%) rested, for
+  weekly puts, on 47 units in one regime.
+- **An ordinary weekly put keeps about nothing** at these prices. That is wide-sample evidence for
+  §09's "The premium is real. It also does not arrive."
+
+**Still open:** the 212's variance ratios (above), now wanted by IV-14 as well; and the outlook,
+which calls a premium for earnings risk "an edge left to be measured". For weekly and four-week
+puts it now has been. A rule built on the live figures is to be pre-registered before it is used.
 
 **IV-13. What does a sector-wide move do to a name?** (Added 2026-12-16, Sergei.) So far a
 name's move has been split two ways: the market's part, as beta times SPY or NOBL (III-1's
@@ -2346,9 +2364,109 @@ since, and does not reach the large dividend names the wheel is run on.
   momentum change neither assignment nor recovery enough to act on. The name's own release
   remains the flag that matters (IV-12).
 - **The deep market week** is the one signal at the sale (13.8% against 8.8%). Whether the
-  premium pays for it needs option prices.
+  premium pays for it can now be priced, as IV-14 prices its puts, and has not been. The nearest
+  reading is IV-14's: puts sold on the Mondays when the market opened down most earned more.
 - **The clustering belongs to §13** and to a later portfolio view: how much of the book sits in
   one peer set.
+
+**IV-14. Do the operator's technical rules pay?** (Opened 2026-12-17, Sergei; written up here
+2026-12-22.) The selection fit (IV-2) measured what he prefers: names low in their five-year range
+(rule 4) and oversold (rule 6), and, against his own rule 5, names still falling. It never asked
+whether that pays, and the screener needed to know before filtering on the rules. Two studies, each
+pre-registered before any outcome was read: the rules themselves
+(`drafts/2026-12-17-technical-rules-preregistration.md`), and H5, the move at Monday's open
+(`drafts/2026-12-19-todays-move-preregistration.md`). Their later appendices are exploratory.
+
+**The sample.** Every name on the operator's screen in every week from November 2019 to December
+2026, as the screen stood that week, the names that later left it included: 368 weeks, 377 names,
+59,259 entries. Each is a hypothetical weekly put at z 1.3 (IV-12's distance). An assigned lot gets
+four-week calls at the strike until it is called away, and is marked after two years if it is still
+held. Weeks with a results release inside the put are left out. The measure is the return a year on
+the capital tied up, with the assignment depth and the worst twentieth beside it, and 90% intervals
+by calendar month.
+
+**How the options are priced.** By Black–Scholes, at a volatility taken from real quotes but not
+contract by contract. The source is DoltHub's free 30-day implied volatility for each name
+(`post-no-preference/options`, CC BY-SA 4.0), times a factor fitted to the account's own 2025–26
+fills: 0.93 for the weekly put, 0.94 for the four-week call. It tracked the fills better than a
+trailing σ in every bucket of 50 or more, above all after falls, where a trailing σ prices too low
+(`drafts/2026-12-17-dolthub-vs-fills.py`). Two limits:
+- an entry with no value on the sale day is left out (12.5%, mostly foreign names);
+- the factors are assumed to hold for 2019–2024, where there are no fills to check them.
+
+**A correction to quote by.** The first runs left out lots still open when the data end, which kept
+the late winners and dropped the trapped lots: all entries earned 10.6% a year that way and 8.1%
+with those lots marked. The figures here are marked, with the finished cohort (sales to November
+2024) after the slash. Exploratory appendices from before 2026-12-22 were not rerun, so quote
+nothing from them.
+
+**The rules,** in points of return a year, a fifth being set against the middle three:
+
+| | difference | reading |
+|---|---|---|
+| the filter against every other entry | **+4.0 [+1.8 .. +6.1]** / +5.0 [+2.6 .. +7.2] | pays |
+| rule 6, the deepest fifth of dips | **+3.3 [+1.1 .. +5.6]** / +2.5 [−0.1 .. +5.6] | pays |
+| rule 4, the lowest fifth of the range | +1.5 [−0.6 .. +3.6] / +1.1 [−0.8 .. +2.9] | not shown |
+| rule 5, a steady fall against an uneven one | −0.5 [−3.7 .. +3.1] / +0.5 [−2.9 .. +5.0] | not shown |
+
+- **The filter** is the one the screener now uses: between 0.15 and 0.5 of the five-year range on
+  log prices, and not a steady fall.
+- **Its cuts were set after seeing the results,** and so was the band rule 6 is read on (20 days,
+  the operator's own, in place of the 30 first registered). So +4.0 is measured on the data that
+  chose it and may flatter the filter. Only data it has not seen can test it.
+- **Below 0.15 is the danger.** The worst twentieth there lose 8.4% of the strike against 2.2%
+  inside the filter.
+- **Rule 5 is about the tail:** after a steady fall a held lot's worst close is 2.8 points lower
+  [−5.0 .. −0.3].
+- **Inside the filter the dip carries the ranking.** It spans +7.4 points [+1.9 .. +12.5]; how low
+  the name sits in its range adds nothing (−0.2 [−6.5 .. +6.2]).
+- **News behind a fall does not spoil the put.** After a one-day fall on results or a material 8-K
+  the price slips further (IV-12), yet puts sold in the month after it earned 2.7 points more than
+  after a fall on nothing filed [+0.9 .. +4.4]. The live lots' split runs the other way (III-1), on
+  63 lots in one regime.
+
+**Monday's open (H5),** 2020 left out because its split into market, peers and own is unreliable:
+
+| sold after | difference |
+|---|---|
+| the market's worst fifth of Monday opens | **+6.9 [+3.7 .. +10.4]** / +3.1 [+0.2 .. +8.4] |
+| a large fall in the peers' part (the lowest 5%), same Mondays | **+4.8 [+1.5 .. +7.9]** / +5.7 [+3.3 .. +8.4] |
+| a fall in the name's own part of an ordinary day's move or more, same Mondays | **+8.0 [+5.2 .. +11.2]** / +8.6 [+5.6 .. +12.2] |
+| the main test: the own part beside the score, inside the filter, per ordinary move down | +1.1 [−0.5 .. +3.2] / +1.7 [−0.6 .. +5.8] |
+
+So falls at the open pay across the screen, whichever part they come from. Among the names that pass
+the filter no gain is shown, and large own falls there are too few to judge. The screener displays
+the moves and flags none of them.
+
+**What it bears on, and what is open.**
+- **What the gain is made of.** Priced at a trailing σ, rule 6's gain fell from +2.4 to +1.1, its
+  interval spanning zero (a check from before the correction, with the left-out names back in). So
+  part of it may be a richer premium after a fall rather than a price that recovers. Split each
+  entry's return into the share's part and the options' part. Until then IV-14 is not evidence for
+  §06's temporary components.
+- **Which part of a fall comes back.** §06 gives the recovery to the name's own part and none to the
+  market's over weeks and months. The wider measurements do not line up with that: IV-12's drifts
+  show no recovery in the 212, IV-13 finds it in the market's part, and H5 finds puts paying more
+  after a fall at the open in any of the three. The 212's variance ratios (IV-12) are the test. Run
+  them before Part II's re-read and before §13 is drafted, since a recovery that belongs to the
+  market does not diversify.
+- **The size of entry timing.** §04 says that choosing which names to enter, and when, contributed
+  more than everything else, and IV-2's entry-timing rung reads +39.32%. Applied to every name for
+  seven years, the rules earn about 4 points. The two measures differ and cannot be subtracted, but
+  the distance suggests that most of the rung is the window. Weigh it in §04, in §15's verdict, and
+  in the outlook's entry filter, which calls the operator's judgment a different kind of project:
+  part of that judgment is now a stated rule with a measured size.
+- **The live record changes policy in December 2026.** From the screener's first run with flags, a
+  name with a results release due is skipped, and the filter and score now order the rest. Later
+  trades therefore cannot test rules 4–6, because the tool applies them. Skipping releases also
+  lowers the assignment rate by itself, from 8.3% of all 828 units to the 7.4% of those with no
+  release inside, which moves P1 whatever the model does. Mark the break in the tranche record. The
+  skip has its dated amendment (2026-12-16); the filter and the score still need one, before the
+  December statement is ingested.
+- **The selection fit, on the true menus.** Each week's screen as it stood now exists, in place of a
+  menu rebuilt from the names traded. Refit before §15 quotes the coefficients.
+- **One regime.** 2019–2026 holds one crash. A timing rule that pays is a claim of mean reversion,
+  and is to be reported as one.
 
 ## Infrastructure and assembly
 
