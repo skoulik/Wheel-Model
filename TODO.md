@@ -718,10 +718,11 @@ are drafted rather than be discovered afterwards.
 **III-1. Write §12, the portfolio section** (`{#sec:portfolio}`). It owes five things:
 
 - **A pointer §04 now makes, added 2026-09-07.** §04 names the Dividend Aristocrats index and
-  warns the reader not to read its volatility as the asset's, on the ground that σ belongs to a
-  *single lot* — what carries one name away from one frozen strike — and stays a single name's
-  however many lots are held, "which is [the portfolio section](#sec:portfolio)'s subject rather
-  than an exception to it". §12 must actually say that: diversification averages *across* lots
+  warns the reader not to read its volatility as the asset's, on the ground that the model follows
+  one lot at a time and what carries a lot away from its strike is its own stock's price, so σ is
+  "always a single stock's, however many lots an account holds; [the portfolio
+  section](#sec:portfolio) takes up what holding many of them changes" (wording of 2026-12-22).
+  §12 must actually say that: diversification averages *across* lots
   and never enters the per-lot depth walk. It is one sentence and it is load-bearing, because
   without it §04's caution and §12's diversification result look like they contradict each other.
   Measured sizes for the contrast are in `python code/market_regime.py` — the aristocrat index at
