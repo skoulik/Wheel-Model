@@ -48,10 +48,10 @@ With T = τ_p, n is the number of puts sold during the life of one call. Unless 
 
 ## Three accounting tracks
 
-Throughout, three parallel accounting tracks are maintained. They answer three different questions, and much confusion about strategies like this one comes from mixing them.
+What the wheel earns depends on what you count. This article keeps three separate counts, called *tracks*, and each answers its own question: how much cash came in, how much money the position ties up, and what that money would have earned elsewhere.
 
 <a id="para:track-a"></a>
-**Track A — realized cash flows.** Premiums received, dividends collected on held inventory, interest on the account's cash, and the cash exchanged when lots are bought and sold. Under Track A, assignment is *inventory acquisition, not a loss*: buying stock at the strike is recorded as an exchange of cash for an asset. This is the operator's philosophy of the strategy, it is internally consistent, and it is what a brokerage statement shows — but it is only one lens, and [the returns section](#sec:returns) shows it is not a return.
+**Track A: realized cash.** This track adds up the premiums received, the dividends on the shares held, and the interest on the account's cash. Buying a lot is not a loss here, and having it called away is not a gain: cash is exchanged for shares at the strike, and later the shares for cash at the same strike. An operator who wanted the stock at that price thinks of it the same way, and it is what the payments on a brokerage statement add up to. What Track A never looks at is the market price of the shares.
 
 <a id="para:track-b"></a>
 **Track B — capital committed, valued at market.** Whatever the operator's philosophy, capital committed means capital that could otherwise be doing something else, and what a position ties up is what the market prices it at today. Track B records margin held against the open short put plus the **market value** of the shares held — not what was paid for them. The two legs are measured differently because they are different things: shares have been bought, so what is tied up is what they are worth, while a short put has bought nothing and ties up only the collateral standing behind it. The share leg deliberately ignores what a broker would lend against those shares, because leverage is priced once, in [the returns section](#sec:returns), and taking the haircut here as well would count the financing twice. Track B is the quantity against which both the strategy's size and its survival are measured.
