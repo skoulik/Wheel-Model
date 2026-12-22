@@ -40,11 +40,11 @@ Three lengths of time govern the strategy. All are measured in years, so a week 
 
 Most descriptions of the wheel merge the first two, as if a put were always open: sell one for a month, let it expire, sell the next. The examples in this article do the same and set T = τ_p. For a weekly put that is close to practice. One sold on Monday and expiring on Friday is open for five of the week's seven days, and misses only the weekend, when news can arrive while the market is closed. The two lengths still have separate symbols, because they control different things. The tenor decides what a put pays, and the cadence decides how often a lot can arrive. Shorten the tenor alone, and the operator collects less premium for the same number of chances of assignment.
 
-For the put and call clocks the ratio
+The examples need one more number, the ratio of the last two:
 
 n = τ_c / τ_p ≥ 1    {#eq:n}
 
-is the natural bookkeeping unit. Every worked example in this article uses the rhythm of the live account behind it: **a put sold every week, T = τ_p = 1/52, and calls written for four weeks, so n = 4** and τ_c = 1/13 of a year. Why would an operator choose τ_c > τ_p at all? One reason needs nothing from the model: shorter puts let the operator re-price the entry strike more often as conditions change. The premium reason is not the obvious one — a longer call collects more per contract, but whether it collects more per unit of *time* depends on how far the lot has fallen, and [the depth section](#sec:depth) is where that is settled. Neither is what decides the choice: the call period also fixes how often a lot can leave at all, and [the holding-time section](#sec:holding) is where that is priced.
+With T = τ_p, n is the number of puts sold during the life of one call. Unless it says otherwise, every example in this article follows the rhythm of the real account behind it: **a put sold every week, T = τ_p = 1/52, and calls written for four weeks, so n = 4** and τ_c = 1/13. Why let calls run longer than puts? A short put lets the operator choose a new strike every week, as the price moves. A call's strike is frozen, so there is nothing to choose again, and longer calls mean fewer trades. They also have a cost. A lot can leave only when its call expires, so longer calls give it fewer chances to go. [The holding-time section](#sec:holding) measures that cost.
 
 ## Three accounting tracks
 
