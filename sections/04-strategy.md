@@ -32,11 +32,11 @@ Step 4 is where the second of the two judgments comes in, and the model replaces
 
 ## Three clocks
 
-Three period lengths govern the strategy, and keeping them separate matters more than it first appears.
+Three lengths of time govern the strategy. All are measured in years, so a week is 1/52.
 
-- **The cadence T** — how often a new put is sold.
-- **The tenor τ_p ≤ T** — how long each put runs. Premium is collected once per cadence period, but priced off the tenor.
-- **The call period τ_c ≥ τ_p** — how long each covered call runs.
+- **The cadence T** is the time from one put sale to the next.
+- **The tenor τ_p** is how long each put runs. It is never longer than T, so each put has expired by the time the next one is sold.
+- **The call period τ_c** is how long each covered call runs. In this article it is never shorter than the tenor.
 
 Most descriptions of the wheel collapse the first two, assuming a put is always live: sell a monthly put, it expires, sell another. Every example in Parts II and III does the same, setting T = τ_p — the always-covered case — and for the Monday-to-Friday weekly pattern it is close to the truth: such a put is live five of the week's seven days. What it misses is the weekend, which is also the stretch most likely to open on a gap. The two clocks are still separate symbols because they drive different quantities: what a put pays is set by the tenor it runs for, while how often assignment can arise is set by the cadence. Shorten the tenor without touching the cadence and the operator collects less premium for the same number of chances at assignment. [The live-account section](#sec:live) is where the two come apart.
 
