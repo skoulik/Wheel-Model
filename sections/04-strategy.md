@@ -58,11 +58,13 @@ What the wheel earns depends on what you count. This article keeps three separat
 
 **Track C: opportunity cost.** The money in Track B could have earned the risk-free rate r with no effort, for example in short-term US government bills. Track C charges the strategy that rate on all of it. If the wheel earns 6% while the bills pay 5%, choosing the wheel has added only 1%. The put's collateral is charged like the rest, but it is cash that earns r at the broker, and Track A counts that interest as income, so for the collateral the two cancel.
 
-The number that ultimately matters is the **true excess return**:
+The three tracks come together in one number, the **true excess return**:
 
 (economic profit − Track C) / Track B, annualized    {#eq:excess-return}
 
-where the economic profit is Track A's cash *plus* the three things cash accounting cannot see: the shares' change in value, the mark loss taken at the moment of assignment, and the upside surrendered when a lot is called away. Every flow is measured against the money tied up when the period it belongs to began — a call's payout against the price the call was sold at, not the price on the day it is exercised — because that is how any investment's return is measured: what it made over a period, against what was invested at the start of it. Each flow is also booked on the day it happens. A premium is cash in the account from the day the option is sold, earning interest until the option expires, and the payout it pays for is booked on the day it is made — so a premium and its payout always fall in the same period. [The returns section](#sec:returns) assembles it precisely.
+The economic profit starts from Track A's cash and corrects it for the shares' market price, which Track A never looks at. There are three corrections. The shares gain or lose value while they are held. On the day a lot is bought, its shares are already worth less than the strike paid for them, which is a loss. And on the day it is called away, they are worth more than the strike received, which is a loss too. [The returns section](#sec:returns) puts a figure on each.
+
+Two rules keep the count consistent. Each gain or loss is measured against the price at the start of its period, as any investment's return is: what a call costs when it is exercised, for example, is set against the price on the day the call was sold. And an option's premium is always counted in the same period as the payout it was paid for. Until the option expires, the premium is cash in the account and earns interest.
 
 Keeping the tracks separate is a discipline enforced on every formula in this article, because the most natural-looking formula for this strategy's return mixes the income of one track with the capital of another, and the resulting number is both far too flattering in the early years and far too damning later.
 
