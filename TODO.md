@@ -1569,13 +1569,12 @@ live data, not only simulation.
   a third object again. A reader who meets both will conflate them. One sentence in §15 keeping
   them apart, and do not reuse the word "beta" for any rung of the ladder.
 - **This section owes the reader the intervals, and it is the only section that does.** Parts I
-  and II assert three times — in `02-introduction`, `04-strategy` and `09-returns` — that the
-  overlay "earned nothing distinguishable from zero", with no number anywhere behind it. That is
-  deliberate, the statistics belong here, but it means §15 must actually deliver them or the
-  claim is unsupported across the whole article. Required: the point estimate, the 90%
-  resampling interval **−21.1% to +0.7% clustered by name** (quote the clustered one; −25.5% to
-  +6.1% by lot is the looser alternative), P(excess < 0) = 93%, and the sample it rests on
-  (n = 110 names, 236 lots). `live_ledger.py --bootstrap` produces all of it.
+  and II assert twice — in `04-strategy` and `09-returns` — that the overlay shows no gain, with
+  no number anywhere behind it. That is deliberate, the statistics belong here, but it means §15
+  must actually deliver them or the claim is unsupported across the whole article. Required: the
+  point estimate, the 90% resampling interval **−21.1% to +0.7% clustered by name** (quote the
+  clustered one; −25.5% to +6.1% by lot is the looser alternative), P(excess < 0) = 93%, and the
+  sample it rests on (n = 110 names, 236 lots). `live_ledger.py --bootstrap` produces all of it.
 
   **The interval has barely narrowed over seven tranches, and that is the point** (2026-12-08).
   On corrected prices the six rows' intervals are thirty points wide, then twenty-seven,
@@ -1585,17 +1584,42 @@ live data, not only simulation.
   prices, and the upper end of the interval, +0.7%, is the nearest zero has come. The interval
   still contains zero, which is the shape of the result — the sign is leaning and is not
   established. **It contains zero by seven tenths of a point.** A tranche that moves it as far as
-  the seventh did would exclude it, and then the claim that §02, §04 and §09 make — that the
-  overlay "earned nothing distinguishable from zero" — no longer holds as written. The misdated
-  cache had the lean seven to ten points weaker and the excess 2.2 to 2.8 points less negative;
-  quote only corrected figures.
+  the seventh did would exclude it, and then §09's sentence changes to the second version below.
+  The misdated cache had the lean seven to ten points weaker and the excess 2.2 to 2.8 points less
+  negative; quote only corrected figures.
 
-  **Decide the fallback wording before the next tranche, not after it** (added 2026-12-09). If
-  the interval's upper end crosses zero, three sections' claim fails as written: §02, §04 and
-  §09's "earned nothing distinguishable from zero". Settle now, before the data, what they then
-  say, and what §15 says about a sign established on twenty months of one book in one regime.
-  Choosing the words after seeing the figure is the choice the pre-registration exists to
-  prevent. This is due before the December statement is ingested, ahead of §15 itself.
+  **The wording is settled before the December statement** (Sergei, 2026-12-22), so that the figure
+  cannot choose the words. **The rule:** the 90% interval clustered by name, over the whole record,
+  picks the version. The text follows it at each statement, and the last statement before the
+  freeze decides the final one. Crossing zero moves P(excess < 0) from November's 93% to about 95%,
+  a small step in evidence, so the two versions are kept close.
+  - **§04** has one wording for both cases, in the text since 2026-12-22: the option machinery
+    "added nothing that the record can show".
+  - **§09, interval containing zero:** in the text since 2026-12-22. The overlay "shows no gain" and
+    "finished behind, by an amount that nineteen months cannot tell from zero". The old "earned
+    **nothing**" and "came to zero" overstated an estimate of −9.36%.
+  - **§09, interval wholly below zero:** "Its option overlay nevertheless **lost money**: measured
+    against simply holding the same shares over the same days, the entire apparatus of puts,
+    assignments, calls and call-aways finished behind, by more than chance would readily explain.
+    The loss is on the calls, which in a mostly rising market gave away more than they collected."
+    The bold line closing the next paragraph then reads: "**The volatility risk premium is real, and
+    it did not cover what the inventory it creates went on to cost.**"
+  - **§15, interval wholly below zero:** "Over [N] months the options cost this account money: [x]
+    points a year against holding the same shares, with a 90% interval of [a] to [b]. Three things
+    limit what that says. **It was checked at every statement.** A result looked at [N] times
+    crosses a line by chance more easily than one looked at once, so every interval is shown. **It
+    saw one kind of market.** Prices rose over the window as a whole, and calls give a rise away.
+    The prediction recorded in July 2026, with the rise already in the data, is that the options do
+    best in a flat market and lose in a strong rally or a sharp fall. Only the rally has been seen.
+    **It rests on few positions.** One lot carries about [half] of the shortfall. So this is what
+    the options cost in a rising market, not what they cost in general."
+  - **§15, interval containing zero:** it opens "The estimate is a loss of [x] points a year, and the
+    interval still reaches zero. The sign leans and is not established." The same three limits
+    follow.
+  - **Check two facts before using a version that states them:** that the loss is on the calls (the
+    put leg's kept share positive, the call leg's negative), and that the accumulated window is a
+    rally on both regime rules. Both held in November. An interval wholly above zero has no wording,
+    being some twenty points away.
 
   **Present the width as a property of the object, not of the sample** (harvest H7, folded in
   2026-08-01). A twenty-two-point interval over nineteen months reads as an apology for a short
