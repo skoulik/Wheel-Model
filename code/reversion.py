@@ -29,6 +29,12 @@ a name; each ratio is divided by 1 - q/n. The fit is least squares on a grid: sh
 steps of 0.01, half-lives from a list of round numbers of sessions. The name-specific share
 is 1 - R^2 of each name on the equal-weight index of the others, averaged over names.
 
+**The market's own ratios** (`market_ratios`) are those of the S&P 500's daily total return since
+1988, crises in, by the same estimator. The model keeps the market's part permanent (section 06
+says why); `with_market` refits the two components to the whole return, the pinned ones on
+the name-specific share of sigma^2 and the index's ratios on the rest, for section 09's reading of
+what that leaves out.
+
     python code/reversion.py
 """
 
@@ -164,6 +170,23 @@ def measure():
             "idio": idio, "idio names": n}
 
 
+def market_ratios(root="."):
+    """{q: VR(q)} of the S&P 500's daily total return, data/market/SP500TR.csv."""
+    import bxm_real
+    px = bxm_real._read(bxm_real._path("spx", root), "%Y-%m-%d", "close")
+    r = np.diff(np.log([px[d] for d in sorted(px)]))
+    return variance_ratios(r[None, :])
+
+
+def with_market(C, VR_market):
+    """(temp_fast, temp_slow) for a Config whose market part comes back as VR_market says:
+    fitted to the whole return's ratios, in Config's units of name-specific variance."""
+    w = C.temp_idio
+    whole = {q: w * model_vr(*C.temp_fast, *C.temp_slow, q) + (1 - w) * VR_market[q] for q in QS}
+    a, h1, b, h2, _ = fit(whole)
+    return (round(a / w, 3), float(h1)), (round(b / w, 3), float(h2))
+
+
 def main():
     sys.path.insert(0, "code")
     import model
@@ -182,6 +205,15 @@ def main():
     print(f"root-mean-square error {out['rms']:.4f}")
     print(f"name-specific share of sigma^2, 1 - R^2 over {out['idio names']} names: "
           f"{out['idio']:.3f}   (pinned {C.temp_idio:.3f})")
+    try:
+        VR = market_ratios()
+    except FileNotFoundError:
+        print("the S&P 500's own ratios: skipped, data/market/SP500TR.csv is not there "
+              "(bxm_real.py says how to build it)")
+        return
+    fast, slow = with_market(C, VR)
+    print("the S&P 500 since 1988  " + "  ".join(f"{VR[q]:5.3f}" for q in QS))
+    print(f"  with them in the market's part: temp_fast = {fast}, temp_slow = {slow}")
 
 
 if __name__ == "__main__":

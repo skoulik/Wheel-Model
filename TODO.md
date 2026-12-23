@@ -531,6 +531,12 @@ S&P 500 Dividend Aristocrats) and on the index itself, and say in §09 whether t
 holds. Widened on 2026-11-21 into step 4 of II-40's plan, which measures these on what is left
 once earnings days and jumps are taken out, with two terms more.
 
+**The answer is measured; §09 is still to say it.** The borrowing does not hold for a single stock. On the
+process fitted to the Aristocrats, at μ = 10% and thirty years, the book's up-beta is **0.79** and its
+down-beta **0.99** (`model.py` 0.786 and 0.992; `wheel_sim.py --scenario fittedvol` 0.783 ± 0.005 and 0.992,
+2026-12-23), where §09 quotes 0.85 and 0.986 under the index's swings, and 0.76 and 1.00 at one σ.
+Conservative: 0.78 and 0.99.
+
 **II-39. The true excess return under changing volatility.** (Opened 2026-11-20, II-37's
 decision 3.) Step 1 of II-37 measures the betas, the inventory and the time in the window with
 volatility moving, but not the excess return: Black–Scholes at the day's volatility misprices an
@@ -2258,8 +2264,8 @@ until the news settles. The work used three samples:
   after earnings, +25% after another 8-K, +69% after nothing (III-1).
 - **Drifts down show nothing in the 212.** The 68's slow no-news reversion (+0.11 to +0.12 of
   the fall at 42–63 sessions) does not appear there (+0.04, −0.00). It is the event-study evidence
-  for the slow temporary component (`reversion.py`, `Config.temp`). **Open:** do the 212's
-  variance ratios carry that component, or is it the aristocrats' own?
+  for the slow temporary component (`reversion.py`, `Config.temp`), but too noisy to count against it:
+  the 212's variance ratios carry the component (below).
 - **Most 8-Ks are not price news.** The two-session move on a filing day, in local σ, against 1.00
   for an ordinary day:
 
@@ -2294,8 +2300,20 @@ for weeks holding a release. Premium less payoff, as a share of the strike, the 
 - **An ordinary weekly put keeps about nothing** at these prices. That is wide-sample evidence for
   §09's "The premium is real. It also does not arrive."
 
-**Still open:** the 212's variance ratios (above), now wanted by IV-14 as well; and the outlook,
-which calls a premium for earnings risk "an edge left to be measured". For weekly and four-week
+**The 212's variance ratios, measured 2026-12-23** (`drafts/2026-12-23-wider-variance-ratios.md`).
+- **The temporary components are not the aristocrats' own.** Net of the equal-weight mean the 212 read
+  0.89 at a month and 0.83 at a quarter, as the 68 do, and 0.76 at a year. The 144 names outside the
+  calibration set match the 60 inside it to a quarter, in 2005–2015 and in 2016–2026 alike.
+- **The market's own moves come back too,** since 1988: the S&P 500 reads 0.76 at a month and 0.67 at a
+  quarter, crises in. The equal-weight index since 2005 leans the same way, but a random walk reads as low
+  about one time in six; and before 1988 portfolios' weekly returns continued.
+- **The model stays as it is** (Sergei, 2026-12-23): §06 says how the market has behaved, and §09 what giving
+  its part the recent tendency would add, a lead of 1.6 points at thirty years for 0.8.
+- **Open:** `reversion.py` divides its ratios by 1 − q/n̄, which is too weak at long horizons. On random walks
+  with the same panel the 68's year reads 0.895, not 0.933, so §06's 0.76 at a year is nearer 0.80. The pinned
+  parameters fit the 212's corrected ratios well (rms 0.009), so the correction need not move them.
+
+**Still open:** the outlook, which calls a premium for earnings risk "an edge left to be measured". For weekly and four-week
 puts it now has been. A rule built on the live figures is to be pre-registered before it is used.
 
 **IV-13. What does a sector-wide move do to a name?** (Added 2026-12-16, Sergei.) So far a
@@ -2473,9 +2491,9 @@ the moves and flags none of them.
 - **Which part of a fall comes back.** §06 gives the recovery to the name's own part and none to the
   market's over weeks and months. The wider measurements do not line up with that: IV-12's drifts
   show no recovery in the 212, IV-13 finds it in the market's part, and H5 finds puts paying more
-  after a fall at the open in any of the three. The 212's variance ratios (IV-12) are the test. Run
-  them before Part II's re-read and before §13 is drafted, since a recovery that belongs to the
-  market does not diversify.
+  after a fall at the open in any of the three. **Measured 2026-12-23** (IV-12): every part comes back, the
+  market's most since 1988, and §06 now says so. For §13: a recovery that belongs to the market does not
+  diversify.
 - **The size of entry timing.** §04 says only that the operator's judgment mattered more than the
   option machinery, and leaves both to §15. IV-2's entry-timing rung reads +39.32%. Applied to
   every name for seven years, the rules earn about 4 points. The two measures differ and cannot be

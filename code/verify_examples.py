@@ -546,6 +546,11 @@ def _check_returns_fitted():
             check("sec09: ...against +1.36% at one sigma", o["excess"], 0.0136, 0.00005)
 
 
+# Config's temp_fast and temp_slow with the S&P 500's own ratios in the market's part, as
+# reversion.with_market fits them: section 09's lead of 1.6 points.
+TEMP_WITH_MARKET = ((0.236, 2.0), (0.133, 20.0))
+
+
 def _check_temporary_process():
     """Section 06's "A price that partly comes back" (para:price-partly-comes-back): the
     process at the running example, and -- where the calibration universe's prices are
@@ -572,6 +577,15 @@ def _check_temporary_process():
     except ImportError:
         print("  skipped: the reversion measurement needs numpy")
         return
+    try:
+        market = reversion.market_ratios()
+    except FileNotFoundError:
+        print("  skipped: the S&P 500's own ratios (data/market/SP500TR.csv is not there)")
+    else:
+        check("sec06: the S&P 500's variance ratio since 1988, 0.76 at a month", market[21], 0.76, 0.005)
+        check("sec06: ...0.67 at a quarter", market[63], 0.67, 0.005)
+        check("sec09: the parts refitted with the market's as TEMP_WITH_MARKET has them",
+              float(reversion.with_market(C, market) == TEMP_WITH_MARKET), 1.0, 0)
     if not (os.path.isdir(earnings.PRICE_DIR) and os.path.isdir(earnings.EDGAR_DIR)):
         print("  skipped: the calibration universe is not cached (python code/earnings.py)")
         return
@@ -676,6 +690,10 @@ def _check_temporary_returns():
                             temp_slow=(round(std.temp_slow[0] * scale, 6), std.temp_slow[1]))
         check(f"sec09 temp: shares x {scale:g}, the lead at thirty years",
               model.temp_selection(cfg, occupation(cfg, "P"), 30.0)["lead"], want, 0.0005)
+    mkt = model.replace(std, temp_fast=TEMP_WITH_MARKET[0], temp_slow=TEMP_WITH_MARKET[1])
+    lead = model.temp_selection(mkt, occupation(mkt, "P"), 30.0)["lead"]
+    check("sec09 temp: the market's part coming back too, the lead at thirty years", lead, 0.016, 0.0005)
+    check("sec09 temp: ...double", lead / sel[30.0]["lead"], 2.0, 0.05)
     rich = model.replace(std, iv_spread=0.01)
     slope = (model.temp_selection(rich, occupation(rich, "P"), 30.0)["wheel"]
              - sel[30.0]["wheel"]) / 1.0
