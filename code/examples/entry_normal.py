@@ -64,8 +64,8 @@ FIELDS = [
     ("phi0", "phi(0), which is 1/sqrt(2*pi)", ".6f"),
     ("phi_at_dial", "phi(N^-1(p*)), the d2-to-probability factor", ".4f"),
     ("roundtrip", "max |N(N^-1(p)) - p|, p over 0.01..0.99", "resid"),
-    ("tail3", "P(|z| > 3), \"uncommon\"", ".2e"),
-    ("tail5", "P(|z| > 5), \"essentially never\"", ".2e"),
+    ("tail3", "P(|z| > 3), once in 370", ".2e"),
+    ("tail5", "P(|z| > 5), once in 1.7 million", ".2e"),
 ]
 
 
@@ -132,8 +132,8 @@ CASES = [
         "phi0": (0.398942, 1e-6),
         "phi_at_dial": (0.2800, 1e-4),    # section 05's "approximately 0.28"
         "roundtrip": (0.0, 1e-12),
-        "tail3": (0.0027, 1e-4),          # "uncommon"
-        "tail5": (5.7e-7, 1e-8),          # "essentially never"
+        "tail3": (1/370, 3.7e-6),         # "once in 370", which it rounds to
+        "tail5": (1/1.7e6, 1.7e-8),       # "once in 1.7 million", likewise
     }, note="Standard regime; the quantity is one week's log return"),
     # sigma_Y moves with sigma while phi(N^-1(p*)) does not: the conversion
     # factor is read at the DIAL, a position on the standard curve, and the

@@ -28,11 +28,11 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 
 ## Detour: the normal distribution and N(·)
 
-> The last two objects answered whether something happens and how long you wait for it. This one is about **size** — how far a price moves — which is what decides both. The **normal distribution** is the familiar bell curve. A quantity Y that follows it is pinned down by two numbers — where the curve is centred, its mean **μ_Y**, and how wide it is, its spread **σ_Y** — and its shape is one formula, the **density**
+> The model builds its price moves on the **normal distribution**, the familiar bell curve. A quantity Y that follows it is described by two numbers. Its mean **μ_Y** says where the curve is centred, and its standard deviation **σ_Y**, called its **spread** here, says how wide the curve is. The height of the curve at a value y is called the **density**:
 >
 > f_Y(y)  =  e^( −(y − μ_Y)² / (2·σ_Y²) ) / ( σ_Y·√(2π) )    {#eq:normal}
 >
-> tallest at μ_Y and falling away symmetrically, fast enough that values more than three spreads from the mean are uncommon and more than five essentially never seen. The area beneath the density between two points is the probability Y lands between them, and the total area is one.
+> The area under the curve between two values is the probability that Y lands between them, and the whole area is one. The curve is highest at μ_Y and falls away equally on both sides, and quickly: a value more than three spreads from the mean comes about once in 370 times, and one more than five spreads away about once in 1.7 million.
 >
 > Everything one asks of a distribution is an integral of that density, and the two questions asked here differ only in what is accumulated. Accumulate the density itself across a range and the answer is a probability. Weight each value by the density before accumulating and the answer is an average in which every outcome counts for how likely it is — the **expectation** E[Y] = ∫ y·f_Y(y) dy, which for this density returns μ_Y, the parameter it was built from.
 >
