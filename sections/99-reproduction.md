@@ -98,6 +98,7 @@ Backs [eq:kstar](#eq:kstar), [eq:p-screen](#eq:p-screen), [eq:screen-gap](#eq:sc
 | `python code/examples/entry_strike.py --p-star 0.10` | k = 0.9661, otm = 3.39%, gap_p = 0.0062 |
 | `python code/examples/entry_strike.py --p-star 0.10 --sigma 0.30` | otm = 5.14% |
 | `python code/examples/entry_strike.py --tau-p 0.0769` | otm = 4.16% |
+| `python code/examples/entry_strike.py --tau-p 1` | p_screen = 27.71%, delta = 20.90% |
 
 ### `entry_wait.py` {#repro:entry-wait}
 

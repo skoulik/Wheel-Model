@@ -66,7 +66,7 @@ CASES = [
         "otm": (0.0220, 0.0005),        # "about 2.2% below today's price"
         "move": (0.0277, 0.0005),       # "2.8% in the running example"
         "p_real": (0.20, 1e-9),         # p* is real-world: no correction
-        "p_screen": (0.2098, 0.001),    # "comes to 21.0%"
+        "p_screen": (0.2098, 0.0002),   # "this gives 21.0%"
         "sharpe": (0.25, 0.0005),       # section 05: "or 0.25 in the running example"
         "gap_z": (0.0347, 0.0005),      # eq:screen-gap, the shift in d2
         # Exact, not the linearization: this must equal p_screen - p_real to
@@ -74,7 +74,7 @@ CASES = [
         "gap_p": (0.009847, 1e-6),
         "gap_p_lin": (0.0097, 5e-5),    # the derivations: "0.0097 against the
                                         # exact 0.0098"
-        "delta": (0.20185, 1e-4),       # section 05: "~ 20.2% here".  Not
+        "delta": (0.20185, 1e-4),       # section 05: "the delta is 20.2 cents".  Not
                                         # N(-d1) = 0.20195: see put_delta.
     }, note="Standard regime"),
     Case("--measure Q", {
@@ -93,6 +93,10 @@ CASES = [
         "otm": (0.0416, 0.0002),        # "a four-week put has its strike 4.2%
                                         # below the price"
     }, note="a longer put, at the same setting"),
+    Case("--tau-p 1", {
+        "p_screen": (0.2771, 0.001),    # "the delta is 21% and the chance is
+        "delta": (0.2090, 0.001),       # 28%": no longer close
+    }, note="a one-year put, where the delta is no longer near the chance"),
 ]
 
 
