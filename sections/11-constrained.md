@@ -295,7 +295,7 @@ Blocking does not remove arrivals at random; it removes them when the account is
 
 **A blocked book is 4.2% deeper**, with the deepest bin's share up 1.6 points.
 
-Two reasons the intuition failed, and both are already on the page. Blocking removes the *newest* arrivals — and a new lot is a shallow lot, entering 1.6% below its strike by [the entry section](#para:entry-depth-figures)'s law. Refusing arrivals therefore strips the shallow end of the census, not the deep end. And the drawdown story was backwards too, by the previous subsection: a near-unlevered account's capacity in lots *rises* as the price falls, so blocking is if anything rarer during a drawdown, not more common.
+Two reasons the intuition failed, and both are already on the page. Blocking removes the *newest* arrivals — and a new lot is a shallow lot, entering 1.5% below its strike by [the entry section](#para:entry-depth-figures)'s law. Refusing arrivals therefore strips the shallow end of the census, not the deep end. And the drawdown story was backwards too, by the previous subsection: a near-unlevered account's capacity in lots *rises* as the price falls, so blocking is if anything rarer during a drawdown, not more common.
 
 The effect belongs to the years after the account starts refusing, and is smaller averaged over the whole run, fill-up years included: +1.9%. Its direction matters, because it points the wrong way for the operator. The composition error of uniform thinning makes the constrained book slightly deeper — slightly slower, slightly less able to earn on its calls — than the count-based figures above assume.
 

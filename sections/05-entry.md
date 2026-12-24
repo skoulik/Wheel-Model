@@ -186,14 +186,11 @@ E[d | assignment]  =  1 − e^(m·τ_p) · N(−d₁) / N(−d₂),   d₁ = d�
 
 where d₂ is taken at the drift m, so that N(−d₂) = p\*. [The derivation](#drv:d-mean) gives the steps. The average fall is **3.7%** at the Standard setting and **4.6%** at the Conservative one. The larger part of it is the distance to the strike, 2.2% and 3.4%, and the rest is the depth. The drift does matter here, because it moves the strike, but over one week the effect is small: at the market's drift the two averages are 3.8% and 4.7%.
 
-<a id="para:entry-shallower-than-intuition"></a>
-One thing about E[x₀] deserves emphasis: it is **much smaller than intuition suggests**. A weekly put assigned is not a disaster in progress; it is a lot bought about 1.6% under a strike the operator chose on purpose. Whether 1.6% is easy or hard to work off is the question the rest of Part II answers — and the answer is not the comfortable one, because it turns out to have almost nothing to do with the 1.6%.
-
 <a id="para:no-room-for-jumps"></a>
 One limit on all of this. A lognormal has no room for big jumps: it is a model of continuous drift and diffusion, so the depth it derives describes the assignment that *drifts* below the strike, not the one that gaps below it on an earnings miss or a profit warning. An operator sizing for the worst case should not take E[d | assignment] as the worst case. [A volatility that moves](#para:gap-at-assignment) gives the model room for the jumps, and with it how often the gap is large. [The live-account section](#sec:live) measures how much of the average that tail carries.
 
 <a id="para:entry-depth-figures"></a>
-So, how deep? About **1.6% below the strike the operator chose** (a log depth, 1.5% as a price) and **3.7% below S₀, the price at which they chose it** — one event, measured against a strike the drift places and against an S₀ it does not. Both are multiples of one period's move σ·√τ_p: the first exactly, scaled by a factor the dial alone sets, and the second with a small correction for the drift, which reaches it through the strike. Turning the dial down to Conservative makes the first number *smaller* and the second *larger* — 1.3% and 4.6% — because a strike further out of the money is a longer fall to reach and a shallower overshoot once reached. All four describe the ordinary assignment, not the worst one.
+So how deep does assignment land? Not very deep, in an ordinary week. At the Standard setting the operator pays the strike for shares that are worth, on average, 1.5% less than that, and 3.7% less than on the day the put was sold. The Conservative setting makes the first number smaller, 1.3%, and the second larger, 4.6%: a strike further away takes a longer fall to reach, and the price then ends closer to it. Two things decide the depth: the setting of the strike dial, and σ·√τ_p, the spread of the price's move over the life of the put. The drift plays no part in it. This is where a lot starts: a little below its strike, waiting for the price to climb back.
 
 ## A caveat on exercise style
 
