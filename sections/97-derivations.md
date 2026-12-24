@@ -44,23 +44,23 @@ the lower end contributing nothing because φ dies away to zero. The minus sign 
 
 ## Why the option formulas look unlike a textbook's {#drv:bs-convention}
 
-[eq:bs-put](#eq:bs-put) and [eq:bs-call](#eq:bs-call) will not match the Black–Scholes formulas in [Hull](#ref:hull) or anywhere else on sight, and a reader who checks them against a textbook should know why before concluding one of them is wrong. The article is quoting prices in different units.
+[eq:bs-put](#eq:bs-put) and [eq:bs-call](#eq:bs-call) look different from the Black–Scholes formulas in a textbook such as [Hull](#ref:hull), because this article measures prices in different units. This derivation turns one into the other.
 
-The textbook writes the price of a European put on a dividend-paying stock in **dollars**, as a function of the spot price S₀ and the strike K:
+A textbook writes the price of a European put on a dividend-paying stock in **dollars**, from the share price S₀ and the strike K:
 
 p  =  K·e^(−r·τ)·N(−d₂)  −  S₀·e^(−δ·τ)·N(−d₁),   d₁ = [ ln(S₀/K) + (r − δ + σ²/2)·τ ] / (σ·√τ)
 
-This article quotes every price and strike as a **fraction of the share price**, as [the notation section](#sec:notation) sets out: k = K/S₀ is the strike as a fraction of spot, and a premium of 0.005 means half a percent of the share price. Converting is division by S₀, and it goes through cleanly because every dollar amount above is proportional to one of S₀ or K:
+This article gives every price and strike as a **fraction of the share price**: k = K/S₀ is the strike, and a premium of 0.005 is half a percent of the share price. So divide the textbook's formula by S₀. Each of its terms is a multiple of K or of S₀, and the division gives
 
 p/S₀  =  (K/S₀)·e^(−r·τ)·N(−d₂)  −  e^(−δ·τ)·N(−d₁)  =  k·e^(−r·τ)·N(−d₂)  −  e^(−δ·τ)·N(−d₁)
 
-which is [eq:bs-put](#eq:bs-put). The arguments convert too, and this is the step that changes a formula's appearance most: ln(S₀/K) is the logarithm of the reciprocal of k, so it becomes −ln k, and
+which is [eq:bs-put](#eq:bs-put). Inside d₁, ln(S₀/K) is the logarithm of 1/k, which is −ln k, so
 
 d₁  =  [ −ln k + (r − δ + σ²/2)·τ ] / (σ·√τ)
 
-as the article writes it. The call is the same division applied to the same textbook formula.
+as the article writes it. The call's formula is divided in the same way.
 
-**Why nothing is lost in the division.** The Black–Scholes price is **homogeneous of degree one** in spot and strike: double both the share price and the strike and every price doubles with them, because the whole problem has simply been restated in units half the size. A quantity with that property loses nothing when it is divided through by one of its two arguments — the remaining ratio carries all the information the pair did. So a strike is fully described by k and a premium by its fraction of spot, and S₀ never has to appear. This is the reason the model can be stated without ever naming a share price or an account size, and why every figure in the article is a percentage.
+**Why nothing is lost in the division.** If the share price and the strike both double, every option price doubles with them: it is the same problem in units half the size. (Mathematicians call such a price **homogeneous of degree one** in the two.) So only their ratio k matters, and a premium given as a fraction of the share price is the same whatever a share costs. That is why the model never needs a share price or the size of an account.
 
 ## The strike dial: strike out of probability, and back {#drv:kstar}
 
@@ -98,7 +98,7 @@ The approximation quoted beside it is the first term of a Taylor expansion. For 
 
 Δp  =  N(N⁻¹(p\*) + Δd₂) − p\*  ≈  φ(N⁻¹(p\*)) · Δd₂
 
-This is why the probability gap depends on the strike while the threshold gap does not: the conversion factor is the height of the bell curve at the threshold, which is 0.28 at Standard and 0.18 at Conservative. At the running parameters it gives 0.0039 against the exact 0.0039 — the two agree to four decimals because Δd₂ is small enough that the curvature never gets a chance to matter.
+This is why the probability gap depends on the strike while the threshold gap does not: the conversion factor is the height of the bell curve at the threshold, which is 0.28 at Standard and 0.18 at Conservative. At the running parameters it gives 0.0097 against the exact 0.0098: Δd₂ is so small that the curve barely bends over it.
 
 ## The entry-depth density {#drv:x0-law}
 
@@ -186,7 +186,7 @@ E[ S_τ/S₀ | assignment ]  =  e^(m·τ_p) · N(a − σ·√τ_p) / p\*
 
 E[ S_τ/S₀ | assignment ]  =  e^(m·τ_p) · N(−d₁) / N(−d₂)
 
-and subtracting from one gives [eq:d-mean](#eq:d-mean). The d₁ that appears in it is the same d₁ as in the option formulas, and for the same reason: the lemma's shift by c is what turns a probability into a stock-weighted one, which is exactly the difference between d₂ and d₁ that [the entry section](#sec:entry)'s detour describes.
+and subtracting from one gives [eq:d-mean](#eq:d-mean). The d₁ here is the same as in the option formulas, and for the same reason: multiplying by the price before averaging shifts the cut-off by c, which turns −d₂ into −d₁. That is how N(−d₁) allows for a share that is worth less than an average one, as [the entry section](#sec:entry) puts it.
 
 ## The depth walk and its drift {#drv:nu}
 

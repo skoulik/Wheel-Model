@@ -29,6 +29,7 @@ FIELDS = [
     ("sharpe", "  the asset's Sharpe ratio, (mu - r)/sigma", ".4f"),
     ("gap_z", "  the two worlds' gap, in d2 units", ".4f"),
     ("gap_p", "  eq:gap-prob, the same gap in probability", ".4f"),
+    ("gap_p_lin", "  its approximation, phi(N^-1(p*)) times the gap", ".4f"),
     ("delta", "delta, what the screen shows instead", ".2%"),
 ]
 
@@ -46,10 +47,11 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "p_real": p_real,
         "p_screen": model.screen_prob(cfg, measure),
         # gap_z is this times sqrt(tau_p), which is what makes eq:screen-gap
-        # checkable by eye: 0.10 * sqrt(1/52) = 0.0139.
+        # checkable by eye: 0.25 * sqrt(1/52) = 0.0347.
         "sharpe": (cfg.mu - cfg.r) / cfg.sigma,
         "gap_z": model.screen_gap(cfg),
         "gap_p": model.screen_gap(cfg, in_prob=True),
+        "gap_p_lin": model.phi(model.Ninv(p_real)) * model.screen_gap(cfg),
         "delta": model.put_delta(cfg, measure),
     }
 
@@ -65,8 +67,10 @@ CASES = [
         # Exact, not the linearization: this must equal p_screen - p_real to
         # the digit, which is what makes the two readings above consistent.
         "gap_p": (0.009847, 1e-6),
+        "gap_p_lin": (0.0097, 5e-5),    # the derivations: "0.0097 against the
+                                        # exact 0.0098"
         "delta": (0.20185, 1e-4),       # section 05: "~ 20.2% here".  Not
-                                        # N(-d1) = 0.19614: see put_delta.
+                                        # N(-d1) = 0.20195: see put_delta.
     }, note="Standard regime"),
     Case("--measure Q", {
         "k": (0.9770, 0.0005),
