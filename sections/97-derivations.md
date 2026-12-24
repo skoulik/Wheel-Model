@@ -104,7 +104,7 @@ This is why the probability gap depends on the strike while the threshold gap do
 
 [eq:x0-law](#eq:x0-law) is the truncated-normal density of the depth a lot enters at. Two things happen to the ordinary bell curve on the way to it — a change of variable and a conditioning — and the compact result hides which factor came from which.
 
-**The starting quantity.** Let R = ln(S_τ/S₀) be the put's own log return over its tenor. By [eq:lognormal](#eq:lognormal) it is normal, with mean (m − σ²/2)·τ_p and spread σ·√τ_p, so by [eq:phi](#eq:phi) its density is the standard bell curve standardized and rescaled:
+**The starting quantity.** Let R = ln(S_τ/S₀) be the move of the stock's price over the put's tenor, in logarithms. By [eq:lognormal](#eq:lognormal) it is normal, with mean (m − σ²/2)·τ_p and spread σ·√τ_p, so by [eq:phi](#eq:phi) its density is the standard bell curve standardized and rescaled:
 
 f_R(ρ)  =  φ( (ρ − (m − σ²/2)·τ_p) / (σ·√τ_p) ) / (σ·√τ_p)
 

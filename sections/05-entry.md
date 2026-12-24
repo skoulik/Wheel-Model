@@ -162,11 +162,13 @@ We quote depth in **log-points**, which are hundredths of the logarithm: a depth
 
 Only the puts that were assigned have a depth. So its distribution is one part of the distribution of the price's move, the part below the strike, with the rest cut away. This is called a **truncated normal** distribution.[^eq-x0-def]
 
-The assignment event means the stock finished below the strike that was set at a fraction k of the price when the put was sold: S_τ < k·S₀. Divide through by S₀ and take logs, and the same event reads R < ln k, where R = ln(S_τ/S₀) is the put's own log return — normal, with mean (m − σ²/2)·τ_p and spread σ·√τ_p, by [eq:lognormal](#eq:lognormal). A lot's call strike is frozen at what it cost, K_c = k·S₀, and the depth becomes x₀ = ln(k·S₀/S_τ) = ln k − R, conditioned on R < ln k, with density
+The put is assigned if the price at expiry, S_τ, is below the strike, k·S₀. Let R = ln(S_τ/S₀) be the move of the price in logarithms. By [eq:lognormal](#eq:lognormal), R has a normal distribution with mean (m − σ²/2)·τ_p and spread σ·√τ_p. The depth is how far R ends below ln k, x₀ = ln k − R, and the put is assigned when this is above zero. So we take the distribution of R, keep only the part where x₀ > 0, and divide by the chance of assignment, which is p\* because the strike was set that way:
 
 f(x₀)  =  φ( (ln k − x₀ − (m − σ²/2)·τ_p) / (σ·√τ_p) ) / ( σ·√τ_p · p\* ),   x₀ > 0    {#eq:x0-law}
 
-where φ is the standard normal bell curve and the division by p\* is the detour's renormalization: the event being conditioned on is x₀ > 0 — the put assigning — so the point of truncation is x₀ = 0, and the probability of that event is p\* by construction of the strike dial. [The derivation](#drv:x0-law) carries the bell curve through both steps, the change of variable and the conditioning, and shows which factor came from which. Its mean is the conditional expectation of the detour, and for this density it has a [closed form](#drv:x0-mean):
+Here φ is the density of the standard normal distribution, [eq:phi](#eq:phi). The curve is highest at x₀ = 0 and falls from there, so small depths are the most common. [The derivation](#drv:x0-law) shows where each factor comes from.
+
+Its mean is the conditional expectation of the detour, and for this density it has a [closed form](#drv:x0-mean):
 
 E[x₀]  =  σ·√τ_p · ( N⁻¹(p\*)  +  φ(N⁻¹(p\*)) / p\* )    {#eq:x0-mean}
 
