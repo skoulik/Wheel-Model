@@ -194,11 +194,12 @@ def implied_vol(premium, k, tau, r, delta=0.0, right="P", lo=1e-4, hi=5.0,
 
     This is the definition of implied volatility, and it is a definition by
     inversion -- the price is the datum and the volatility is read back out of
-    it.  There is no algebra for it in general; bisection is what the article
-    means by "found by search".  (At the money forward the price does collapse
-    to something invertible in closed form, which is where the rule of thumb
-    that an at-the-money option costs about 0.4*sigma*sqrt(tau) comes from.
-    Nothing here needs that case, so nothing here special-cases it.)
+    it.  There is no simple formula for it in general; bisection is what the
+    article means by "trying values until the price fits".  (At the money
+    forward the price does collapse to something invertible in closed form,
+    which is where the rule of thumb that an at-the-money option costs about
+    0.4*sigma*sqrt(tau) comes from.  Nothing here needs that case, so nothing
+    here special-cases it.)
 
     Monotone in sigma, so bisection cannot miss; 80 halvings of [1e-4, 5]
     lands well inside double precision.  Returns None when the premium is
