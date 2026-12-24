@@ -36,11 +36,11 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > The average of Y comes from the same curve. Each value y is multiplied by its density, so that it counts in proportion to how likely it is, and the products are added up over the whole curve: E[Y] = ∫ y·f_Y(y) dy. This average is also called the **expectation** of Y. For the normal distribution it is μ_Y, the centre of the curve.
 >
-> **Every normal distribution is the same one, shifted and stretched.** Measure Y not in its own units but in spreads away from its mean — replace it by z = (Y − μ_Y)/σ_Y, its **z-score** — and both parameters drop out. What is left is the **standard** normal, centred at zero with spread one, and its density has its own name:
+> **Every normal distribution has the same form; only the centre and the width differ.** To see it, measure a value y by how many spreads it lies from the mean: z = (y − μ_Y)/σ_Y, its **z-score**. With a mean of 10 and a spread of 2, for example, the value 13 has a z-score of 1.5. Measured this way, every normal quantity follows the same curve, centred at zero with a spread of one. It is called the **standard** normal distribution, and its density is written φ:
 >
 > φ(z)  =  e^(−z²/2)/√(2π),   so that   f_Y(y)  =  φ(z)/σ_Y   with   z = (y − μ_Y)/σ_Y    {#eq:phi}
 >
-> That conversion is the step this article performs most often. The 1/σ_Y is what keeps the total area at one under the stretch, and it is the divisor sitting outside φ in [eq:x0-law](#eq:x0-law).
+> Dividing by σ_Y keeps the whole area at one: a curve stretched wider must also be lower.
 >
 > Two lookups turn φ into answers. The **cumulative distribution function** N(z) is the area under φ to the left of z: the probability that a **draw** — one value picked at random according to the density — comes in below z. Its inverse N⁻¹ runs the other way, turning a probability into the threshold that delivers it. Neither can be written with elementary functions, and neither needs to be; every statistics package and spreadsheet has both.
 >
