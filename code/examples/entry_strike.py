@@ -83,6 +83,7 @@ CASES = [
     Case("--p-star 0.10", {
         "k": (0.9661, 0.0005),          # "k* ~ 0.9661, about 3.4% below"
         "otm": (0.0339, 0.0005),
+        "gap_p": (0.00622, 1e-5),       # "it is 0.6 of a point"
     }, note="Conservative regime"),
     Case("--p-star 0.10 --sigma 0.30", {
         "otm": (0.0514, 0.0002),        # "5.1% below the price for a stock
