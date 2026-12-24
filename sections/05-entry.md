@@ -74,12 +74,12 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > The model leaves things out. A real stock's price can jump, its largest moves come more often than the normal distribution allows, and its volatility changes over time. This article keeps the simple model because its formulas show how the wheel works. [The depth section](#para:volatility-that-moves) then adds a second model that has all three, and from there on the results of the two stand side by side. [Hull's *Options, Futures, and Other Derivatives*](#ref:hull) covers the simple model and its formulas in full.
 
-## Which probabilities? One measure, two worlds
+## Which probabilities? One drift, two worlds
 
-A price model needs a **drift**: the average rate at which the price climbs. Two different numbers can be put there, and they answer different questions.
+The chance of assignment depends on the drift m, the rate at which the price is expected to grow. It can take two values, and they answer different questions.
 
-- The **real-world** drift is what the stock is actually expected to do: total return μ, less the dividend yield δ, which is paid out of the price rather than added to it. So m = μ − δ.
-- The **risk-neutral** drift is what option *prices* behave as if the stock will do: the risk-free rate r, less δ again. So m = r − δ. It is not a forecast, and nobody claims the stock will only return r; it is the drift replication forces, as the detour above showed, and it is what lets a formula built out of option prices be read straight off the market.
+- **What the stock will really do.** The stock is expected to return μ a year in all, dividends included. A dividend is paid out of the price, so the price itself grows more slowly, by the dividend yield δ. This gives the **real-world** drift, m = μ − δ.
+- **What option prices imply.** An option is priced as though the stock returned only the risk-free rate r. Taking the dividend out again gives the **risk-neutral** drift, m = r − δ. It is not a forecast, and nobody has to believe in it. It holds because an option must cost the same as the mixture of stock and cash that copies it.
 
 <a id="para:one-drift-two-readings"></a>
 This article computes everything in terms of a single drift m, and reports two readings of the same chain of formulas: **m = μ − δ**, what actually happens, and **m = r − δ**, what the market's prices imply. Neither is ever mixed into the other. The real-world reading leads, because that is the world the operator lives in; the market's reading appears alongside wherever the two disagree, and [the stability section](#sec:stability) is where that disagreement matters most.

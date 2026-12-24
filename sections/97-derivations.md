@@ -80,7 +80,7 @@ Everything the model knows about assignment is in that one threshold. Give it a 
 
 P(assignment)  =  N(−d₂),   −d₂ = [ ln k − (m − σ²/2)·τ_p ] / (σ·√τ_p)
 
-The threshold carries the drift m, so it is a different number in the article's two worlds — that is the whole of [the entry section](#sec:entry)'s "one measure, two worlds", written out. Reading it at the market's drift m = r − δ gives [eq:p-screen](#eq:p-screen) exactly.
+The threshold carries the drift m, so it is a different number in the article's two worlds — that is the whole of [the entry section](#sec:entry)'s "one drift, two worlds", written out. Reading it at the market's drift m = r − δ gives [eq:p-screen](#eq:p-screen) exactly.
 
 **Inverting it.** The dial runs the other way: p\* is chosen and k must follow. Since N is increasing it has an inverse, so applying N⁻¹ to both sides of N(−d₂) = p\* strips the N away and leaves an ordinary equation in ln k:
 
