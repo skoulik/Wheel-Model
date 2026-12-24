@@ -116,11 +116,11 @@ p_screen  =  N(−d₂),   d₂ = [ −ln(k) + (r − δ − σ²/2)·τ_p ] / (
 
 At the Standard strike this gives **21.0%**, a little more than the 20% the operator chose. The drift makes the difference. Option prices are computed as though the stock's price grew at r − δ = 2.5% a year, while it is really expected to grow at μ − δ = 7.5%, and a price that grows more slowly ends below the strike more often.
 
-How far apart are the two worlds, then, and on what does the distance depend? The answer is short, and it is the *entire* difference between them: the drifts differ by μ − r and by nothing else, so over one tenor d₂ moves by the asset's **Sharpe ratio** — how much it returns above the risk-free rate for each unit of volatility, (μ − r)/σ, or 0.25 in the running example — times the square root of the tenor:
+How far apart are the two worlds? Both chances are N(−d₂), and with σ_IV = σ only the drift inside d₂ is different. The two drifts differ by μ − r a year, so over the life of the put they differ by (μ − r)·τ_p. In the running example that is 5%/52 = 0.096% of the price. d₂ counts in spreads of the price's move, σ·√τ_p, which is 2.77% here, so we divide the one by the other:
 
 Δd₂  =  (μ − r)·√τ_p / σ  =  0.0347    {#eq:screen-gap}
 
-It falls out of [eq:bs-put](#eq:bs-put) by subtraction. Write d₂ at each drift and, since this article prices at σ_IV = σ, everything but the drift is common to the two worlds and cancels. What is left is how much further the real world drifts over one tenor, (μ − r)·τ_p, divided by one period's move σ·√τ_p — the same units d₂ itself is measured in. d₁ shifts by exactly as much — the σ·√τ_p between them carries no drift — but it is d₂ that matters here, since p\* and p_screen are both N(−d₂), read at the two drifts.
+The two worlds are 0.0347 of a spread apart, and this distance is the same at every strike. It grows with (μ − r)/σ, which is what the stock earns above the risk-free rate for each unit of its volatility. That is known as the stock's **Sharpe ratio**, and in the running example it is 0.25.
 
 The gap is given in d₂ units rather than in probability because in them it is the same at every strike, where the probability gap is not: converting depends on where on the bell curve the strike sits. −d₂ in the real world *is* N⁻¹(p\*), by construction of the dial, so the gap converts back directly:
 
