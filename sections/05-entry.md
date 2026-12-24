@@ -1,6 +1,6 @@
 # Entry: How Often, and How Deep {#sec:entry}
 
-Everything the wheel does downstream is set by two numbers decided at the moment a put is assigned: **how often** assignment happens, and **how far below the strike** the stock has fallen when it does. This section derives both, and settles which probabilities the article is talking about.
+A lot enters inventory when a put is assigned. This section works out two things about that moment: **how often** it comes, and **how far below the strike** the price is when it does. The first sets how fast lots arrive, and the second how far each one must climb before it can leave. For a given stock and tenor, both follow from one choice, the put's strike. A chance of assignment can also be read in two ways, as what the stock will really do or as what option prices imply, and the section sets out how the article uses each.
 
 ## Detour: Bernoulli trials and the geometric distribution
 
