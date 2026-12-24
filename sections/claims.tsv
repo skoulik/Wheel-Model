@@ -5,11 +5,11 @@
 02-introduction.md	para:discount-priced	80544b6e704b	ed5162432d85	2026-12-11
 04-strategy.md	sec:live	pending	pending	2026-10-23
 04-strategy.md	sec:portfolio	pending	pending	2026-10-23
-05-entry.md	para:gap-at-assignment	9f1e01917db4	c9702576f06b	2026-12-04
+05-entry.md	para:gap-at-assignment	c440e3d79652	c9702576f06b	2026-12-25
 05-entry.md	sec:live	pending	pending	2026-10-23
 06-depth-process.md	eq:delta-return	7531a059ef7d	d3c8f9e8b3b4	2026-12-08
 06-depth-process.md	para:holding-median	4018dd058357	8e451f0b7f79	2026-12-11
-06-depth-process.md	para:no-room-for-jumps	c9702576f06b	9f1e01917db4	2026-12-04
+06-depth-process.md	para:no-room-for-jumps	c9702576f06b	c440e3d79652	2026-12-25
 06-depth-process.md	para:sticky-dividend-basis-points	4018dd058357	219a885977fd	2026-12-11
 06-depth-process.md	para:track-b	56add975824a	762737852dcb	2026-12-22
 07-holding-time.md	para:gap-at-assignment	5cba2dc95a9a	c9702576f06b	2026-12-11
