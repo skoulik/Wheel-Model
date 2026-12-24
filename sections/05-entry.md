@@ -24,9 +24,7 @@ The puts are also independent trials. That may seem doubtful, since they are all
 
 On a real stock this is an assumption, and it can fail. How far away the strike must be depends on how large the stock's moves are, its volatility, which the model here holds constant. A real stock's volatility comes in spells, calm and turbulent. If the strike is not moved further out when a turbulent spell begins, puts are assigned more often than the operator intended, and several close together. [The depth section](#para:volatility-that-moves) lets the volatility move.
 
-So how long until a put assigns? Read [eq:wait](#eq:wait) at p\*: a lot arrives every **1/p\*** put periods on average. In the **Standard** regime p\* = 20%, and the running example sells one put a week, so this section's first question is answered — **a lot every five weeks on average, with a typical wait of four.** The gap between those two numbers is the mildest form of a pattern that runs through the whole article, and [the holding-time section](#sec:holding) is where it stops being mild.
-
-That arrival rate is the one this article's machinery consumes, and everything downstream scales with it: [the inventory section](#sec:inventory) restates it in lots per year and builds the standing inventory on it.[^eq-wait]
+How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* puts on average. The running example sells one put a week with p\* = 20%, so **a new lot arrives every five weeks on average, and the median wait is four weeks.** That answers the first of this section's two questions. [The inventory section](#sec:inventory) counts the same rate in lots per year, to work out how many lots are held at once.[^eq-wait]
 
 ## Detour: the normal distribution and N(·)
 
