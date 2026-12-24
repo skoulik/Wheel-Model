@@ -34,7 +34,7 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > The area under the curve between two values is the probability that Y lands between them, and the whole area is one. The curve is highest at μ_Y and falls away equally on both sides, and quickly: a value more than three spreads from the mean comes about once in 370 times, and one more than five spreads away about once in 1.7 million.
 >
-> Everything one asks of a distribution is an integral of that density, and the two questions asked here differ only in what is accumulated. Accumulate the density itself across a range and the answer is a probability. Weight each value by the density before accumulating and the answer is an average in which every outcome counts for how likely it is — the **expectation** E[Y] = ∫ y·f_Y(y) dy, which for this density returns μ_Y, the parameter it was built from.
+> An area under the curve is an integral: the probability that Y lands between a and b is ∫ₐᵇ f_Y(y) dy. The average of Y is an integral too. Each value y is multiplied by its density, so that it counts in proportion to how likely it is, and the products are added up over the whole curve: E[Y] = ∫ y·f_Y(y) dy. This average is also called the **expectation** of Y. For the normal distribution it is μ_Y, the centre of the curve.
 >
 > **Every normal distribution is the same one, shifted and stretched.** Measure Y not in its own units but in spreads away from its mean — replace it by z = (Y − μ_Y)/σ_Y, its **z-score** — and both parameters drop out. What is left is the **standard** normal, centred at zero with spread one, and its density has its own name:
 >
