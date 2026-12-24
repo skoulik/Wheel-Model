@@ -10,9 +10,9 @@ A lot enters inventory when a put is assigned. This section works out two things
 >
 > P(not happened after j trials)  =  (1 − p)^j
 >
-> Every empty trial multiplies the chance of continuing by the same factor 1 − p. A constant factor per step is what *geometric* means, and it is what makes the tail long: the decline is steady rather than abrupt, so there is always some chance of a much longer wait than usual. Two numbers summarize that wait:
+> Each failed trial multiplies that chance by 1 − p, so it keeps shrinking but never reaches zero, and a wait much longer than usual is always possible. At p = 20% the chance is still 5.5% after thirteen trials, which is a quarter of a year of weekly puts. Two numbers summarize the wait. One is its average, written E[·] in this article. The other is its **median**, the smallest number of trials that is enough at least half of the time:
 >
-> E[trials to the first success]  =  1/p,   its median  =  ⌈ ln(1/2) / ln(1 − p) ⌉    {#eq:wait}
+> E[number of trials]  =  1/p,   its median  =  ⌈ ln(1/2) / ln(1 − p) ⌉    {#eq:wait}
 >
 > The median is simply where (1 − p)^j first falls through a half, and the mean needs no more than arithmetic: if one trial in five succeeds, it takes five on average to get one. Behind both sits the property that gives the distribution its character — it is **memoryless**. Each trial is deaf to the ones before it, so after four failures the wait still ahead of you is exactly the wait you began with. Believing otherwise — that a run of near misses has made the next one more likely — is the **gambler's fallacy**, and the geometric distribution is precisely what it is a fallacy about: nothing is ever *due*. That is also why the mean outruns the median: short waits are the rule, and a long one never builds up any pressure to end.
 >
