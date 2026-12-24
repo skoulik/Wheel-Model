@@ -58,15 +58,15 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > Second, the walk's drift is m − σ²/2, which is less than m. Both are growth rates of the price, but of different things: m is how fast the *average* price grows, and m − σ²/2 is how fast the *median* price does. The average grows faster because a price can rise without limit but cannot fall below zero, so a few very large rises pull it up. [The depth section](#sec:depth) returns to the gap of σ²/2 between the two. In the rest of this section, "the drift" means m, the drift of the price.
 >
-> The same two parameters price an option. On this article's convention that prices are quoted as fractions of the share price, a European put struck at k is worth
+> The same model puts a price on an option. This article gives an option's price as a fraction of the share price, and its strike too, written k: a strike of k = 0.98 is 2% below today's price. A **European** put, which can be exercised only on its expiry date, is worth
 >
 > c_p  =  k·e^(−r·τ)·N(−d₂)  −  e^(−δ·τ)·N(−d₁),   d₁ = [ −ln k + (r − δ + σ²/2)·τ ] / (σ·√τ),   d₂ = d₁ − σ·√τ    {#eq:bs-put}
 >
-> and a call struck at the same k, on the same convention, is
+> where r is the risk-free rate and δ the dividend yield, both per year. A European call with the same strike is worth
 >
 > c_c  =  e^(−δ·τ)·N(d₁)  −  k·e^(−r·τ)·N(d₂)    {#eq:bs-call}
 >
-> Those are the only two option prices this article needs; the sections that follow build their own machinery on them. Neither will match a textbook's on sight, because both are quoted as fractions of the share price rather than in dollars; [the derivation](#drv:bs-convention) reconciles the two, and the difference is one of units rather than of substance.
+> A textbook gives both prices in dollars, so its formulas look different; [the derivation](#drv:bs-convention) shows that they are the same.
 >
 > Both arguments are the standardization of the detour above, applied to the log price. **d₂ counts how far the strike sits below where the price is expected to end, in one-period moves σ·√τ** — so −d₂ is the strike's own z-score, and **N(−d₂) is the probability that the put finishes in the money**, computed at the drift that appears in the formula. d₁ is that same distance one move further out, and N(−d₁) a stock-weighted version of the same probability. The e^(−δ·τ) beside it is there because the option's holder collects no dividends, so a position hedged to deliver one share at expiry needs only e^(−δ·τ) shares today. That dividend-paying version of the formula is [Merton's](#ref:merton-1973), from the same year as the original.
 >
