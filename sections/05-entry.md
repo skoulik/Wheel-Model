@@ -168,11 +168,13 @@ f(x₀)  =  φ( (ln k − x₀ − (m − σ²/2)·τ_p) / (σ·√τ_p) ) / ( �
 
 Here φ is the density of the standard normal distribution, [eq:phi](#eq:phi). The curve is highest at x₀ = 0 and falls from there, so small depths are the most common. [The derivation](#drv:x0-law) shows where each factor comes from.
 
-Its mean is the conditional expectation of the detour, and for this density it has a [closed form](#drv:x0-mean):
+The average depth is the average of x₀ over the puts that were assigned. It has a simple formula, with [its derivation](#drv:x0-mean) in the appendix:
 
 E[x₀]  =  σ·√τ_p · ( N⁻¹(p\*)  +  φ(N⁻¹(p\*)) / p\* )    {#eq:x0-mean}
 
-one period's move, scaled by a factor that depends on nothing but the dial. Notice what is missing from it: the drift m. It has not left the problem, only this formula — it is inside k\*, which [eq:kstar](#eq:kstar) places wherever it must to hold p\* fixed whatever the drift is. And that is exactly why it cannot come back: the world with the higher drift needs its strike nearer the money to keep the same one-in-five chance, but moving the strike does not change how far, in logs, a lot overshoots it *given that it got there*. So the real world and the market's pricing world, which differ only in drift, do not merely agree closely on this number; they agree exactly. For the Standard regime **E[x₀] ≈ 0.0155**: the mean assignment lands about **1.6% below its own strike**, against a median of **1.2%** — the same one-period move times another factor the dial alone sets, N⁻¹(p\*) − N⁻¹(p\*/2). The mean is the deeper of the two because this is a bell curve's tail: most assignments are shallow, and the occasional deep one carries the average out past the middle. Conservative entries land slightly shallower, E[x₀] ≈ 0.0131 against a median of 0.0101 — the further out the strike, the thinner the bell curve beyond it.
+At the Standard setting this is **0.0155**, or about 1.6 log-points: on average, the price ends 1.5% below the strike. Half of the assignments are shallower than 1.2 log-points. The average is above this median because a few deep assignments pull it up. At the Conservative setting the strike is further out, where the bell curve falls away faster, and the depths are a little smaller: 1.3 log-points on average, with a median of 1.0.
+
+The drift m is not in this formula. If the drift is higher, the strike that keeps the chance of assignment at p\* is closer to today's price, and this cancels the effect of the drift exactly: measured from the strike, the depths have the same distribution. So the average depth depends only on p\* and on σ·√τ_p, the spread of the price's move over the life of the put. The real world and the market's world give the same number, as long as each has its strike set for the same p\*.
 
 The form practitioners usually think in is not the depth below the strike but **d**, the drop from S₀ — the price the stock stood at when the put was sold, a full tenor earlier. Its average is
 
