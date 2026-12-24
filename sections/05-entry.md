@@ -100,11 +100,11 @@ The two volatilities, implied and actual, are not equal in real markets. On aver
 
 ## The strike dial
 
-Operators rarely pick a strike directly. They pick how often they are willing to be assigned — a target probability p\*, and the strike follows from it. **That p\* is the strike dial**, the one control this article turns: everything the operator decides about entry is a setting of it, and every strike quoted below is what some setting produced. Under the lognormal model the strike fraction k\* delivering p\* is
+In this article the operator does not pick a strike directly. They pick p\*, how often they are willing to be assigned, and the strike follows from it: the lower p\* is, the further below today's price the strike must be. It works like a dial, so we call p\* the **strike dial**. Once the stock and the put's tenor are chosen, it is what sets the strike, and every strike quoted below comes from it. In the price model, the strike that is assigned with probability p\* is this fraction of today's price:
 
 k\*  =  exp( N⁻¹(p\*) · σ·√τ_p  +  (m − σ²/2) · τ_p )    {#eq:kstar}
 
-It comes from writing the assignment event as a statement about a single standard normal draw and inverting it; [the derivation](#drv:kstar) does that, and gets [eq:p-screen](#eq:p-screen) below out of the same two lines read in the other direction.
+The first term is the distance down to the strike. σ·√τ_p is the spread of the price's move over the life of the put, and N⁻¹(p\*) says how many such spreads to go: −0.84 at p\* = 20%, where the minus sign means down. The second term is the small rise that the drift brings over the same time. [The derivation](#drv:kstar) gives the steps.
 
 Two settings of that dial are carried throughout: **Standard**, p\* = 20%, which leads every worked example, and **Conservative**, p\* = 10%, the more cautious setting. Against the running example's market — weekly puts, σ = 20%, total return μ = 10%, δ = 2.5%, so m = 7.5% — the first gives k\* ≈ **0.9780**, a strike about 2.2% below the market, and the second k\* ≈ **0.9661**, about 3.4% below. Because p\* is defined in the real world, it *is* the rate at which puts assign: one put in five, or one in ten.
 
