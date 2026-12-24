@@ -42,9 +42,9 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > Dividing by σ_Y keeps the whole area at one: a curve stretched wider must also be lower.
 >
-> Two lookups turn φ into answers. The **cumulative distribution function** N(z) is the area under φ to the left of z: the probability that a **draw** — one value picked at random according to the density — comes in below z. Its inverse N⁻¹ runs the other way, turning a probability into the threshold that delivers it. Neither can be written with elementary functions, and neither needs to be; every statistics package and spreadsheet has both.
+> The areas under φ are written with a function of their own. N(z) is the area to the left of z, the probability that a **draw**, one value picked at random from the standard normal distribution, falls below z. It is called the **cumulative distribution function**. Its inverse N⁻¹ answers the opposite question: N⁻¹(p) is the value that a draw falls below with probability p. One draw in five, for example, falls below −0.84, so N(−0.84) = 20% and N⁻¹(20%) = −0.84. Neither function has a simple formula; both are computed numerically, and any spreadsheet can do it.
 >
-> [Ross's *A First Course in Probability*](#ref:ross-first-course) covers the distribution and the conversion.[^eq-normal]
+> [Ross's *A First Course in Probability*](#ref:ross-first-course) covers the normal distribution and the z-score.[^eq-normal]
 
 ## Detour: the lognormal price model and the Black–Scholes formula
 

@@ -69,7 +69,7 @@ Backs [eq:normal](#eq:normal), [eq:phi](#eq:phi).
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/entry_normal.py` | mu_y = 0.001058, sigma_y = 0.027735, area = 1.000000000, mean_int = 0.001058, mean_gap = < 1e-12, p_direct = 0.200000, p_standard = 0.200000, std_gap = < 1e-12, phi0 = 0.398942, phi_at_dial = 0.2800, roundtrip = < 1e-12, tail3 = 2.70e-03, tail5 = 5.73e-07 |
+| `python code/examples/entry_normal.py` | mu_y = 0.001058, sigma_y = 0.027735, area = 1.000000000, mean_int = 0.001058, mean_gap = < 1e-12, p_direct = 0.200000, p_standard = 0.200000, std_gap = < 1e-12, phi0 = 0.398942, z_dial = -0.8416, phi_at_dial = 0.2800, roundtrip = < 1e-12, tail3 = 2.70e-03, tail5 = 5.73e-07 |
 | `python code/examples/entry_normal.py --sigma 0.30` | sigma_y = 0.041603, area = 1.000000000, mean_gap = < 1e-12, std_gap = < 1e-12, phi_at_dial = 0.2800 |
 | `python code/examples/entry_normal.py --p-star 0.10` | p_direct = 0.100000, p_standard = 0.100000, mean_gap = < 1e-12, std_gap = < 1e-12, phi_at_dial = 0.1755 |
 | `python code/examples/entry_normal.py --measure Q` | mu_y = 0.000096, area = 1.000000000, mean_int = 0.000096, mean_gap = < 1e-12, std_gap = < 1e-12 |

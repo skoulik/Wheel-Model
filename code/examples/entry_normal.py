@@ -62,6 +62,7 @@ FIELDS = [
     ("p_standard", "  the same, as N((ln k - mu_Y)/sigma_Y)", ".6f"),
     ("std_gap", "  difference", "resid"),
     ("phi0", "phi(0), which is 1/sqrt(2*pi)", ".6f"),
+    ("z_dial", "N^-1(p*), the value a draw falls below p* of the time", ".4f"),
     ("phi_at_dial", "phi(N^-1(p*)), the d2-to-probability factor", ".4f"),
     ("roundtrip", "max |N(N^-1(p)) - p|, p over 0.01..0.99", "resid"),
     ("tail3", "P(|z| > 3), once in 370", ".2e"),
@@ -111,6 +112,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "p_standard": model.N((ln_k - mu_y) / sigma_y),
         "std_gap": _simpson(dens, lo, ln_k) - model.N((ln_k - mu_y) / sigma_y),
         "phi0": model.phi(0.0),
+        "z_dial": model.Ninv(p_star),
         "phi_at_dial": model.phi(model.Ninv(p_star)),
         "roundtrip": max(abs(model.N(model.Ninv(p / 100.0)) - p / 100.0)
                          for p in range(1, 100)),
@@ -130,6 +132,7 @@ CASES = [
         "p_standard": (0.20, 1e-6),       #   is how k* was chosen
         "std_gap": (0.0, 1e-9),           # standardization costs nothing
         "phi0": (0.398942, 1e-6),
+        "z_dial": (-0.84, 0.005),         # "one draw in five falls below -0.84"
         "phi_at_dial": (0.2800, 1e-4),    # section 05's "approximately 0.28"
         "roundtrip": (0.0, 1e-12),
         "tail3": (1/370, 3.7e-6),         # "once in 370", which it rounds to
