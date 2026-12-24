@@ -176,15 +176,15 @@ At the Standard setting this is **0.0155**, or about 1.6 log-points: on average,
 
 The drift m is not in this formula. If the drift is higher, the strike that keeps the chance of assignment at p\* is closer to today's price, and this cancels the effect of the drift exactly: measured from the strike, the depths have the same distribution. So the average depth depends only on p\* and on σ·√τ_p, the spread of the price's move over the life of the put. The real world and the market's world give the same number, as long as each has its strike set for the same p\*.
 
-The form practitioners usually think in is not the depth below the strike but **d**, the drop from S₀ — the price the stock stood at when the put was sold, a full tenor earlier. Its average is
-
-E[d | assignment]  =  1 − e^(m·τ_p) · N(−d₁) / N(−d₂),   d₁ = d₂ + σ·√τ_p    {#eq:d-mean}
-
-giving **3.7%** for Standard and **4.6%** for Conservative. d and x₀ measure one fall from two places, and the conversion is one line: the fall from S₀ is the strike's own distance out of the money, followed by the depth below it.
+We can also measure the fall from S₀, the price on the day the put was sold. Call it **d**, as a fraction of S₀. It is made of two steps, from S₀ down to the strike and from the strike down to the price at expiry:
 
 S_τ / S₀  =  k\* · e^(−x₀)    {#eq:fall-split}
 
-Take expectations of that — of e^(−x₀) — and [eq:d-mean](#eq:d-mean) is what comes out; [the derivation](#drv:d-mean) is three lines, and turns on a single Gaussian integral that recurs throughout the article. The drift comes back with the first factor and only with it — k\* is where it was hiding, and d includes that step where x₀ does not. Under the market's drift the figures are 3.8% and 4.7%, a tenth of a point deeper, because the strike is the only thing that moves between the two worlds and over one week it barely moves.
+So d = 1 − k\*·e^(−x₀). Averaging this over the puts that were assigned gives
+
+E[d | assignment]  =  1 − e^(m·τ_p) · N(−d₁) / N(−d₂),   d₁ = d₂ + σ·√τ_p    {#eq:d-mean}
+
+where d₂ is taken at the drift m, so that N(−d₂) = p\*. [The derivation](#drv:d-mean) gives the steps. The average fall is **3.7%** at the Standard setting and **4.6%** at the Conservative one. The larger part of it is the distance to the strike, 2.2% and 3.4%, and the rest is the depth. The drift does matter here, because it moves the strike, but over one week the effect is small: at the market's drift the two averages are 3.8% and 4.7%.
 
 <a id="para:entry-shallower-than-intuition"></a>
 One thing about E[x₀] deserves emphasis: it is **much smaller than intuition suggests**. A weekly put assigned is not a disaster in progress; it is a lot bought about 1.6% under a strike the operator chose on purpose. Whether 1.6% is easy or hard to work off is the question the rest of Part II answers — and the answer is not the comfortable one, because it turns out to have almost nothing to do with the 1.6%.
