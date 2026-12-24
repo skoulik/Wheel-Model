@@ -130,6 +130,24 @@ At the Standard setting this is **0.0098**, or about 1 percentage point: the ste
 
 A broker's screen usually shows neither p\* nor p_screen, but the option's **delta**: how much the option's price changes when the stock's price changes by one dollar. For the Standard put the delta is 20.2 cents, usually written as 20.2%. (A put gains when the stock falls, so its delta is negative; we give its size.) That is close to p_screen, 21.0%, so for a put this short an operator can read the delta as a rough chance of assignment, and many do: they speak of a "20-delta put". But the two are different quantities, and they move apart as the tenor grows. For a one-year put at the same setting, the delta is 21% and the chance is 28%. **When this article gives a chance of assignment, it is always the probability, never the delta.**
 
+## Detour: conditional probability and truncated distributions
+
+> Suppose a fair die was rolled, and we are told only that the result is above 4. It must be 5 or 6, and each now has a chance of 1/2. That is the old chance, 1/6, divided by 1/3, the chance of a result above 4. The average result is now 5.5, where for any roll it is 3.5. Chances and averages worked out like this, once an event is known to have happened, are called **conditional**.
+>
+> A quantity with a continuous distribution works the same way. Let Y have the density f_Y, and suppose we know that Y came out above some value a. We cut away, or **truncate**, the part of the curve below a. The area that is left is the chance of the event,
+>
+> P(Y > a)  =  ∫ₐ^∞ f_Y(y) dy
+>
+> and it is less than one. Dividing the curve by it makes the area one again, and gives the **conditional density**:
+>
+> f_Y(y | Y > a)  =  f_Y(y) / P(Y > a),   y > a
+>
+> The bar is read "given that". The average, called the **conditional expectation**, is found as for any density: multiply each value by its density and add up the products.
+>
+> E[Y | Y > a]  =  ∫ₐ^∞ y·f_Y(y) dy / P(Y > a)
+>
+> When Y has a normal distribution, all three can be written with the functions N and φ, with no integral left. [Hull](#ref:hull) works out an integral of this kind on the way to the Black–Scholes formula.
+
 ## How deep does assignment land?
 
 Assignment tells us that the price ended below the strike, but not how far below. That distance matters, because the price has to climb all the way back before the lot can be called away. We call it the lot's **depth**. On the day of assignment it is
@@ -142,23 +160,7 @@ Why a logarithm, and not simply a percentage? The main reason is that the price 
 
 We quote depth in **log-points**, which are hundredths of the logarithm: a depth of 0.29 is 29 log-points. Small depths are almost the same as percentages, because ln(1 + y) ≈ y when y is small: 5 log-points is a price 4.9% below the strike. Large ones are not: 30 log-points is a price 26% below it. Where a percentage is more natural, the article converts.
 
-Assignment restricts the log price to one side of the strike, which makes the entry depth a **truncated normal**.[^eq-x0-def]
-
-> **Detour: truncated distributions and conditional expectation.** Conditioning on an event needs no new machinery. It needs the two integrals of the detour above — the area under f_Y, which gives a probability, and the value-weighted area ∫ y·f_Y(y) dy, which gives the expectation E[Y] — taken over (a, ∞) instead of over the whole line, and then renormalized.
->
-> Let Y be that detour's quantity, with density f_Y, and let the event be that Y came in above some point a, the **point of truncation**. Discard the probability density below a. The area under what remains no longer integrates to one, so what remains is not a probability density; it integrates instead to the probability of the event,
->
-> P(Y > a)  =  ∫ₐ^∞ f_Y(y) dy
->
-> the missing share having gone with the part that was cut away. Renormalizing it back to one — dividing through by that same P(Y > a) — repairs it, and the result is the **conditional density** of Y given the event:
->
-> f_Y(y | Y > a)  =  f_Y(y) / P(Y > a),   y > a
->
-> This is an ordinary probability density again, though one that now depends on a as well as on f_Y's own mean and spread, and ordinary questions can be asked of it in the ordinary way. Its mean is called the **conditional expectation** of Y given the event — the average of Y over the scenarios in which the event occurred:
->
-> E[Y | Y > a]  =  ∫ₐ^∞ y·f_Y(y) dy / P(Y > a)
->
-> That is the expectation of the detour above with both changes applied at once: the range cut at a, the result renormalized. For a normal distribution f_Y all three come out in closed form, built from the same N(·) used everywhere else — which is why what follows can be written down rather than simulated. [Hull](#ref:hull) computes one on the way to the Black–Scholes formula.
+Only the puts that were assigned have a depth. So its distribution is one part of the distribution of the price's move, the part below the strike, with the rest cut away. This is called a **truncated normal** distribution.[^eq-x0-def]
 
 The assignment event means the stock finished below the strike that was set at a fraction k of the price when the put was sold: S_τ < k·S₀. Divide through by S₀ and take logs, and the same event reads R < ln k, where R = ln(S_τ/S₀) is the put's own log return — normal, with mean (m − σ²/2)·τ_p and spread σ·√τ_p, by [eq:lognormal](#eq:lognormal). A lot's call strike is frozen at what it cost, K_c = k·S₀, and the depth becomes x₀ = ln(k·S₀/S_τ) = ln k − R, conditioned on R < ln k, with density
 
