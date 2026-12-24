@@ -56,7 +56,7 @@ This file is the single source of truth for every symbol used in the article. Wh
 | k | Put strike as a fraction of the current price, k = K/S (k = 0.95 is a 5% out-of-the-money put) |
 | p\* | **The strike dial**: the assignment probability the operator targets, from which the strike k\* follows by [eq:kstar](#eq:kstar). Two regimes are carried throughout — **Standard** p\* = 20%, which leads the worked examples as the conventional setting to pair with a stylized 20%-volatility market, and **Conservative** p\* = 10%, which is the setting the live account is measured to run at. See [the entry section](#sec:entry) for why the stylized value leads, and [the live-account section](#sec:live) for the measurement |
 | γ_p | Margin fraction the broker requires on a short **put** position (running example: 0.20). The collateral is cash at the broker and earns r there from the day it is posted, which both ledgers credit; in an account that borrows it is set against the debit instead, and earns the borrowing rate r_b. How close a real broker's credit comes to r is measured in [the verification section](#sec:verification). Its counterpart against held shares is γ_s, in the working-capital table below |
-| K_c | Covered call strike, frozen at the price the lot was bought at: K_c = k·S at the moment of assignment |
+| K_c | Covered call strike, frozen at the price the lot was bought at, which is the put's strike: K_c = k·S₀, with S₀ the price on the day the put was sold |
 
 ## The depth process and its statistics
 

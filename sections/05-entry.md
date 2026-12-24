@@ -132,11 +132,11 @@ A broker's screen usually shows neither p\* nor p_screen, but the option's **del
 
 ## How deep does assignment land?
 
-Assignment tells us the stock finished below the strike; it does not say by how much, and that overshoot is what the lot must climb back out of. The quantity has a name here — the lot's **depth** — and its behaviour over time is the subject of everything that follows. At the moment of assignment,
+Assignment tells us that the price ended below the strike, but not how far below. That distance matters, because the price has to climb all the way back before the lot can be called away. We call it the lot's **depth**. On the day of assignment it is
 
 x₀  =  ln( K_c / S )  >  0    {#eq:x0-def}
 
-the log-distance from the price paid to the price the market is offering.
+K_c is the strike of the calls that will be sold on the lot. It stays at the price the operator paid for the shares, which is the put's strike. S is the stock's price on the day of assignment, and ln is the natural logarithm.
 
 Why a logarithm, rather than the percentage drop most people would reach for? Partly because the logarithm is where the mathematics already lives: [eq:lognormal](#eq:lognormal) makes a price the *exponential* of a normal quantity, so a log ratio of two prices is normal and a percentage difference of them is not — the entry depth has a tidy distribution in logs and no tidy one in percentages. But the reason worth remembering is about the quantity rather than the algebra. Depth is what a lot must climb back out of, and in logs the fall in and the climb out are the **same number**: a lot that dropped by x needs a rise of x to get back to its strike. In percentages those are two different numbers, and they part company quickly — a lot 25% below its strike needs a 33% rise, not a 25% one. So x says both how far the lot fell and how far it has to travel to leave, where a percentage says only the first; and where a percentage is the more natural thing to quote, the article converts back, as [eq:d-mean](#eq:d-mean) does below. [The depth section](#sec:depth) adds a third reason once the lot starts moving, and makes this quantity the state variable of the whole model.
 
