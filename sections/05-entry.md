@@ -6,9 +6,9 @@ A lot enters inventory when a put is assigned. This section works out two things
 
 > A single try at something that either happens or doesn't is called a **Bernoulli trial**: one toss of a coin that may land heads, one roll of a die that may show a six, one put that may be assigned. One number describes it completely, the probability p that the thing happens. The probability that it does not is then 1 − p. For a fair coin p is 50%, for a fair die it is one sixth, and for the puts in this article it is 20% or 10%.
 >
-> String such trials together — all sharing one p, none aware of the others — and the first question worth asking is how long you wait for something to happen. That waiting time has its own name, the **geometric distribution**, and its shape is easiest to see from the back: the only way to still be waiting after j trials is for all j of them to have failed, so
+> Now repeat the trial, with the same p every time and with each trial **independent** of the others, meaning that how one turns out does not change the chances of any other. How many trials does it take until the thing first happens? That number is random, and the chances of its possible values make up the **geometric distribution**. The easiest chance to work out is that after j trials the thing has still not happened. All j of them must have failed, and since the chances of independent events multiply,
 >
-> P(still waiting after j trials)  =  (1 − p)^j
+> P(not happened after j trials)  =  (1 − p)^j
 >
 > Every empty trial multiplies the chance of continuing by the same factor 1 − p. A constant factor per step is what *geometric* means, and it is what makes the tail long: the decline is steady rather than abrupt, so there is always some chance of a much longer wait than usual. Two numbers summarize that wait:
 >
