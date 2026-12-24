@@ -48,9 +48,11 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 
 ## Detour: the lognormal price model and the Black–Scholes formula
 
-> Apply that bell curve to a stock's *logarithm*, period after period, and the result is the price model this article runs on. The **Black–Scholes model** ([1973](#ref:black-scholes-1973)) describes a stock price as drifting at some average rate while being knocked around by random shocks whose size is set by the volatility σ. Percentage changes are random, independent from period to period, and normally distributed. Written out, the price after a time τ is
+> This article's price model is the **Black–Scholes model** ([1973](#ref:black-scholes-1973)). In it a stock's price drifts at a steady average rate, and on top of that it is knocked about by random shocks, whose size is set by the volatility σ. The shocks of one period do not depend on those of any other, and the changes they make in the *logarithm* of the price are normally distributed. Written out, a price that stands at S today stands after a time τ at
 >
-> S_τ  =  S · exp( (m − σ²/2)·τ  +  σ·√τ·Z ),   Z a single draw from the standard normal distribution above    {#eq:lognormal}
+> S_τ  =  S · exp( (m − σ²/2)·τ  +  σ·√τ·Z ),   Z a single draw from the standard normal distribution    {#eq:lognormal}
+>
+> where m is the rate at which the price is expected to grow, and τ, m and σ are all measured per year or in years.
 >
 > Two things to read off it. First, the price is the exponential of a normal quantity — that is what *lognormal* means — so the **logarithm** of the price is a **random walk**: a running total of independent random steps, each drawn from the same distribution. Those steps do not average to zero: the systematic tilt in them is the walk's **drift**, the first term in the exponent above, and the scatter around it is the wobble, the second. The two accumulate at different rates — the drift in proportion to τ, the wobble only in proportion to √τ — so a walk watched over a short span is nearly all wobble, and its drift emerges only with sufficient time. That the log price is such a walk is the fact this article leans on hardest, and every formula in this section is an algebraic rearrangement of it.
 >
