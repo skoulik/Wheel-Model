@@ -110,11 +110,11 @@ The article uses two settings of the dial. **Standard** is p\* = 20%, and most o
 
 At a given setting, two things decide how far below the price the strike is: the stock's volatility and the put's tenor. Together they make σ·√τ_p, the spread of the price's move over the life of the put, which is 2.8% in the running example. A more volatile stock moves further, so its strike must be further away: at the Conservative setting, 5.1% below the price for a stock with 30% volatility, against 3.4% here. A longer put gives the price more time to move, with the same effect: at the Standard setting, a four-week put has its strike 4.2% below the price, against 2.2% for the weekly one. The tenor counts by its square root, so four times as long means about twice as far. A distance such as "2% below the price" therefore says little about the chance of assignment until the volatility and the tenor are known.
 
-Read the other way round — fixing that strike and asking the market what it thinks — the probability implied by option prices is
+The dial can also be read backwards: start from a strike, and ask what chance of assignment option prices imply. We call this chance p_screen, because it can be worked out from the prices on a broker's screen. The put is assigned if the price ends below the strike, and at the risk-neutral drift the chance of that is
 
 p_screen  =  N(−d₂),   d₂ = [ −ln(k) + (r − δ − σ²/2)·τ_p ] / (σ·√τ_p)    {#eq:p-screen}
 
-which comes to **21.0%** at the Standard strike, a little higher than the 20% that will actually occur — higher because option prices behave as if the stock climbed at r − δ = 2.5% rather than the μ − δ = 7.5% it is actually expected to, and a stock that climbs more slowly finishes below any given strike more often. This is worth knowing because p_screen, not p\*, is the number practitioners quote to each other.
+At the Standard strike this gives **21.0%**, a little more than the 20% the operator chose. The drift makes the difference. Option prices are computed as though the stock's price grew at r − δ = 2.5% a year, while it is really expected to grow at μ − δ = 7.5%, and a price that grows more slowly ends below the strike more often.
 
 How far apart are the two worlds, then, and on what does the distance depend? The answer is short, and it is the *entire* difference between them: the drifts differ by μ − r and by nothing else, so over one tenor d₂ moves by the asset's **Sharpe ratio** — how much it returns above the risk-free rate for each unit of volatility, (μ − r)/σ, or 0.25 in the running example — times the square root of the tenor:
 
