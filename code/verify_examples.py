@@ -780,7 +780,7 @@ def main():
     check("yield lift from a 30% fall with the payout unchanged",
           1 / 0.70 - 1, 0.43, 0.005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
-    # Section 05's caveat on exercise style.  A dividend-driven early call
+    # Section 05, what early exercise would change.  A dividend-driven early call
     # exercise pays when the call's remaining TIME value falls below the
     # dividend about to be paid, so the threshold is the S/K at which
     # C - (S - K) = delta/4 * S.  The point the section makes is that the
