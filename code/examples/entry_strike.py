@@ -2,7 +2,8 @@
 
     python code/examples/entry_strike.py
     python code/examples/entry_strike.py --p-star 0.10
-    python code/examples/entry_strike.py --p-star 0.10 --sigma 0.297
+    python code/examples/entry_strike.py --p-star 0.10 --sigma 0.30
+    python code/examples/entry_strike.py --tau-p 0.0769
 
 Backs eq:kstar and eq:p-screen in section 05.  Closed form throughout, so
 there is nothing expensive to declare -- this is the exemplar for a module
@@ -11,6 +12,7 @@ that needs no walk.  See `holding_time.py` for one that does.
 
 import os
 import sys
+from math import sqrt
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -24,6 +26,7 @@ EQ = ["eq:kstar", "eq:p-screen", "eq:screen-gap", "eq:gap-prob"]
 FIELDS = [
     ("k", "k*, strike fraction", ".4f"),
     ("otm", "out of the money", ".2%"),
+    ("move", "  sigma*sqrt(tau_p), the spread of the put's move", ".2%"),
     ("p_real", "realized assignment rate", ".2%"),
     ("p_screen", "p_screen = N(-d2), the screen's number", ".2%"),
     ("sharpe", "  the asset's Sharpe ratio, (mu - r)/sigma", ".4f"),
@@ -44,6 +47,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     return {
         "k": k,
         "otm": 1 - k,
+        "move": cfg.sigma * sqrt(cfg.tau_p),
         "p_real": p_real,
         "p_screen": model.screen_prob(cfg, measure),
         # gap_z is this times sqrt(tau_p), which is what makes eq:screen-gap
@@ -59,7 +63,8 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
 CASES = [
     Case("", {
         "k": (0.9780, 0.0005),          # section 05: "k* ~ 0.9780"
-        "otm": (0.0220, 0.0005),        # "about 2.2% below the market"
+        "otm": (0.0220, 0.0005),        # "about 2.2% below today's price"
+        "move": (0.0277, 0.0005),       # "2.8% in the running example"
         "p_real": (0.20, 1e-9),         # p* is real-world: no correction
         "p_screen": (0.2098, 0.001),    # "comes to 21.0%"
         "sharpe": (0.25, 0.0005),       # section 05: "or 0.25 in the running example"
@@ -79,9 +84,14 @@ CASES = [
         "k": (0.9661, 0.0005),          # "k* ~ 0.9661, about 3.4% below"
         "otm": (0.0339, 0.0005),
     }, note="Conservative regime"),
-    Case("--p-star 0.10 --sigma 0.297", {
-        "otm": (0.051, 0.001),          # "a one-in-ten strike sits 5.1% out"
-    }, note="the live account's names, at their own volatility"),
+    Case("--p-star 0.10 --sigma 0.30", {
+        "otm": (0.0514, 0.0002),        # "5.1% below the price for a stock
+                                        # with 30% volatility"
+    }, note="a more volatile stock, at the same setting"),
+    Case("--tau-p 0.0769", {
+        "otm": (0.0416, 0.0002),        # "a four-week put has its strike 4.2%
+                                        # below the price"
+    }, note="a longer put, at the same setting"),
 ]
 
 

@@ -93,10 +93,11 @@ Backs [eq:kstar](#eq:kstar), [eq:p-screen](#eq:p-screen), [eq:screen-gap](#eq:sc
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/entry_strike.py` | k = 0.9780, otm = 2.20%, p_real = 20.00%, p_screen = 20.98%, sharpe = 0.2500, gap_z = 0.0347, gap_p = 0.0098, gap_p_lin = 0.0097, delta = 20.18% |
+| `python code/examples/entry_strike.py` | k = 0.9780, otm = 2.20%, move = 2.77%, p_real = 20.00%, p_screen = 20.98%, sharpe = 0.2500, gap_z = 0.0347, gap_p = 0.0098, gap_p_lin = 0.0097, delta = 20.18% |
 | `python code/examples/entry_strike.py --measure Q` | k = 0.9770 |
 | `python code/examples/entry_strike.py --p-star 0.10` | k = 0.9661, otm = 3.39% |
-| `python code/examples/entry_strike.py --p-star 0.10 --sigma 0.297` | otm = 5.09% |
+| `python code/examples/entry_strike.py --p-star 0.10 --sigma 0.30` | otm = 5.14% |
+| `python code/examples/entry_strike.py --tau-p 0.0769` | otm = 4.16% |
 
 ### `entry_wait.py` {#repro:entry-wait}
 
