@@ -72,7 +72,7 @@ How long, then, until a put is assigned? By [eq:wait](#eq:wait) it takes 1/p\* p
 >
 > The drift in this formula is r − δ. The return the stock is expected to earn, written μ, does not appear at all. The reason is that an option can be copied: a mixture of the stock and cash, adjusted continuously as the price moves, pays at expiry exactly what the option pays. Two things that pay the same must cost the same, so the option costs what the mixture costs, and that depends on r, δ and σ but not on how fast anyone expects the stock to grow. Two investors who agree on σ and disagree completely about μ must still agree on the option's price. Pricing an option as though the stock were expected to return only r is called **risk-neutral** valuation.
 >
-> The model is a simplification — real markets have jumps, fat tails, and volatility that changes over time — but it is the shared language in which option prices are quoted, and its probabilities are accurate enough for the structural questions asked here. [Hull's *Options, Futures, and Other Derivatives*](#ref:hull) is the standard reference.
+> The model leaves things out. A real stock's price can jump, its largest moves come more often than the normal distribution allows, and its volatility changes over time. This article keeps the simple model because its formulas show how the wheel works. [The depth section](#para:volatility-that-moves) then adds a second model that has all three, and from there on the results of the two stand side by side. [Hull's *Options, Futures, and Other Derivatives*](#ref:hull) covers the simple model and its formulas in full.
 
 ## Which probabilities? One measure, two worlds
 
