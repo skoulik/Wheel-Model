@@ -4,7 +4,7 @@ A lot enters inventory when a put is assigned. This section works out two things
 
 ## Detour: Bernoulli trials and the geometric distribution
 
-> When something either happens or doesn't — a coin flip, a die roll checked for a six, a put option either assigning or not — probabilists call it a **Bernoulli trial**. Write X = 1 when it happens and X = 0 when it does not, and the whole object is two numbers: P(X = 1) = p and P(X = 0) = 1 − p. **That p is its only parameter**, and everything else follows from it — the average of X is p itself, and its spread, p(1 − p), is widest at p = 1/2, where the outcome is least predictable, and shrinks to nothing at either end, where it is not in doubt. A fair coin is p = 1/2; the puts in this article run at p = 0.2 or p = 0.1.
+> A single try at something that either happens or doesn't is called a **Bernoulli trial**: one toss of a coin that may land heads, one roll of a die that may show a six, one put that may be assigned. One number describes it completely, the probability p that the thing happens. The probability that it does not is then 1 − p. For a fair coin p is 50%, for a fair die it is one sixth, and for the puts in this article it is 20% or 10%.
 >
 > String such trials together — all sharing one p, none aware of the others — and the first question worth asking is how long you wait for something to happen. That waiting time has its own name, the **geometric distribution**, and its shape is easiest to see from the back: the only way to still be waiting after j trials is for all j of them to have failed, so
 >
