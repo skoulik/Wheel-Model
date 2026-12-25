@@ -214,11 +214,11 @@ For the rest of the article, then, an option is settled only on its expiry date.
 
 ## What this section produced
 
-Two numbers and a convention. At p\* = 20% on a weekly cadence a lot arrives about every five weeks, and it arrives about 1.6% below the strike the operator chose — 3.7% below the price at which they chose it. Both come off the dial alone: p\* fixes the strike by [eq:kstar](#eq:kstar), the strike fixes how often assignment happens, and the same dial fixes how far the stock has fallen when it does. There is one control here rather than three, which is why the article turns p\* and nothing else.
+The section began with two questions, how often a lot arrives and how deep it starts. For a given stock and tenor, the strike dial p\* answers both. At the Standard setting, 20%, a lot arrives about every five weeks and starts on average 1.5% below its strike. At the Conservative setting, 10%, it arrives about every ten weeks and starts 1.3% below. So turning the dial down halves the number of lots, but hardly changes how deep they start.
 
-The convention is that every probability is computed at a single drift m — μ − δ for what happens, r − δ for what option prices imply — while premiums are computed from neither, being quotes. [The notation section](#sec:notation) states it for the whole article; this is where it had to be settled, because the assignment probability is the first quantity whose value depends on which of the two worlds is being asked.
+Three conventions from this section hold for the rest of the article. A probability is worked out at the drift μ − δ for what the stock will really do, and at r − δ for what option prices imply. A premium is a market price, written as an implied volatility, and depends on neither μ nor the operator's view of it. And an option is settled only on its expiry date.
 
-What the next section changes is that the depth stops standing still. x₀ is where a lot starts, not where it stays: the stock keeps moving and the strike it is measured against does not, so the distance between them is a quantity with a life of its own. [The depth section](#sec:depth) makes it the state variable of the whole model.
+All this is about the day a lot arrives. After it the price keeps moving while the strike stays where it is, so the distance between them changes from day to day. [The depth section](#sec:depth) follows that distance.
 
 [^eq-normal]: The figures for [eq:normal](#eq:normal) are computed on this section's own log return, and four of them are checks rather than readings: the density integrated over the whole line must come to one, the same density weighted by y must integrate back to μ_Y, the probability below the strike must agree whether it is integrated directly or standardized and read off N, and N must invert N⁻¹.
 
