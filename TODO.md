@@ -506,7 +506,8 @@ What the reopening was worth, since the file should record it once rather than l
 entries. Four of its items rested on figures computed outside the model and recorded in this file;
 **three of those four were wrong** — II-18's count of Carr & Wu, II-25's early-exercise threshold,
 and the estimator behind II-20's betas, which turned out right only once its definition was
-identified. Two sources listed at [A] said something other than what was recorded, one of them
+identified. (2026-12-25: II-25's threshold was right after all, and its correction was the error;
+see `DONE.md`, *American vs. European exercise*.) Two sources listed at [A] said something other than what was recorded, one of them
 close to the opposite. **The one item whose numbers were checked and confirmed unchanged was
 II-19's**, and it was checked because the other three were not. The rule that caught all of it is
 the read-level rule, and the pattern worth carrying into Parts III and IV is simpler than the rule:

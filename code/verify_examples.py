@@ -780,32 +780,32 @@ def main():
     check("yield lift from a 30% fall with the payout unchanged",
           1 / 0.70 - 1, 0.43, 0.005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
-    # Section 05, what early exercise would change.  A dividend-driven early call
-    # exercise pays when the call's remaining TIME value falls below the
-    # dividend about to be paid, so the threshold is the S/K at which
-    # C - (S - K) = delta/4 * S.  The point the section makes is that the
-    # threshold at the START of a call period is the whole of one period's
-    # typical move -- and the lot begins that period BELOW its strike, so the
-    # required move is that plus the depth it starts at.
+    # Section 05, what early exercise would change.  On the last day before the
+    # shares go ex-dividend a call at price S pays S - K if exercised; if held,
+    # it is a call on S*(1 - D) with no dividend left in its life.  model.py
+    # solves this in the strike after the drop; here it is solved in the price
+    # before it, the dividend a fraction of that price instead, which moves the
+    # threshold by less than 0.05 points.
     #
-    # These were 6.8/4.9/3.1/1.3/0.3 when II-25 raised them, computed with a
-    # ZERO dividend yield inside Black-Scholes while assuming the stock pays
-    # 2.5%.  Pricing a payer as a non-payer overstates the call and so its
-    # time value, which is why every figure ran high.
+    # These read 6.8/4.9/3.1/1.3/0.3 when II-25 raised them, measured from the
+    # price after the drop, and 5.5/4.1/2.8/1.2/0.2 from 2026-08-05 to
+    # 2026-12-25, with the yield left inside Black-Scholes as well: the same
+    # dividend counted twice.
     def _early_call_threshold(days):
         tau, lo, hi = days / 365, 1.0, 3.0
         for _ in range(200):
             mid = (lo + hi) / 2
-            tv = bs_call(mid, 1.0, tau, STD.sigma, STD.r, STD.delta) - (mid - 1)
-            lo, hi = ((lo, mid) if tv < STD.delta / 4 * mid else (mid, hi))
+            held = bs_call(mid * (1 - STD.delta / 4), 1.0, tau, STD.sigma, STD.r)
+            lo, hi = (lo, mid) if mid - 1 > held else (mid, hi)
         return (lo + hi) / 2 - 1
 
-    for days, want in ((28, 0.055), (21, 0.041), (14, 0.028),
-                       (7, 0.012), (3, 0.002)):
-        check(f"early call exercise needs the stock this far above the strike, "
-              f"{days}d out", _early_call_threshold(days), want, 0.0007)
+    for days, want in ((28, 0.0747), (21, 0.0554), (14, 0.0375),
+                       (7, 0.0198), (3, 0.0088)):
+        check(f"early call exercise needs the price this far above the strike, "
+              f"{days}d out", _early_call_threshold(days), want, 0.0005)
     # The comparison the section draws: at the start of a period the threshold
-    # IS one period's standard deviation, and the lot starts below the strike.
+    # is well past one period's typical move, 5.5%, and the lot starts below
+    # the strike.
     check("...against one call period's typical move, sigma*sqrt(tau_c)",
           STD.sigma * sqrt(STD.tau_c), 0.055, 0.0007)
     # An ex-dividend date falls inside a four-week call about 4 times in 13.

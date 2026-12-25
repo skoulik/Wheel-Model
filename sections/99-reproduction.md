@@ -92,7 +92,7 @@ Draws [fig:early-exercise-call](#fig:early-exercise-call): `python code/examples
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/entry_pricing.py` | m = 0.0750, nu_log = 0.0550, mean_factor = 1.001443, median_factor = 1.001058, k = 0.9780, n_md2 = 20.98%, delta_put = 20.1850%, delta_fd = 20.1850%, delta_naive = 20.1947%, ex_div = 0.6250%, ex_thresh = 5.46%  4.14%  2.75%  1.24%  0.23%, iv_back = 0.200000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |
+| `python code/examples/entry_pricing.py` | m = 0.0750, nu_log = 0.0550, mean_factor = 1.001443, median_factor = 1.001058, k = 0.9780, n_md2 = 20.98%, delta_put = 20.1850%, delta_fd = 20.1850%, delta_naive = 20.1947%, ex_div = 0.6250%, ex_thresh = 7.47%  5.54%  3.75%  1.98%  0.88%, iv_back = 0.200000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --measure Q` | m = 0.0250, nu_log = 0.0050, k = 0.9770, n_md2 = 20.00%, delta_put = 19.2234%, delta_fd = 19.2234%, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --delta 0.05 --tau-p 2.0 --sigma 0.30` | delta_fd = 13.7049%, delta_put = 13.7049%, delta_naive = 15.1462%, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --iv-spread 0.03` | sigma_dyn = 0.2000, sigma_iv = 0.2300, k = 0.9780, n_md2 = 24.26%, iv_back = 0.230000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |

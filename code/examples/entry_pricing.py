@@ -69,12 +69,11 @@ FIELDS = [
     ("screen_check", "N(-d2) less model.screen_prob", "resid"),
     ("ex_div", "early exercise: the dividend it must beat, delta/4", ".4%"),
     ("ex_days", "  days to expiry", ".0f"),
-    ("ex_thresh", "  stock above strike where holding stops paying", ".2%"),
+    ("ex_thresh", "  price above strike where exercising starts to pay", ".2%"),
 ]
 
-# Section 05's early-exercise threshold, read at five day counts -- the points
-# the prose argues from; fig:early-exercise-call draws the whole curve.  28 days
-# is one call period; 3 is the last moment an exercise could still be early.
+# Section 05's early-exercise threshold, read at five day counts;
+# fig:early-exercise-call draws the whole curve.  28 days is one call period.
 EX_DAYS = [28, 21, 14, 7, 3]
 
 
@@ -150,7 +149,8 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "screen_check": model.N(-_d2) - model.screen_prob(cfg, measure),
         "ex_div": cfg.delta / 4.0,
         "ex_days": [float(d) for d in EX_DAYS],
-        "ex_thresh": [model.early_exercise_threshold(cfg, d) for d in EX_DAYS],
+        "ex_thresh": [model.early_exercise_threshold(cfg, d) for d in EX_DAYS]
+                     if cfg.delta > 0 else None,     # no dividend, no early exercise
     }
 
 
@@ -171,9 +171,9 @@ def _draw_early_exercise(fig, ax, cfg=None, **kw):
     ax.plot(days, pct, color=figures.SERIES[0])
     figures.reference_line(ax, y=move,
                            label=f"one call period's typical move, σ·√τ_c = {move:.1f}%",
-                           where=(span * 0.97, move + 0.12))
+                           where=(span * 0.62, move + 0.12))
     ax.set_xlim(span, 0.0)
-    ax.set_ylim(0.0, move * 1.2)
+    ax.set_ylim(0.0, 1.1 * max(pct + [move]))
     ax.set_xlabel("days to expiry")
     ax.set_ylabel("stock above strike, %")
 
@@ -197,8 +197,8 @@ CASES = [
         "delta_naive": (0.201947, 1e-6),  # the shorthand, 0.05% high
         "ex_div": (0.00625, 1e-9),        # 2.5% a year, paid quarterly
         # fig:early-exercise-call read at 28, 21, 14, 7 and 3 days; the prose
-        # quotes "5.5%" at 28 and has it collapse toward nothing by the end.
-        "ex_thresh": ([0.0546, 0.0414, 0.0275, 0.0124, 0.0023], 0.0005),
+        # quotes "7.5%" at 28 and "a small rise is enough" in the last days.
+        "ex_thresh": ([0.0747, 0.0554, 0.0375, 0.0198, 0.0088], 0.0001),
         "iv_back": (0.20, 1e-9),          # eq:iv returns the sigma_IV that
         "iv_err": (0.0, 1e-9),            #   priced c_p in the first place
         "parity": (0.0, 1e-12),

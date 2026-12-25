@@ -617,43 +617,38 @@ def call_premium(C, x):
 
 
 def early_exercise_threshold(C, days, div=None):
-    """Section 05's caveat figure: how far above its strike a lot must sit
-    before exercising its call early beats holding it to expiry.
+    """eq:early-exercise-call: how far above its strike the price must stand for
+    a call to be worth exercising early, `days` before it expires.
 
-    The classic case is the day before the stock goes ex-dividend.
-    Exercising forfeits the call's remaining time value and collects the
-    dividend instead, so it pays only once time value has fallen below the
-    dividend about to be collected.  `div` is that dividend as a fraction
-    of the share price and defaults to one quarterly instalment of the
-    continuous yield, delta/4 -- the article's running example pays 2.5% a
-    year, so 0.625% a quarter.
+    Only a dividend can make it pay, and only on the last day before the shares
+    go ex-dividend (Merton 1973).  Exercising collects the dividend and gives up
+    the time value the call would have the next day, when the price has dropped
+    by the dividend.  `div` is the dividend as a fraction of the price after the
+    drop, delta/4 by default, one quarter's.
 
-    Returns the u with S = K*(1 + u) at which the two are equal; below it,
-    holding wins.  A price, so quoted at sigma_IV like every premium here.
+    The call is priced after the drop with a yield of ZERO: no other dividend
+    falls within its life, and this one is already counted as `div`.  Until
+    2026-12-25 the yield was left inside the price as well, which counted the
+    dividend twice and read 5.5% for 7.5% at 28 days.
+
+    Returns the u for which the price before the drop is K*(1 + u).
     """
     tau = days / 365.0
     if div is None:
         div = C.delta / 4.0
+    if div <= 0.0:
+        raise ValueError("without a dividend a call is never exercised early")
 
-    def time_value(u):
-        k = 1.0 / (1.0 + u)
-        return bs_call(1.0, k, tau, C.sigma_iv, C.r, C.delta) - (1.0 - k)
-
-    if time_value(0.0) <= div:
-        return 0.0                       # already worth exercising at the strike
-    lo, hi = 0.0, 1.0
-    while time_value(hi) > div:          # widen, so readers' parameters fit too
-        hi *= 2.0
-        if hi > 1e3:
-            raise ValueError("no early-exercise threshold below 1000x the strike: "
-                             "the dividend is too small to ever beat time value")
+    # In the strike as a fraction of the price after the drop, the time value
+    # rises from 0 at k = 0, and at k = 1 + div it is above div.
+    lo, hi = 0.0, 1.0 + div
     for _ in range(200):
-        mid = (lo + hi) / 2.0
-        if time_value(mid) > div:
-            lo = mid
+        k = (lo + hi) / 2.0
+        if bs_call(1.0, k, tau, C.sigma_iv, C.r) - (1.0 - k) > div:
+            hi = k
         else:
-            hi = mid
-    return (lo + hi) / 2.0
+            lo = k
+    return (1.0 + div) / k - 1.0
 
 
 def call_early_exercise(C, measure, x, div=None, dates=20, day=None):
@@ -665,7 +660,7 @@ def call_early_exercise(C, measure, x, div=None, dates=20, day=None):
     ones that meet no dividend included.  The holder exercises on the last day
     before the shares go ex-dividend, the only day it can pay (Merton 1973), and
     exactly when that is worth more than holding: ex + D - K against the price of
-    what is left, eq:early-exercise-call read at the price of that day.
+    what is left, which is eq:early-exercise-call.
 
     `chance` is at the drift of `measure`, the shares returning m + delta in all;
     `worth` is the right's fair price as a fraction of the share price at sale,
