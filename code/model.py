@@ -627,11 +627,15 @@ def early_exercise_threshold(C, days, div=None):
     drop, delta/4 by default, one quarter's.
 
     The call is priced after the drop with a yield of ZERO: no other dividend
-    falls within its life, and this one is already counted as `div`.  Until
-    2026-12-25 the yield was left inside the price as well, which counted the
-    dividend twice and read 5.5% for 7.5% at 28 days.
+    falls within its life, and this one is already counted as `div`.
 
-    Returns the u for which the price before the drop is K*(1 + u).
+    Returns the u for which the price before the drop is K*(1 + u), the price
+    the holder sees when deciding.  Until 2026-12-25 this read 5.5% for 7.5% at
+    28 days, for two reasons: the yield was left inside the call's price as
+    well, which counted the dividend twice (6.8% without it), and u was
+    measured from the price after the drop, lower by the dividend.  The second
+    also took it to zero two days before expiry, where it now gets there at
+    expiry itself.
     """
     tau = days / 365.0
     if div is None:
