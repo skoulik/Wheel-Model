@@ -63,6 +63,16 @@ Backs [eq:x0-def](#eq:x0-def), [eq:x0-law](#eq:x0-law), [eq:x0-mean](#eq:x0-mean
 | `python code/examples/entry_depth.py --p-star 0.10` | x0 = 0.0131, x0_closed = 0.0131, x0_gap = < 1e-12, drop = 4.64%, factor = 0.98701906, split_gap = < 1e-12, area = 1.000000000 |
 | `python code/examples/entry_depth.py --p-star 0.10 --measure Q` | x0 = 0.0131, x0_gap = < 1e-12, drop = 4.74%, factor = 0.98701906, split_gap = < 1e-12, area = 1.000000000 |
 
+### `entry_early_exercise.py` {#repro:entry-early-exercise}
+
+Backs figures quoted in the prose of [Entry: How Often, and How Deep](#sec:entry), which carry no formula of their own.
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/entry_early_exercise.py` | inside = 30.8%, chance_new = 4.53%, chance = 0.92%, worth = 0.0033%, worth_year = 0.043%, points = 0.15, one = 0.14440%, tree_gap = -0.00065% |
+| `python code/examples/entry_early_exercise.py --p-star 0.10` | tree_gap = 0.00012% |
+| `python code/examples/entry_early_exercise.py --sigma 0.30 --delta 0.04` | tree_gap = -0.00159% |
+
 ### `entry_normal.py` {#repro:entry-normal}
 
 Backs [eq:normal](#eq:normal), [eq:phi](#eq:phi).

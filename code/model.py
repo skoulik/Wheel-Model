@@ -656,6 +656,96 @@ def early_exercise_threshold(C, days, div=None):
     return (lo + hi) / 2.0
 
 
+def call_early_exercise(C, measure, x, div=None, dates=20, day=None):
+    """(chance, worth) of a call sold at depth x being exercised before it expires.
+
+    A dividend `div`, defaulting to delta/4 of the price at sale, is paid every
+    quarter, so one falls inside the call with probability tau_c/(1/4), on a day
+    uniform over its life; both figures are averages over every call sold, the
+    ones that meet no dividend included.  The holder exercises on the last day
+    before the shares go ex-dividend, the only day it can pay (Merton 1973), and
+    exactly when that is worth more than holding: ex + D - K against the price of
+    what is left, eq:early-exercise-call read at the price of that day.
+
+    `chance` is at the drift of `measure`, the shares returning m + delta in all;
+    `worth` is the right's fair price as a fraction of the share price at sale,
+    at r and sigma_IV, the amount by which the American call is dearer than the
+    European one.  The dividend is known, and the price less its present value
+    is what diffuses, the usual treatment; `examples/entry_early_exercise.py`
+    checks `worth` against a binomial tree free to exercise on any day.
+
+    One dividend per call at most, so tau_c may not pass a quarter.  With `day`,
+    both figures are of one call whose dividend is due then.
+    """
+    if C.vol != "constant":
+        raise NotImplementedError("early exercise is worked out at one sigma")
+    if C.tau_c > 0.25:
+        raise ValueError("a call longer than a quarter can meet two dividends")
+    D = C.delta / 4.0 if div is None else div
+    if D <= 0.0:
+        return 0.0, 0.0
+    m, s = C.world(measure)
+    siv, K = C.sigma_iv, exp(x)
+    nodes, weights = _GL
+    top = 8.0
+    chance = worth = 0.0
+    days = [day] if day is not None else [C.tau_c * (i + 0.5) / dates
+                                          for i in range(dates)]
+    for t in days:
+        left = C.tau_c - t
+
+        def gain(ex):
+            return ex + D - K - bs_call(ex, K, left, siv, C.r)
+
+        # The gain rises with the price towards D - K*(1 - e^(-r*left)), the
+        # dividend less the interest the strike would still earn, so there is
+        # one threshold or none.
+        if D <= K * (1.0 - exp(-C.r * left)):
+            continue
+        lo, hi = 1e-6 * K, 2.0 * K
+        while gain(hi) <= 0.0:
+            hi *= 2.0
+        for _ in range(80):
+            mid = (lo + hi) / 2.0
+            lo, hi = (mid, hi) if gain(mid) <= 0.0 else (lo, mid)
+        start = log(1.0 - D * exp(-C.r * t))
+        z = (log(hi) - start - (m + C.delta - s * s / 2) * t) / (s * sqrt(t))
+        chance += N(-z) / len(days)
+        zq = (log(hi) - start - (C.r - siv * siv / 2) * t) / (siv * sqrt(t))
+        if zq < top:
+            acc = 0.0
+            for node, w in zip(nodes, weights):
+                y = zq + (node + 1.0) * (top - zq) / 2.0
+                ex = exp(start + (C.r - siv * siv / 2) * t + siv * sqrt(t) * y)
+                acc += w * gain(ex) * phi(y)
+            worth += exp(-C.r * t) * acc * (top - zq) / 2.0 / len(days)
+    inside = 1.0 if day is not None else C.tau_c / 0.25
+    return chance * inside, worth * inside
+
+
+def book_early_exercise(C, measure, horizon=None, **census_kw):
+    """(chance, worth) of call_early_exercise averaged over the calls the book sells.
+
+    Every lot held sells a call at the depth it stands at, so the weights are the
+    census's.  `worth` is per call, as a fraction of the lot's market value;
+    divide by tau_c for a year of calls.
+    """
+    if census_kw.get("h") is None:     # the near grid's pair, as figures (TODO II-32)
+        return _near_pair(book_early_exercise, C, (measure, horizon), census_kw)
+    xs, wts = census_weights(C, measure, horizon, **census_kw)
+    total = sum(wts)
+    chance = worth = 0.0
+    for x, w in zip(xs, wts):
+        if w <= 0.0:
+            continue
+        c, v = call_early_exercise(C, measure, x)
+        if c < 1e-12 and v < 1e-15:    # deeper lots only less so
+            break
+        chance += c * w / total
+        worth += v * w / total
+    return chance, worth
+
+
 def put_early_exercise(C, measure):
     """Section 05's put-leg counterpart to early_exercise_threshold.
 
