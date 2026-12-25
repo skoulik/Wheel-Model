@@ -70,7 +70,7 @@ Backs figures quoted in the prose of [Entry: How Often, and How Deep](#sec:entry
 | command | the article's figures |
 |---|---|
 | `python code/examples/entry_early_exercise.py` | inside = 30.8%, chance_new = 4.53%, chance = 0.92%, worth = 0.0033%, worth_year = 0.043%, points = 0.15, one = 0.14440%, tree_gap = -0.00065%, put_interest = 0.096%, put_early = 4.1%, put_more = 0.10%, put_worth = 0.40%, put_one = 0.001237%, put_gap = -0.000001% |
-| `python code/examples/entry_early_exercise.py --p-star 0.10` | tree_gap = 0.00012%, put_gap = 0.000001% |
+| `python code/examples/entry_early_exercise.py --p-star 0.10` | tree_gap = 0.00012%, put_early = 1.3%, put_gap = 0.000001% |
 | `python code/examples/entry_early_exercise.py --sigma 0.30 --delta 0.04` | tree_gap = -0.00159%, put_gap = 0.000002% |
 
 ### `entry_normal.py` {#repro:entry-normal}

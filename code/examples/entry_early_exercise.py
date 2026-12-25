@@ -160,6 +160,7 @@ CASES = [
     }, note="the running example"),
     Case("--p-star 0.10", {
         "tree_gap": (0.0, 1.5e-5),
+        "put_early": (0.013, 0.001),    # "about 1% at the Conservative one"
         "put_gap": (0.0, 1.2e-7),
     }, note="the Conservative setting"),
     Case("--sigma 0.30 --delta 0.04", {
