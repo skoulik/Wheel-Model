@@ -111,10 +111,10 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
 CASES = [
     Case("", {
         "inside": (0.3077, 0.0001),     # section 05: "about one call in three"
-        "chance_new": (0.0453, 0.0005),
-        "chance": (0.0092, 0.0002),
+        "chance_new": (0.0453, 0.0005),  # "4.5% of the first calls on new lots"
+        "chance": (0.0092, 0.0002),     # "0.9% of all the calls the wheel sells"
         "worth": (3.29e-5, 3e-7),
-        "worth_year": (0.00043, 5e-6),
+        "worth_year": (0.00043, 5e-6),  # "about 0.04% of the lots' value a year"
         "points": (0.15, 0.005),
         "one": (0.001444, 1e-6),
         "tree_gap": (0.0, 1.5e-5),      # a hundredth of the figure it checks
