@@ -746,51 +746,90 @@ def book_early_exercise(C, measure, horizon=None, **census_kw):
     return chance, worth
 
 
-def put_early_exercise(C, measure):
-    """Section 05's put-leg counterpart to early_exercise_threshold.
+def put_exercise_tree(C, measure, day=None, steps=800):
+    """(early, more, worth, thresholds) of one put, its holder free to exercise at any step.
 
-    A short put is assigned early once the holder's European value has
-    fallen to intrinsic (eq:early-exercise-put).  There is no cash to
-    collect the way a call collects a dividend: what the holder gets is
-    the strike itself, and the interest on it over the remaining life is
-    already inside c_p -- which is why the threshold here is zero rather
-    than a payment, and why the whole effect is governed by r*tau.
+    No formula gives an American put's price, so this is two binomial trees on
+    the price less the dividend's present value.  The first, at r and sigma_IV,
+    prices the put both ways and finds, at each step, the price below which
+    exercising beats holding; the second, at the drift and sigma of `measure`,
+    counts how often the price gets there.  Both start from the exact formula one
+    step before expiry, which keeps the strike's place among the last nodes out of
+    the result.  `day` is when a quarter's dividend
+    is due, None for a put that meets none.
 
-    Returns, at the put tenor and in the chosen world: how far below the
-    strike the stock must sit, how far that is below the price the put was
-    written at, that fall in one-period moves, and the probability of
-    reaching it inside one tenor.  The last is a FIRST PASSAGE rather than
-    a terminal probability, because the holder may exercise on any day --
-    the very path-versus-endpoint distinction this subsection is about, so
-    using the terminal reading here would understate it by half.
+    `early` is the chance of exercise more than a day before expiry, `more` what
+    early exercise adds to the chance of assignment, `worth` the American price
+    less the European, as a fraction of the share price at sale, and `thresholds`
+    the pairs (time, price), the price less the dividend's present value, at the
+    steps where exercising can pay.
     """
+    tau, K, D = C.tau_p, strike(C, measure), C.delta / 4.0
     m, s = C.world(measure)
-    k = strike(C, measure)
-    sd = s * sqrt(C.tau_p)
+    dt = tau / steps
+    owed = [D * exp(-C.r * (day - i * dt)) if day is not None and i * dt <= day else 0.0
+            for i in range(steps)]
+    start = 1.0 - (D * exp(-C.r * day) if day is not None else 0.0)
 
-    def time_value(below):
-        kk = k / (1.0 - below)          # the strike, against a spot that has fallen
-        return bs_put(kk, C.tau_p, C.sigma_iv, C.r, C.delta) - max(kk - 1.0, 0.0)
+    up = exp(C.sigma_iv * sqrt(dt))
+    q = (exp(C.r * dt) - 1.0 / up) / (up - 1.0 / up)
+    down, rise = exp(-C.r * dt) * (1.0 - q), exp(-C.r * dt) * q
+    last_step = [start * up ** (2 * j - steps + 1) for j in range(steps)]
+    eu = am = [ex * bs_put(K / ex, dt, C.sigma_iv, C.r) for ex in last_step]
+    limit = [0.0] * steps
+    for i in range(steps - 1, -1, -1):
+        if i < steps - 1:
+            eu = [down * a + rise * b for a, b in zip(eu, eu[1:])]
+            am = [down * a + rise * b for a, b in zip(am, am[1:])]
+        am = list(am)
+        last = None
+        for j in range(i + 1):               # the price rises with j, the gain falls
+            ex = start * up ** (2 * j - i)
+            gain = K - ex - owed[i] - am[j]
+            if gain <= 0.0 or ex + owed[i] >= K:
+                if last is not None:         # exercising stops paying between the two
+                    limit[i] = last[0] + (ex - last[0]) * last[1] / (last[1] - gain)
+                break
+            am[j] += gain
+            last = ex, gain
 
-    lo, hi = 0.0, 0.99
-    if time_value(lo) <= 0.0:
-        below = 0.0                     # already worth exercising at the strike
-    elif time_value(hi) > 0.0:
-        raise ValueError("the put still holds time value 99% down: no early-exercise "
-                         "boundary at this tenor and rate")
-    else:
-        for _ in range(200):
-            mid = (lo + hi) / 2.0
-            if time_value(mid) > 0.0:
-                lo = mid
-            else:
-                hi = mid
-        below = (lo + hi) / 2.0
+    up = exp(s * sqrt(dt))
+    q = (exp((m + C.delta) * dt) - 1.0 / up) / (up - 1.0 / up)
+    end = [N((log(K / (start * up ** (2 * j - steps + 1))) - (m + C.delta - s * s / 2) * dt)
+             / (s * sqrt(dt))) for j in range(steps)]
+    held, early = list(end), [0.0] * steps
+    for i in range(steps - 1, -1, -1):
+        if i < steps - 1:
+            end = [(1.0 - q) * a + q * b for a, b in zip(end, end[1:])]
+            held = [(1.0 - q) * a + q * b for a, b in zip(held, held[1:])]
+            early = [(1.0 - q) * a + q * b for a, b in zip(early, early[1:])]
+        for j in range(i + 1):
+            if start * up ** (2 * j - i) > limit[i]:
+                break
+            held[j] = 1.0
+            early[j] = 1.0 if i * dt <= tau - 1.0 / 365.0 else 0.0
+    return (early[0], held[0] - end[0], am[0] - eu[0],
+            [(i * dt, b) for i, b in enumerate(limit) if b > 0.0])
 
-    barrier = k * (1.0 - below)         # as a fraction of the price at writing
-    a = -log(barrier)
-    return (below, 1.0 - barrier, a / sd,
-            first_passage_prob(a, m - s**2 / 2, s, C.tau_p))
+
+def put_early_exercise(C, measure, dates=5, steps=800):
+    """(early, more, worth) of put_exercise_tree, averaged over the puts sold.
+
+    A dividend of delta/4 is paid every quarter, so one falls inside the put
+    with probability tau_p/(1/4), on a day uniform over its life.  As with
+    call_early_exercise, one dividend at most, so tau_p may not pass a quarter.
+    `examples/entry_early_exercise.py` checks the worth against an integral.
+    """
+    if C.vol != "constant":
+        raise NotImplementedError("early exercise is worked out at one sigma")
+    if C.tau_p > 0.25:
+        raise ValueError("a put longer than a quarter can meet two dividends")
+    inside = C.tau_p / 0.25
+    out = [(1.0 - inside) * v for v in put_exercise_tree(C, measure, None, steps)[:3]]
+    for i in range(dates):
+        tree = put_exercise_tree(C, measure, C.tau_p * (i + 0.5) / dates, steps)
+        out = [a + inside * v / dates for a, v in zip(out, tree[:3])]
+    return tuple(out)
 
 
 def put_premium(C, measure):

@@ -69,9 +69,9 @@ Backs figures quoted in the prose of [Entry: How Often, and How Deep](#sec:entry
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/entry_early_exercise.py` | inside = 30.8%, chance_new = 4.53%, chance = 0.92%, worth = 0.0033%, worth_year = 0.043%, points = 0.15, one = 0.14440%, tree_gap = -0.00065% |
-| `python code/examples/entry_early_exercise.py --p-star 0.10` | tree_gap = 0.00012% |
-| `python code/examples/entry_early_exercise.py --sigma 0.30 --delta 0.04` | tree_gap = -0.00159% |
+| `python code/examples/entry_early_exercise.py` | inside = 30.8%, chance_new = 4.53%, chance = 0.92%, worth = 0.0033%, worth_year = 0.043%, points = 0.15, one = 0.14440%, tree_gap = -0.00065%, put_interest = 0.096%, put_early = 4.1%, put_more = 0.10%, put_worth = 0.40%, put_one = 0.001237%, put_gap = -0.000001% |
+| `python code/examples/entry_early_exercise.py --p-star 0.10` | tree_gap = 0.00012%, put_gap = 0.000001% |
+| `python code/examples/entry_early_exercise.py --sigma 0.30 --delta 0.04` | tree_gap = -0.00159%, put_gap = 0.000002% |
 
 ### `entry_normal.py` {#repro:entry-normal}
 
@@ -86,13 +86,13 @@ Backs [eq:normal](#eq:normal), [eq:phi](#eq:phi).
 
 ### `entry_pricing.py` {#repro:entry-pricing}
 
-Backs [eq:lognormal](#eq:lognormal), [eq:bs-put](#eq:bs-put), [eq:bs-call](#eq:bs-call), [eq:iv](#eq:iv), [eq:early-exercise-call](#eq:early-exercise-call), [eq:early-exercise-put](#eq:early-exercise-put).
+Backs [eq:lognormal](#eq:lognormal), [eq:bs-put](#eq:bs-put), [eq:bs-call](#eq:bs-call), [eq:iv](#eq:iv), [eq:early-exercise-call](#eq:early-exercise-call).
 
 Draws [fig:early-exercise-call](#fig:early-exercise-call): `python code/examples/entry_pricing.py --figure`.
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/entry_pricing.py` | m = 0.0750, nu_log = 0.0550, mean_factor = 1.001443, median_factor = 1.001058, k = 0.9780, n_md2 = 20.98%, delta_put = 20.1850%, delta_fd = 20.1850%, delta_naive = 20.1947%, ex_div = 0.6250%, ex_thresh = 5.46%  4.14%  2.75%  1.24%  0.23%, px_int = 0.0962%, px_below = 6.74%, px_fall = 8.79%, px_sigma = 3.32, px_prob = 0.0799%, iv_back = 0.200000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |
+| `python code/examples/entry_pricing.py` | m = 0.0750, nu_log = 0.0550, mean_factor = 1.001443, median_factor = 1.001058, k = 0.9780, n_md2 = 20.98%, delta_put = 20.1850%, delta_fd = 20.1850%, delta_naive = 20.1947%, ex_div = 0.6250%, ex_thresh = 5.46%  4.14%  2.75%  1.24%  0.23%, iv_back = 0.200000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --measure Q` | m = 0.0250, nu_log = 0.0050, k = 0.9770, n_md2 = 20.00%, delta_put = 19.2234%, delta_fd = 19.2234%, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --delta 0.05 --tau-p 2.0 --sigma 0.30` | delta_fd = 13.7049%, delta_put = 13.7049%, delta_naive = 15.1462%, parity = < 1e-12, screen_check = < 1e-12 |
 | `python code/examples/entry_pricing.py --iv-spread 0.03` | sigma_dyn = 0.2000, sigma_iv = 0.2300, k = 0.9780, n_md2 = 24.26%, iv_back = 0.230000, iv_err = < 1e-12, parity = < 1e-12, screen_check = < 1e-12 |
