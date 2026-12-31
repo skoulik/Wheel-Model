@@ -20,15 +20,15 @@ x  →  x  −  ν·τ_c  +  σ·√τ_c · (a standard normal draw)    {#eq:dep
 
 The change has two parts. The first is the drift, at a rate of ν a year. When ν is above zero, it brings the lot a little closer to its strike every period. The second part is random and can go either way. Its spread over one call period is σ·√τ_c, which we call the **jostle**. [The derivation](#drv:nu) gives the steps, and explains why one sign is a minus and the other a plus.
 
-The drift itself is
+The drift is
 
 **ν  =  m − σ²/2  =  μ − δ − σ²/2**    {#eq:nu}
 
-and it deserves unpacking, because all three terms will matter and the last one surprises people.
+It has three terms, all per year:
 
-- **μ, the total return**, makes lots shallower: a stock that climbs recovers toward its old strikes. This is where "fundamentally sound asset" stops being a slogan and becomes arithmetic. The assumption is not that the company is admirable; it is that μ is positive and reliable.
-- **δ, the dividend yield**, keeps them deeper. A dividend is paid *out of the price* — on the ex-dividend day the stock is worth less by exactly that amount. At a fixed total return, every point of yield is a point of price appreciation the operator does not get, and the climb back to the strike takes correspondingly longer. The stock pays you to wait, and makes you wait longer *because* it pays. What holding δ *constant* commits us to is the next subsection.
-- **σ²/2, the volatility drag**, also keeps them deeper. A price that swings symmetrically in percentage terms drifts *downward* in logarithm: gain 20% then lose 20% and you are down 4%. Over long horizons what matters to a multiplicative process is not its average return but its average log return, and the difference is exactly σ²/2 — forced, not chosen, as [the derivation](#drv:nu) shows. At σ = 20% this costs 2% a year — of the same order as everything else in the formula.
+- **μ, the total return,** brings lots back to their strikes. The faster the stock is expected to grow, the sooner they return. [The strategy section](#sec:strategy) asked for a stock that is fundamentally sound, and this is what it means in the model: μ must be larger than the other two terms together, so that ν is above zero. [The stability section](#sec:stability) looks at how large it has to be.
+- **δ, the dividend yield,** slows them down. A dividend is paid out of the price: on the day the shares go ex-dividend, the price is lower by the dividend. So of two stocks with the same total return, the one that pays more in dividends climbs more slowly. The operator is paid while a lot waits, but the lot waits longer. The next subsection explains what it means to keep δ constant.
+- **σ²/2, the volatility drag,** slows them down too. Suppose a price of $100 rises by 20% in one year and falls by 20% in the next. The two changes average zero, but the price goes to $120 and then to $96. It has lost 4% in two years, about 2% a year. A volatility of 20% has the same effect: σ²/2 is 2% a year. This is the gap between the average price and the median price from [the entry section](#sec:entry). The average price grows at m, but the median price grows only at ν. [The derivation](#drv:nu) shows where σ²/2 comes from.
 
 For the running example ν = 10% − 2.5% − 2% = **5.5% per year**. With that in hand the two terms of [eq:depth-walk](#eq:depth-walk) can be compared, and they are not remotely the same size. The jostle is 0.2 × √(1/13) = **0.055**, five and a half log-points per four-week period, against a pull toward exit of just 0.055 ÷ 13 = **0.0042** — noise beats drift by a factor of thirteen over one period. Depth does not march toward zero; it staggers, and the drift only asserts itself over many periods.
 
