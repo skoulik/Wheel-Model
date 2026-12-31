@@ -790,6 +790,11 @@ def main():
     check("yield of the same dividend at $80", low, 0.031, 0.0005)
     check("yield of the same dividend at $125", high, 0.020, 0.0005)
     check("average of the two yields", (low + high) / 2, 0.0256, 0.00005)
+    # The strike of a lot 10 log-points deep, as a fraction of the price, and a
+    # year of four-week calls sold at the average entry depth.
+    check("strike over price at 10 log-points", exp(0.10), 1.105, 0.0005)
+    check("a year of calls at the average entry depth",
+          model.call_premium(STD, model.entry_mean(STD, "P")) / STD.tau_c, 0.21, 0.005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
     # Section 05, what early exercise would change.  On the last day before the
     # shares go ex-dividend a call at price S pays S - K if exercised; if held,

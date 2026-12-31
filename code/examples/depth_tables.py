@@ -164,7 +164,8 @@ CASES = [
         # fig:depth-exit-premium read at the depths the prose quotes -- q:
         "q": ([0.419, 0.321, 0.205, 0.042, 0.004, 0.000], 0.002),
         # and c_c:
-        "cc": ([0.0161, 0.0110, 0.0060, 0.0009, 0.0001, 0.0000], 0.0002),
+        # tight enough to hold "0.09%" and "less than 0.01%", at 10 and 15.
+        "cc": ([0.01608, 0.01100, 0.00605, 0.00090, 0.00007, 0.00000], 0.00001),
     }, note="the running example, four-week calls"),
     Case("--depths 0.0155,0.03,0.05", {
         # the same first three columns, reached through the reader's --depths

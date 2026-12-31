@@ -72,15 +72,13 @@ The depth decides one more thing: the premium that the call brings.
 
 ## The premium at depth x
 
-The other thing that depends on depth is what the covered call is worth. A lot at depth x carries a strike sitting e^x above the current price, so in units of that price it is a call struck at e^x, and its quote is the ordinary Black–Scholes call price at that moneyness:
+The call's strike is K_c and the price of the share is S. As a fraction of the price, the strike is K_c/S, and by the definition of depth this is e^x. For a lot 10 log-points deep it is 1.105, so the strike is 10.5% above the price. The premium is the Black–Scholes price of a call with that strike, [eq:bs-call](#eq:bs-call):
 
 c_c(x)  =  BlackScholesCall( spot = 1, strike = e^x, tenor = τ_c, σ_IV, r, δ )    {#eq:ccx}
 
-which is the right panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium).
+It is a fraction of the share price too, and the right panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium) shows it. The four-week call on a new lot of average depth sells for **1.6%** of the share price. Thirteen such calls a year would bring about 21%, but only if the lot stayed at that depth. At 10 log-points the call sells for 0.09%, and at 15 for less than 0.01%. The buyer of a call earns something only if the price rises above the strike. For a deep lot that is unlikely, so the buyer pays very little.
 
-A fresh lot's four-week call sells for **1.6% of the share price**. Annualized that is better than 20% on the value of the shares — at this depth, and only while the lot is at it. A lot ten points down sells for 0.09%. A lot fifteen points down sells for **one basis point**: nothing.
-
-Read the two panels side by side and the mechanism driving the whole strategy is visible in one sentence. **Depth simultaneously destroys a lot's chance of leaving and its ability to earn while it waits.** The lots that are stuck are exactly the lots that pay nothing for being stuck. Nothing within that pair offsets — the same variable governs both, and governs them in the same direction.
+**So depth hurts a lot twice: the lot is less likely to leave, and it earns less while it waits.** The lots that are most likely to stay are the ones whose calls bring the least.
 
 The one thing a deep lot does still collect is its dividend, and it collects it regardless of depth. δ_net accrues on the *market value* of the shares, at the same rate for every lot in the book, because the company pays the same cash on every share it has issued and has no idea what any particular lot cost. For a stuck lot that dividend is the entire return, and it is why [the returns section](#sec:returns) has to take the dividend seriously rather than treating it as a rounding error.
 
