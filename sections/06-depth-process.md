@@ -54,19 +54,21 @@ A constant yield cannot describe a company that stops raising its dividend or cu
 
 ## The exit probability at depth x
 
-A lot at depth x is called away at the end of the current call period if the stock closes at or above the strike — that is, if the walk in [eq:depth-walk](#eq:depth-walk) lands at or below zero. Solving that for the normal draw is [the strike dial](#drv:kstar)'s manoeuvre one step shorter, since the walk is already in logarithms:
+A lot leaves if its depth is zero or less on the day its call expires. The depth starts the call period at x. The drift takes off ν·τ_c, and the random part has to take off the rest, x − ν·τ_c. In jostles, that is (x − ν·τ_c)/(σ·√τ_c). The chance of a random move at least that large, in the right direction, is
 
 q(x)  =  N( (ν·τ_c − x) / (σ·√τ_c) )    {#eq:qx}
 
-This is the same recovery probability a practitioner would compute for a freshly assigned lot, but written as a *function* rather than a constant. The left panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium) draws it for the running example's four-week calls, beside the call premium the next subsection derives:
+where N(z) is the chance that a draw from the standard normal distribution falls below z. The left panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium) shows q for the four-week calls of the running example. The right panel shows the premium, which the next subsection explains.
 
 ![Against a lot's depth below its strike, on four-week calls: the chance of leaving at the next call, and the premium that call sells for.](../figures/depth-exit-premium.svg){#fig:depth-exit-premium}
 
-A fresh lot is close to a coin flip: **q ≈ 0.42**, so about two lots in five leave on their first call. Ten log-points down the odds are one in twenty-four, and twenty points down — a stock that has fallen by a fifth since the lot was bought — the call is a formality, worth nothing and virtually certain to expire.
+A new lot at the average depth, 1.6 log-points, leaves at its first call with a chance of **42%**, about two in five. The chance falls quickly with depth. At 10 log-points it is 4%, or one in twenty-four. At 20 log-points, where the price is 18% below the strike, it is almost zero.
 
-The collapse is fast because the *drift term is negligible next to the noise*. Over one four-week period, ν·τ_c contributes 0.0042 while a standard deviation is 0.055; a lot escapes not because the stock is trending up but because it got lucky this month. Depth is worked off by luck in the short run and by drift only in the long run, and how long "the long run" takes is [the next section](#sec:holding).
+The chance falls so quickly because a lot can move only so far in four weeks. The random part typically moves the depth by 5.5 log-points, so a lot 10 log-points deep needs a move almost twice as large as that. The drift hardly helps, because it takes off only 0.4 of a log-point. So a deep lot that leaves at its next call has been lucky.
 
-How steep that collapse is depends on the call clock, and the two are worth separating. Depth means something only relative to one period's jostle σ·√τ_c — **0.055 on the article's four-week call, 0.100 on a quarterly one** — so a lot ten log-points under water stands 1.8 jostles from the exit on the first clock and 1.0 on the second. The one-period odds follow: **one in twenty-four against the four-week call, one in five against the quarterly**. Shortening the call period does not merely change the units; it moves the cliff edge closer.
+The chance also depends on the length of the call. A quarterly call gives the price more time to move: its jostle is 10 log-points. A lot 10 log-points deep then leaves at its next call with a chance of 19%, about one in five. This does not mean that longer calls release lots sooner, because there are only four quarterly calls in a year, against thirteen four-week ones. [The holding-time section](#sec:holding) works out what the length of the call does to the whole wait.
+
+The depth decides one more thing: the premium that the call brings.
 
 ## The premium at depth x
 

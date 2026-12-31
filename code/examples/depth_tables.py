@@ -177,7 +177,7 @@ CASES = [
         # the depth is 1.8 of one period's jostle there and 1.0 of it here.
         "q": ([0.493, 0.435, 0.358, 0.194, 0.086, 0.031], 0.002),
         "cc": ([0.0354, 0.0293, 0.0221, 0.0098, 0.0036, 0.0011], 0.0002),
-    }, note="a quarterly call clock, for section 06's cliff-edge comparison"),
+    }, note="quarterly calls, which section 06 sets beside four-week ones"),
 ]
 
 
