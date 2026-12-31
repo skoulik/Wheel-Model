@@ -12,15 +12,13 @@ On the day of assignment x is the entry depth x₀. After that it grows when the
 
 In the simple price model, a lot's future depends only on its depth. Suppose a lot was bought at $50 and the price is now $45. Years later another lot is bought at $100, and the price falls to $90. Both lots are 10% below their strikes, so they have the same depth. Their next calls have the same chance of taking the shares away, and bring the same premium as a percentage of the share price. What was paid for a lot, and when, makes no difference. In [the last two parts of this section](#para:volatility-that-moves) this changes, and a lot's future depends on other things as well.
 
-> **Detour: the random walk with drift.** A **random walk** is a running total of independent random steps: each period, add a number drawn from the same distribution. If those numbers have a nonzero average, the walk has a **drift** — a systematic tilt in one direction, on top of the wobble. Over many steps the drift accumulates in proportion to time while the wobble accumulates in proportion to the *square root* of time, so drift eventually wins over any fixed distance; but "eventually" can be very long, and before then the wobble dominates. When steps are normally distributed the walk is called Brownian motion with drift, and questions like "when does it first reach zero?" have well-developed answers. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) covers both the walk and the first-passage questions used in [the next section](#sec:holding).
-
 ## The depth walk and its drift
 
-The log price is a random walk with drift; the strike is a constant; so depth is the same walk with the sign flipped ([the derivation](#drv:nu) does the flip, and says why the two terms below end up with opposite signs). Over a call period of length τ_c the depth changes by
+[The entry section](#sec:entry) described the logarithm of the stock's price, in [eq:lognormal](#eq:lognormal), as a random walk: a running total of independent random steps, with a steady drift. A lot's strike does not change, so its depth is a random walk too, only in the opposite direction: when the logarithm of the price goes up, the depth goes down by the same amount. Over one call period, τ_c, the depth changes like this:
 
 x  →  x  −  ν·τ_c  +  σ·√τ_c · (a standard normal draw)    {#eq:depth-walk}
 
-Depth is drawn *toward exit* at rate ν per year, and jostled by an amount σ·√τ_c each period.
+The change has two parts. The first is the drift, at a rate of ν a year. When ν is above zero, it brings the lot a little closer to its strike every period. The second part is random and can go either way. Its spread over one call period is σ·√τ_c, which we call the **jostle**. [The derivation](#drv:nu) gives the steps, and explains why one sign is a minus and the other a plus.
 
 The drift itself is
 
