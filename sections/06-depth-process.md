@@ -88,15 +88,13 @@ We now have both things that the depth decides. The next subsection looks at how
 
 ## What the parameters do
 
-μ and δ reach the model through ν and nowhere else, so their effects are read straight off [eq:nu](#eq:nu). σ is the exception: it arrives twice, once through ν and once as the jostle σ·√τ_c that depth is measured against.
+- **A higher μ** raises the drift, so lots return sooner. It does not change the premium of a call, because option prices do not depend on μ.
+- **A higher δ** lowers the drift by the same amount, so lots wait longer, but the operator receives more dividends in the meantime. [The returns section](#sec:returns) works out whether one makes up for the other.
+- **A higher σ** works both ways. It raises the premiums. But it also lowers the drift, through σ²/2, and it makes the jostle larger, so lots start deeper and can fall further. In the running example the drift reaches zero at a σ of about 39%. Above that some lots never return, as [the stability section](#sec:stability) shows.
 
-- **Higher expected return raises ν**, and everything improves. The strategy is a leveraged bet on being right about μ.
-- **Higher volatility lowers ν** — quadratically — *and* widens the jostle, so it moves the drift and the ruler that drift is measured against at the same time. Volatility is the option seller's friend on the premium side, since it is what makes options worth selling, and its enemy on the inventory side twice over. σ ≈ 39% would cut ν from 5.5% to zero at these parameters, which [the stability section](#sec:stability) shows is not a gradual deterioration but a boundary.
-- **Higher dividend yield lowers ν** point for point, while adding δ_net of carry. That trade — a slower climb, paid for in cash — looks like it might be neutral. [The returns section](#sec:returns) shows it is not.
+Two different stocks can have the same drift. One with μ = 10% and δ = 2.5% has the same ν as one with μ = 7.5% and no dividend. If σ is the same too, their lots start equally deep and wait equally long. So the next two sections, on how long lots stay and how many are held, need only ν and σ from the stock. What the wheel earns is not the same for the two, because the first stock returns more. The returns section therefore needs μ and δ separately.
 
-## The model has essentially one parameter
-
-Since ν enters everything downstream, one observation is worth registering before leaving it: **two configurations with the same ν, σ and τ_c behave identically no matter how they got there.** High growth with a high yield behaves exactly like modest growth with no yield. A reader who wants to know what this strategy does on some other stock does not need four numbers; they need three, and one of those is the call period they chose themselves.
+All this holds as long as σ is constant. The next part lets it move.
 
 ## A volatility that moves
 

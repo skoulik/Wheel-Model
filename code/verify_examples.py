@@ -801,6 +801,21 @@ def main():
           0.012, 0.0005)
     check("a year of calls at 15 log-points", model.call_premium(STD, 0.15) / STD.tau_c,
           0.001, 0.0005)
+    # Two stocks with the same drift: their lots start equally deep, wait equally
+    # long and are equally many, and the wheel earns more on the one that returns
+    # more.  Thirty years, on one grid: the comparison needs no finer one.
+    grown = Config(p_star=0.20, mu=0.075, delta=0.0, label="no dividend")
+    same = []
+    for C in (STD, grown):
+        occ = occupation(C, "P", h=0.01, j_max=int(30 / C.tau_c) + 2)
+        same.append((criteria(C, "P")["nu"], model.entry_mean(C, "P"),
+                     economics(C, "P", occ, 30)))
+    (nu1, x1, e1), (nu2, x2, e2) = same
+    check("same drift on both stocks", nu2, nu1, 1e-12)
+    check("same average entry depth", x2, x1, 1e-12)
+    check("same number of lots held", e2["I"], e1["I"], 1e-9)
+    check("the wheel's excess at mu = 10%, delta = 2.5%", e1["econ_excess"], 0.0415, 0.0005)
+    check("the wheel's excess at mu = 7.5%, no dividend", e2["econ_excess"], 0.0225, 0.0005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
     # Section 05, what early exercise would change.  On the last day before the
     # shares go ex-dividend a call at price S pays S - K if exercised; if held,
