@@ -774,11 +774,22 @@ def main():
     # (INF-2).
     print("--- Sections 05-08: what no example module can own ---")
     # Arithmetic on a displayed quantity, with no model function behind it and
-    # no reason to add one: section 06's "a 30% fall leaves the yield 43%
-    # higher", and section 08's e^0.5, the capital a lot half a log-unit down
-    # ties up per share.
-    check("yield lift from a 30% fall with the payout unchanged",
-          1 / 0.70 - 1, 0.43, 0.005)
+    # no reason to add one: section 06's two examples in dollars, and section
+    # 08's e^0.5, the capital a lot half a log-unit down ties up per share.
+    #
+    # The volatility drag: $100 up 20% and then down 20% is $96, and what that
+    # loses a year is the sigma^2/2 of the running example's 20%.
+    up_down = 100 * (1 + STD.sigma) * (1 - STD.sigma)
+    check("price after a rise and a fall of 20%", up_down, 96, 1e-9)
+    check("what that loses a year, against sigma^2/2",
+          -log(up_down / 100) / 2, STD.sigma ** 2 / 2, 0.0005)
+    # A dividend of $2.50 on prices equally far from $100 in logarithms.
+    check("$80 and $125 are equally far from $100", log(80 / 100) + log(125 / 100),
+          0, 1e-12)
+    low, high = 100 * STD.delta / 80, 100 * STD.delta / 125
+    check("yield of the same dividend at $80", low, 0.031, 0.0005)
+    check("yield of the same dividend at $125", high, 0.020, 0.0005)
+    check("average of the two yields", (low + high) / 2, 0.0256, 0.00005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
     # Section 05, what early exercise would change.  On the last day before the
     # shares go ex-dividend a call at price S pays S - K if exercised; if held,
