@@ -1,14 +1,14 @@
 # The Depth Process {#sec:depth}
 
-A lot has entered inventory. From here on the operator's situation is entirely described by one number, and the rest of this article is the study of that number.
+[The entry section](#sec:entry) ended with a lot that starts a little below its strike. This section follows the lot from there. It works out how the distance to the strike changes from one call to the next, and two things that this distance decides: the chance that the lot leaves at its next call, and the premium that the call brings. Most of the section uses the simple price model, in which the stock's volatility is constant. The last two parts make this model more realistic. In the first, the volatility changes over time. In the second, the price tends to take back a part of each move: after a fall it recovers a little, and after a rise it slips back a little.
 
 ## The state variable
 
-When a lot is assigned, its call strike is frozen at the price that was paid for it. The market then moves; the strike does not. Everything the operator will experience with that lot — how much premium its calls fetch, how likely it is to be called away, how long its capital stays committed — depends on one quantity, the gap between the frozen strike and the current price:
+Every call on a lot is written at the same strike K_c, the price the operator paid for the shares. The stock's price S moves and the strike does not. The lot's **depth** is the distance between them. [The entry section](#sec:entry) measured it on the day of assignment, and from here on we measure it on any day:
 
 x  =  ln( K_c / S )    {#eq:depth-def}
 
-Positive x means the stock is below the strike and the lot is stuck; x = 0 means the stock has climbed back to the strike and the lot leaves. Call it the lot's **depth** — a distance rather than a direction: it deepens as the stock falls, shallows as the stock recovers, and the way out is shallower.
+On the day of assignment x is the entry depth x₀. After that it grows when the price falls and shrinks when the price rises, and it is below zero when the price is above the strike. What counts is the day a call expires. If x is then zero or less, the lot is called away. If it is above zero, the call expires worthless and the operator sells the next one.
 
 Two features make it the right variable. First, it is *self-contained*: two lots at the same depth face identical prospects regardless of what was paid for them or when — which leans on σ being a constant, and [the end of this section](#para:volatility-that-moves) says what changes when it is not — so a single function of x answers every question about a lot. Second, it is a *logarithm*, which converts the stock's multiplicative wandering into ordinary addition — and a quantity that moves by independent additive jolts is the most thoroughly understood object in probability.
 
