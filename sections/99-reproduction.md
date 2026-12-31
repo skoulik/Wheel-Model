@@ -151,7 +151,7 @@ Backs [eq:depth-def](#eq:depth-def), [eq:depth-walk](#eq:depth-walk), [eq:nu](#e
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/depth_walk.py` | m = 7.50%, nu = 5.50%, jostle = 0.0555, drift_step = 0.0042, ratio = 13.1 |
+| `python code/examples/depth_walk.py` | m = 7.50%, nu = 5.50%, jostle = 0.0555, drift_step = 0.0042, ratio = 13.1, catch_up = 13.2, drift_only = 3.4 |
 | `python code/examples/depth_walk.py --measure Q` | m = 2.50%, nu = 0.50% |
 | `python code/examples/depth_walk.py --sigma 0.3872983` | nu = 0.00% |
 | `python code/examples/depth_walk.py --n 13` | jostle = 0.1000 |
