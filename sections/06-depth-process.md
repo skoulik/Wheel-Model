@@ -99,9 +99,11 @@ All this holds as long as σ is constant. The next part lets it move.
 ## A volatility that moves
 
 <a id="para:volatility-that-moves"></a>
-Everything above holds σ at one number, and that is what makes depth self-contained: two lots at the same depth face the same future because the stock's next move is drawn from the same distribution for both, on every day. A real stock's volatility does not hold still. It rises after falls and eases after rises, it comes in spells that last for months, and a sudden drop in the price raises it most of all ([Nelson](#ref:nelson-1991); [Chernov, Gallant, Ghysels and Tauchen](#ref:chernov-gallant-ghysels-tauchen-2003)). Once it moves, what a lot's future depends on is its depth and the volatility the stock is in now — and that second number is the same for every lot in the book.
+So far σ has been one number, the same on every day. The volatility of a real stock changes. It rises after the price falls and eases after it rises. Calm and turbulent spells can last for months, and a sudden drop in the price raises the volatility most of all ([Nelson](#ref:nelson-1991); [Chernov, Gallant, Ghysels and Tauchen](#ref:chernov-gallant-ghysels-tauchen-2003)).
 
-The article carries both models. One σ stays the model that explains: every mechanism in the sections that follow has a formula at one σ and none without it, and every comparison across stocks and settings is made there. The process below is the model that measures. From here on, each section sets its figures beside the constant-σ ones — in brackets where the fitted process reads differently, in a paragraph where the difference is one an operator would feel.
+This matters for the lots. At one σ, the depth alone decides the chance that a lot leaves at its next call and the premium that the call brings. When the volatility moves, both also depend on whether the stock is calm or turbulent now. And that is the same for all lots of the stock, so a calm or a turbulent spell affects all of them at once.
+
+From here on the article uses two models. The first is the simple one, with one σ. It explains how the wheel works, because its results can be written as formulas. The second is described below. It is fitted to the daily prices of real stocks, the Dividend Aristocrats, and it shows how much the results change when the volatility moves. In the sections that follow, a figure in square brackets is the second model's, given wherever it differs from the first. Where the difference is large enough to matter to an operator, a paragraph explains it.
 
 **The process.** The model steps the stock one trading session at a time, five to a week. Its volatility in a session is
 
