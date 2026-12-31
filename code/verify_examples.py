@@ -795,6 +795,12 @@ def main():
     check("strike over price at 10 log-points", exp(0.10), 1.105, 0.0005)
     check("a year of calls at the average entry depth",
           model.call_premium(STD, model.entry_mean(STD, "P")) / STD.tau_c, 0.21, 0.005)
+    # A deep lot's income a year: the dividend after tax, and its calls.
+    check("the dividend after withholding", STD.delta * (1 - STD.withhold), 0.021, 0.0005)
+    check("a year of calls at 10 log-points", model.call_premium(STD, 0.10) / STD.tau_c,
+          0.012, 0.0005)
+    check("a year of calls at 15 log-points", model.call_premium(STD, 0.15) / STD.tau_c,
+          0.001, 0.0005)
     check("capital per share of a lot 50% down in log terms", exp(0.5), 1.65, 0.01)
     # Section 05, what early exercise would change.  On the last day before the
     # shares go ex-dividend a call at price S pays S - K if exercised; if held,

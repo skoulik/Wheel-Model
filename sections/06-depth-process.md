@@ -80,9 +80,11 @@ It is a fraction of the share price too, and the right panel of figure [fig:dept
 
 **So depth hurts a lot twice: the lot is less likely to leave, and it earns less while it waits.** The lots that are most likely to stay are the ones whose calls bring the least.
 
-The one thing a deep lot does still collect is its dividend, and it collects it regardless of depth. δ_net accrues on the *market value* of the shares, at the same rate for every lot in the book, because the company pays the same cash on every share it has issued and has no idea what any particular lot cost. For a stuck lot that dividend is the entire return, and it is why [the returns section](#sec:returns) has to take the dividend seriously rather than treating it as a rounding error.
+A deep lot still earns its dividend. Every share of a company receives the same dividend, whatever its owner paid for it, so depth makes no difference. The operator may not receive all of it, though: the United States withholds tax from dividends paid to foreign investors, commonly 15%. In the running example this leaves δ_net = 2.5% × 0.85 = **2.1%** of the share price a year. At a depth of 10 log-points the calls add about 1.2% a year, and at 15 only about 0.1%. So the dividend is most of a deep lot's income, and [the returns section](#sec:returns) counts it in full.
 
-One trap to name, since it is where an operator's own arithmetic will disagree with the model. Measured against what a deep lot *cost*, its yield has fallen — you paid 100, the price is 60, and the model has you collecting 2.5% of 60 rather than of 100. Measured against what the shares are *worth today*, it has not moved. The second is the right measure here for the reason [Track B](#para:track-b) values shares at market: what a position ties up is what the market prices it at today, and the 40 is a loss that has already happened, not a commitment still being funded. Yield on cost feels like the honest number and is the one convention that double-counts the drawdown.
+A yield can also be measured against what the lot cost, and then the answer is different. Suppose a lot was bought at $100 and the price is now $60. In the model its dividend is $1.50 a year before tax. That is 2.5% of today's price, but only 1.5% of the cost. This article uses today's price, for the reason given with [Track B](#para:track-b): $60 is what the position ties up now. The other $40 is a loss that has already happened. The article counts it as a loss, so a yield on cost would count it a second time.
+
+We now have both things that the depth decides. The next subsection looks at how the parameters μ, δ and σ change them.
 
 ## What the parameters do
 
