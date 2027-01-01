@@ -2,11 +2,11 @@
 
 [The depth section](#sec:depth) followed a lot from one call to the next. A new lot leaves at its first call with a chance of 42%. If every later call had the same chance, the average lot would wait for 2.4 calls, a little under ten weeks. But the chance does not stay the same. A lot that misses its first call is usually deeper than before, so its second call has a smaller chance, and its third a smaller one still.
 
-This section works out how long lots really stay. It first follows a large group of lots from call to call and counts how many are still held. Then it asks why the wait is so long, and how much of it comes from the rule that a lot can leave only on the day a call expires. After that it shows what the second and the third model change. It ends with the stocks whose lots may never leave.
+This section works out how long lots really stay. It first works out what share of the lots is still held after one call, after two, and so on. Then it asks why the wait is so long, and how much of it comes from the rule that a lot can leave only on the day a call expires. After that it shows what the second and the third model change. It ends with the stocks whose lots may never leave.
 
 ## Why the chance falls
 
-In every call period the same two things happen to a lot, however old it is: the drift takes it a little closer to its strike, and a random move takes it one way or the other. For some lots the price ends above the strike, and they leave. The lots that stay are the ones whose price fell, or did not rise enough, so on average they are deeper than the whole group was. New lots start 1.55 [1.67] log-points deep. Those that miss their first call are on average 5 log-points deep when the second is sold, and those that miss seven are about 15 [16] deep when the eighth is sold. So the chance of leaving falls from call to call: it is **42%** [45%] at the first, **25%** [26%] at the second and **8%** at the eighth.
+In every call period the same two things happen to a lot, however old it is: the drift takes it a little closer to its strike, and a random move takes it one way or the other. For some lots the price ends above the strike, and they leave. The lots that stay are the ones whose price fell, or did not rise enough, so on average they are deeper than all the lots were before the call. New lots start 1.55 [1.67] log-points deep. Those that miss their first call are on average 5 log-points deep when the second is sold, and those that miss seven are about 15 [16] deep when the eighth is sold. So the chance of leaving falls from call to call: it is **42%** [45%] at the first, **25%** [26%] at the second and **8%** at the eighth.
 
 The wait for an assignment, in [the entry section](#sec:entry), was simpler. Every put has the same chance p\*, so the average wait is 1/p\* puts. A lot's wait has no such formula, because its chance at the next call depends on how many calls it has already missed.
 
@@ -33,19 +33,28 @@ The wait for an assignment, in [the entry section](#sec:entry), was simpler. Eve
 <a id="para:holding-first-passage-question"></a>
 A lot leaves on the first day that its call expires with the depth at zero or below. The depth is the random walk of [eq:depth-walk](#eq:depth-walk), and each call is one step of it, so the number of calls a lot waits is a first-passage time. Between those days the price may reach the strike and fall back again, and then the lot stays. In the running example the drift ν is above zero, so every lot leaves in the end. We should expect most lots to leave soon, and a few to stay for very long.
 
-Write S_j for the probability that a lot is still held after j call periods:
+Let J be the number of calls until a lot leaves. The chance that the lot is still held after j calls is its **survival probability**, S_j:
 
 S_j  =  P( J > j )  =  P( x₁ > 0, x₂ > 0, …, x_j > 0 )    {#eq:survival}
 
-Each x is the running depth from [eq:depth-walk](#eq:depth-walk), started from an entry depth drawn from [eq:x0-law](#eq:x0-law). There is no closed form, but the sequence can be computed exactly. What has to be carried from one period to the next is not a number but a distribution: knowing what fraction of lots survived period j says nothing about period j+1 unless you also know where the survivors are standing.
+Here x₁, x₂ and so on are the lot's depths on the days its calls expire. The lot is still held if all of them were above zero. S_j is also a share. Take all the lots that the operator buys over many years, and count each lot's calls from the day it was assigned. S_j is the share of these lots that are still held after their j-th call.
 
-So write f_j for the density of depth among the lots still held after j periods — a sub-density, since it integrates to S_j rather than to 1, the missing mass being the lots already called away. One call period moves a lot's depth by −ν·τ_c plus a Gaussian shock of width σ·√τ_c, so
+There is no simple formula for S_j, but it can be computed call by call. For this it is not enough to know how many lots are left. We also need to know how deep they are, because the depth decides how many leave at the next call. So we follow a curve, f_j(x), which shows how the lots still held after j calls are spread over the depths. The first curve, f₀, is the distribution of the entry depth, [eq:x0-law](#eq:x0-law). Each call then does two things to the curve:
+
+- **The price moves.** The drift shifts the curve by ν·τ_c towards the strike, and the random moves spread it out. They are normally distributed, with a spread of σ·√τ_c.
+- **Some lots leave.** The lots whose depth is now zero or less are called away, and that part of the curve is cut off.
+
+As a formula:
 
 f_{j+1}(y)  =  ∫₀^∞ f_j(x) · φ( (y − x + ν·τ_c) / (σ·√τ_c) ) dx / (σ·√τ_c) ,   y > 0    {#eq:survival-step}
 
-with S_j = ∫₀^∞ f_j(x) dx. The procedure is three steps: start f₀ at the entry law, convolve with the step density, and discard whatever lands at or below zero — those are the lots called away this period. What remains integrates to S_{j+1}, and the mass discarded is that period's exit probability. [eq:qx](#eq:qx) is the same integral done from a single starting depth instead of against a distribution.
+The integral goes through all the depths x at which a lot can be before the call. For each of them it multiplies the lots that are there by how likely a move from x to y is, and it adds up the results.
 
-(`code/model.py` does this on a grid in x. The grid needs care: representing the depth in cells effectively places the exit boundary half a cell too deep, which holds lots marginally too long, so the long-run figures below are computed at two resolutions and extrapolated. [The verification section](#sec:verification) checks the result against a simulation of the same walk that uses no grid at all.)
+The area under the curve is the share of the lots that are still held:
+
+S_j  =  ∫₀^∞ f_j(x) dx
+
+At the start the area is one, because every lot is still held. Each call cuts a part of it off, and the area of that part is the share of all lots that leave at that call. At the second call, for example, 14 of every 100 lots leave. That is a quarter of the 58 [55] that were still held until then.[^survival]
 
 Figure [fig:survival-curve](#fig:survival-curve) draws both for the Standard regime, read at every four-week call date out to thirty years: the chance that a lot is still held, and how deep the ones still held are. Age runs on a logarithmic axis — each step to the right multiplies it rather than adding to it — so that four weeks and twenty years fit on one page. The left panel doubles as a share of a cohort — of a hundred lots opened together, about fifty-eight [fifty-five] are still on the books after four weeks, nine after two years, and fewer than one after twenty.
 
@@ -171,3 +180,5 @@ Those two facts are worse together than apart. The mean is the number that commi
 Turning "a mean holding time of 0.97 years" into "how much stock am I holding and what does it cost me" takes one more step, and it is a famous one. That is [the inventory section](#sec:inventory).
 
 [^first-touch]: [The first-passage script](#repro:holding-touch) computes these figures, for the running example or for any other distance. It checks the two chances after four weeks by simulation.
+
+[^survival]: [The holding-time script](#repro:holding-time) computes the curve on a grid of depths. A grid keeps lots slightly too long, because it cannot place the strike exactly, so the long-run figures are computed on two grids and extrapolated. [The verification section](#sec:verification) compares them with a simulation that uses no grid.

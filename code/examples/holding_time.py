@@ -56,6 +56,7 @@ FIELDS = [
     ("columns", "survival curve, at the columns below", ".2f"),
     ("depth_cols", "  mean depth of those still held, same columns", ".2f"),
     ("haz", "  chance a lot still held leaves at call 1 / 2 / 8", ".3f"),
+    ("cut", "  share of all lots that leaves at call 1 / 2 / 8", ".3f"),
     ("depth_sold", "  mean depth when call 1 / 2 / 8 is sold", ".4f"),
     ("cc_age", "  call premium at entry / 1 y / 2 y, in bp", ".4f"),
     ("closed_mean", "mean life of lots closing inside 2 y, in years", ".2f"),
@@ -187,6 +188,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "closed_mean": _closed(full["surv"], cfg.tau_c, 2.0)[0],
         "closed_median": _closed(full["surv"], cfg.tau_c, 2.0)[1],
         "haz": [1 - surv[j + 1] / surv[j] for j in (0, 1, 7)],
+        "cut": [surv[j] - surv[j + 1] for j in (0, 1, 7)],
         "depth_sold": [near["depth"][j] for j in (0, 1, 7)],
         # The overshoot read straight off the absorbed mass, which owes
         # nothing to Wald -- so the identity can be tested rather than
@@ -305,6 +307,8 @@ CASES = [
         "columns": ([0.58, 0.43, 0.36, 0.24, 0.15, 0.09, 0.04, 0.02, 0.01], 0.005),
         # "42% at the first, 25% at the second and 8% at the eighth"
         "haz": ([0.423, 0.250, 0.078], 0.002),
+        # "at the second call ... 14 of every 100 lots leave"
+        "cut": ([0.423, 0.144, 0.017], 0.0005),
         # "1.55 log-points deep ... 5 ... when the second is sold ... about 15 ... the eighth"
         "depth_sold": ([0.0155, 0.0498, 0.1455], 0.0005),
         # "161 basis points ... about a fortieth of one ... below a millionth"
