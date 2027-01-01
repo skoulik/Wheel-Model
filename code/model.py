@@ -600,6 +600,49 @@ def median_periods(occ):
     return next((j for j, s in enumerate(occ["surv"]) if s < 0.5), None)
 
 
+def account_record(C, surv, years):
+    """What an account `years` old shows of its lots' holding times, in expectation.
+
+    One lot for every put date, each on the survival sequence `surv`, and each followed
+    only until today: a lot of age a has completed floor(a/tau_c) calls.  Returns, as
+    shares of all the lots bought,
+
+        ended[i], left[i]   the lots whose call i+1 has expired, and those that left at it
+        closed              the lots that have left
+        mean, median        the holding time of those lots alone, in years and in calls
+
+    `kaplan_meier(left, ended)` turns the first two back into `surv`; the mean and the
+    median of the closed lots do not.  It is the shares of an average account: the lots
+    of one stock share a price path, which moves an account's own counts, not these.
+    """
+    n = int(years / C.cadence + 1e-9)
+    done = [int((years - k * C.cadence) / C.tau_c + 1e-9) for k in range(1, n + 1)]
+    ended, left = [], []
+    for i in range(max(done)):
+        reached = sum(1 for d in done if d > i) / n
+        ended.append(reached * surv[i])
+        left.append(reached * (surv[i] - surv[i + 1]))
+    closed = sum(left)
+    c, median = 0.0, None
+    for i, v in enumerate(left):
+        c += v
+        if c >= closed / 2:
+            median = i + 1
+            break
+    mean = C.tau_c * sum((i + 1) * v for i, v in enumerate(left)) / closed
+    return {"ended": ended, "left": left, "closed": closed, "mean": mean, "median": median}
+
+
+def kaplan_meier(left, ended):
+    """S_1, S_2, ... from the lots that left at each call and those it ended for:
+    S_j = prod_{i <= j} (1 - left_i/ended_i).                     [eq:kaplan-meier]"""
+    out, s = [], 1.0
+    for a, b in zip(left, ended):
+        s *= 1.0 - a / b
+        out.append(s)
+    return out
+
+
 def q_exit(C, measure, x):
     """One-step (per call period) exit probability from depth x."""
     m, s = C.world(measure)

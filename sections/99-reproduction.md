@@ -158,6 +158,15 @@ Backs [eq:depth-def](#eq:depth-def), [eq:depth-walk](#eq:depth-walk), [eq:nu](#e
 
 ## How Long a Lot Stays
 
+### `holding_record.py` {#repro:holding-record}
+
+Backs [eq:kaplan-meier](#eq:kaplan-meier).
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/holding_record.py` | closed = 77.6%, mean = 0.21, median_wk = 4, ended = 96.2  53.3, left = 40.6  13.3, km = 0.577  0.433, true = 0.577  0.433, km_median_wk = 8, sim_closed = 77.8%, sim_mean = 0.21, sim_median_wk = 4, sim_km = 0.573  0.430 |
+| `python code/examples/holding_record.py --years 10` | mean = 0.43, median_wk = 8, sim_mean = 0.42 |
+
 ### `holding_time.py` {#repro:holding-time}
 
 Backs [eq:siegmund](#eq:siegmund), [eq:wald](#eq:wald), [eq:wald-holding](#eq:wald-holding), [eq:survival](#eq:survival), [eq:survival-step](#eq:survival-step), [eq:holding](#eq:holding), [eq:holding-siegmund](#eq:holding-siegmund).
@@ -166,7 +175,7 @@ Draws [fig:survival-curve](#fig:survival-curve): `python code/examples/holding_t
 
 | command | the article's figures |
 |---|---|
-| `python code/examples/holding_time.py` | tax = 0.0323, ratio = 2.09, x0 = 0.0155, b = 0.279, overshoot = 0.682, theta = 0.076, far = 0.602, near = 0.739, tax_charged = 0.0378, ratio_charged = 2.44, entry_share = 29.0%, q_Ex0 = 0.420, naive = 2.38, columns = 0.58  0.43  0.36  0.24  0.15  0.09  0.04  0.02  0.01, haz = 0.423  0.250  0.078, cut = 0.423  0.144  0.017, depth_sold = 0.0155  0.0498  0.1455, prem_age = 1.66%  0.16%  0.09%, near_lots = 23.0%, near_prem = 96.3%, over_measured = 0.682, closed_mean = 0.29, closed_median = 2, depth_cols = 0.05  0.07  0.09  0.13  0.20  0.28  0.43  0.56  0.72, EJ = 12.6, slow_share = 81.3%, median = 2, EW = 0.97, EW_siegmund = 0.87, EW_far = 0.89, EW_near = 1.03, prem = 0.0359, exitcost = 0.0400, prem_float = 0.00014, call_leg_net = -0.0039 |
+| `python code/examples/holding_time.py` | tax = 0.0323, ratio = 2.09, x0 = 0.0155, b = 0.279, overshoot = 0.682, theta = 0.076, far = 0.602, near = 0.739, tax_charged = 0.0378, ratio_charged = 2.44, entry_share = 29.0%, q_Ex0 = 0.420, naive = 2.38, columns = 0.58  0.43  0.36  0.24  0.15  0.09  0.04  0.02  0.01, haz = 0.423  0.250  0.078, cut = 0.423  0.144  0.017, depth_sold = 0.0155  0.0498  0.1455, prem_age = 1.66%  0.16%  0.09%, near_lots = 23.0%, near_prem = 96.3%, over_measured = 0.682, depth_cols = 0.05  0.07  0.09  0.13  0.20  0.28  0.43  0.56  0.72, EJ = 12.6, slow_share = 81.3%, median = 2, EW = 0.97, EW_siegmund = 0.87, EW_far = 0.89, EW_near = 1.03, prem = 0.0359, exitcost = 0.0400, prem_float = 0.00014, call_leg_net = -0.0039 |
 | `python code/examples/holding_time.py --measure Q` | EW = 9.01 |
 | `python code/examples/holding_time.py --mu 0.13` | EW = 0.64, median = 2 |
 

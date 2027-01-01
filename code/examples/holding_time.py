@@ -61,8 +61,6 @@ FIELDS = [
     ("prem_age", "  mean call premium at entry / after 1 y / 2 y", ".2%"),
     ("near_lots", "  after 1 y: share of the lots within 10 log-points", ".1%"),
     ("near_prem", "    and the share of the premium they bring", ".1%"),
-    ("closed_mean", "mean life of lots closing inside 2 y, in years", ".2f"),
-    ("closed_median", "  their median, in call periods", "d"),
     ("over_measured", "overshoot measured off the absorbed mass, in steps", ".3f"),
     ("wald_gap", "  Wald identity: relative gap between its two sides", ".1e"),
     ("labels", "  ", ">6s"),
@@ -97,26 +95,6 @@ def requires(cfg, measure="P", horizon=None, **kw):
     # against the extrapolation's 0.0125, so it resolves the fast lane better,
     # and it is where the section's 0.60/0.46 come from.
     return [need_occupation(cfg, measure), need_stationary(cfg, measure)]
-
-
-
-def _closed(surv, tau_c, years):
-    """Mean and median life of the lots that close inside a window.
-
-    The window censors the slow lots, which is the whole point: they are
-    still open, so a track record cannot see them.  Returns (mean in years,
-    median in call periods) over the closed ones only.
-    """
-    W = round(years / tau_c)
-    pmf = [surv[j] - surv[j + 1] for j in range(min(W, len(surv) - 1))]
-    tot = sum(pmf)
-    mean = sum((j + 1) * p for j, p in enumerate(pmf)) / tot
-    c = 0.0
-    for j, p in enumerate(pmf):
-        c += p
-        if c >= tot / 2:
-            return mean * tau_c, j + 1
-    return mean * tau_c, len(pmf)
 
 
 def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
@@ -189,12 +167,6 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "naive": 1 / q_entry,
         "depth_cols": [near["depth"][round(y / cfg.tau_c)] for y in COLUMNS
                        if round(y / cfg.tau_c) < len(near["depth"])],
-        # Survivorship: average only the lots that have *closed* inside a
-        # two-year window and the mean collapses, because the lots carrying
-        # it are the ones still open.  The median barely moves.  This is a
-        # prediction for section 14 to test, not a report of what it found.
-        "closed_mean": _closed(full["surv"], cfg.tau_c, 2.0)[0],
-        "closed_median": _closed(full["surv"], cfg.tau_c, 2.0)[1],
         "haz": [1 - surv[j + 1] / surv[j] for j in (0, 1, 7)],
         "cut": [surv[j] - surv[j + 1] for j in (0, 1, 7)],
         "depth_sold": [near["depth"][j] for j in (0, 1, 7)],
@@ -332,10 +304,6 @@ CASES = [
         "near_prem": (0.963, 0.002),
         # "the same 0.682 steps", measured -- against 0.682 inferred through Wald
         "over_measured": (0.682, 0.005),
-        # "the mean holding time is 0.29 years against the true 0.97"
-        "closed_mean": (0.29, 0.01),
-        # "eight weeks either way" -- 2 call periods, as the true median
-        "closed_median": (2, 0),
         "depth_cols": ([0.05, 0.07, 0.09, 0.13, 0.20, 0.28, 0.43, 0.56, 0.72], 0.005),
         "EJ": (12.6, 0.02),             # "1,260 calls together ... 12.6 calls on average"
         "slow_share": (0.81, 0.005),    # "make up four fifths of the mean"

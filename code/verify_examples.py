@@ -461,8 +461,13 @@ def _check_holding_fitted():
         check(f"{tag}: the first call brings 1.61% on average", f["prem_age"][0], 0.0161, 0.0001)
         check(f"{tag}: ...after a year 0.14%", f["prem_age"][1], 0.0014, 0.00005)
         check(f"{tag}: ...after two 0.08%", f["prem_age"][2], 0.0008, 0.00005)
-        check(f"{tag}: lots closing inside two years, mean 0.28 y", f["closed_mean"], 0.28, 0.005)
-        check(f"{tag}: ...median eight weeks", float(f["closed_median"]), 2.0, 0)
+        surv = mo.occupation(Config(vol="fitted"), "P")["surv"]
+        rec = mo.account_record(Config(vol="fitted"), surv, 2.0)
+        check(f"{tag}: an account two years old, 79 of 100 lots have left", 100 * rec["closed"], 79, 0.5)
+        check(f"{tag}: ...their mean 0.20 y", rec["mean"], 0.20, 0.005)
+        check(f"{tag}: ...their median four weeks", float(rec["median"]), 1.0, 0)
+        check(f"{tag}: ...ten years old, mean 0.40 y",
+              mo.account_record(Config(vol="fitted"), surv, 10.0)["mean"], 0.40, 0.005)
         # The paragraph: Wald's identity, term by term, in points of depth.
         check("sec07: entry 1.55% at one sigma", 100 * o["x0"], 1.55, 0.005)
         check(f"{tag}: entry 1.67%", 100 * f["x0"], 1.67, 0.005)

@@ -73,9 +73,15 @@ The **median holding time is eight weeks**, or two calls: 58 of 100 lots are sti
 
 The model does not divide the lots into fast and slow ones. They all start close to their strikes and follow the same rules. Only chance decides which of them leave within weeks and which stay for years.
 
-The ratio of mean to median is the number to carry away: **a year against eight weeks, a factor of six**. It is larger here than it would be on a slower call clock — six against three on a quarterly one — because a finer grid resolves the fast lane far more than it shortens the tail. A lucky lot leaves after four weeks rather than waiting a quarter for its first chance, which moves the median by a factor of nine across that range; the mean moves by under three, since it is carried by lots whose problem is the drift rather than the sampling.
+In an operator's own records the long waits are hard to see. The natural way to measure the holding time is to average it over the lots that have already left. But the slow lots are mostly still held, so they are missing from that average. Suppose an operator has run the wheel for two years. In the model, 78 [79] of every 100 lots bought in that time have left, and their mean holding time is 0.21 years [0.20], less than a quarter of the true 0.97. After ten years it is 0.43 years [0.40], still less than half. The median of the lots that have left can be too short as well: after two years it is four weeks, not eight.
 
-This is also the point at which a track record will mislead its owner. An operator who averages the holding times of the lots that have *finished* is not measuring this distribution; they are measuring the fast lane, because the slow lots are by construction still on the books and have not produced a number yet. The model can say how large that distortion is on its own terms: among lots that close within two years, the mean holding time is **0.29 years** [0.28] against the true **0.97**. The median is almost untouched — **eight weeks** either way — which is why the median is the statistic worth quoting from a young book and the mean is not. Any statistic computed over closed positions inherits this bias, and the ones that lean on the tail inherit nearly all of it.
+The remedy is to count the lots that are still held too. Nobody knows yet how long they will stay, but it is known at how many calls they have already stayed. So we go call by call. Of all the lots whose first call has expired, some left at it and the rest stayed. The same can be counted for the second call, among the lots that have completed one, and so on. A lot is still held after j calls if it stayed at each of them, so the shares that stayed are multiplied:
+
+S_j  ≈  (1 − left₁/ended₁) · (1 − left₂/ended₂) · … · (1 − left_j/ended_j)    {#eq:kaplan-meier}
+
+Here ended_i is the number of lots whose i-th call has expired, and left_i is how many of them left at it. A lot that is still held counts at every call it has completed. This is the **Kaplan–Meier estimator**, after [the paper](#ref:kaplan-meier-1958) that introduced it.[^kaplan-meier]
+
+Suppose the two-year-old account has bought 100 lots. In the first model, 96 of them have completed their first call, and 41 left at it. Of the others, 53 have completed a second call, and 13 left at that one. So S₁ ≈ 1 − 41/96 = 0.57 and S₂ ≈ 0.57 × (1 − 13/53) = 0.43. These are close to the true shares, 0.58 and 0.43, and the median comes out at eight weeks, as it should. The estimator assumes that the lots bought recently behave like the older ones. The mean needs more patience, because it depends on lots that stay for many years.
 
 ## Exits happen on a grid, and the grid is expensive
 
@@ -184,3 +190,5 @@ Turning "a mean holding time of 0.97 years" into "how much stock am I holding an
 [^first-touch]: [The first-passage script](#repro:holding-touch) computes these figures, for the running example or for any other distance. It checks the two chances after four weeks by simulation.
 
 [^survival]: [The holding-time script](#repro:holding-time) computes the curve on a grid of depths. A grid keeps lots slightly too long, because it cannot place the strike exactly, so the long-run figures are computed on two grids and extrapolated. [The verification section](#sec:verification) compares them with a simulation that uses no grid.
+
+[^kaplan-meier]: [The account-record script](#repro:holding-record) computes these figures for an account of any age. It simulates such an account as well, applies the estimator to what the operator would see, and compares the result with the true shares.
