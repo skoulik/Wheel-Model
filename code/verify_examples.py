@@ -183,6 +183,55 @@ def _check_depth_states():
     check("  ...one in ten in a turbulent one", 1 / turbulent["q"][1], 10, 1)
 
 
+def _smile(seed=20270101, states=100_000, chunks=4):
+    """The implied volatility of fair options on the fitted process by strike, in its typical
+    state with no earnings in their life: {("put" or "call", strike): implied volatility}.
+
+    Simulated here in a few seconds rather than read off the lattice's tables, so that it runs
+    without their cache: sigma-bar and the typical state from `states` stationary draws, the
+    prices from 200,000 stratified paths a chunk under the pricing measure."""
+    import numpy as np
+    import fairprice as FP
+    import lattice
+    import volprocess as VP
+    C = Config()
+    hf, hs = lattice._stationary_states(VP.Process(0.004, True, True), states, 1, seed)
+    H = hf + hs
+    sb = FP.sig_bar(C.sigma, {"e2H": np.exp(2 * H).mean(),
+                              "e2bH": np.exp(2 * VP.FIT["beta"] * H).mean(),
+                              "e2bEH": np.exp(2 * VP.EARN["beta E"] * H).mean()})
+    near = abs(H - np.median(H)) < 0.02
+    proc, hf, hs = VP.Process(sb, True, True), hf[near].mean(), hs[near].mean()
+    m, excess = C.r - C.delta, (C.mu - C.r) * VP.DT
+    out = {"state": sb * sqrt(VP.SESSIONS) * exp(hf + hs)}
+    for kind, T, strikes in (("put", 5, (0.95, 1.0)), ("call", 20, (1.0, 1.05, 1.15))):
+        R = np.concatenate([lattice.pin(FP.simulate(proc, hf, hs, m, excess, FP.draws(
+            T, 200_000, seed + 10 * c + T))[0][-1], m, T * VP.DT) for c in range(chunks)])
+        S, tau = np.exp(R), T * VP.DT
+        for k in strikes:
+            pay = np.maximum(k - S if kind == "put" else S - k, 0.0)
+            out[kind, k] = float(FP.implied(kind, np.array([exp(-C.r * tau) * pay.mean()]),
+                                            np.array([k]), tau, C.r, C.delta)[0])
+    return out
+
+
+def _check_smile():
+    """Section 06's "What it does to the prices": the smile the fitted process gives."""
+    try:
+        import numpy  # noqa: F401
+    except ImportError:
+        print("  skipped: the smile needs numpy")
+        return
+    s = _smile()
+    check("sec06: the smile's state is the typical one, 14%", s["state"], 0.14, 0.005)
+    for key, label, quoted in ((("put", 1.0), "weekly put at today's price", 0.15),
+                               (("put", 0.95), "weekly put 5% below", 0.19),
+                               (("call", 1.0), "four-week call at today's price", 0.16),
+                               (("call", 1.05), "four-week call 5% above", 0.15),
+                               (("call", 1.15), "four-week call 15% above", 0.17)):
+        check(f"sec06: implied volatility of a {label}", s[key], quoted, 0.005)
+
+
 def _check_moving_volatility():
     """The lattice behind Config.vol, on what the cache holds (see main()).
 
@@ -2178,6 +2227,8 @@ def main():
     _check_gaps()
     print("--- Section 06: exit and premium in three volatility states ---")
     _check_depth_states()
+    print("--- Section 06: the smile of the second model ---")
+    _check_smile()
     print("--- Section 07: the holding time under the fitted process ---")
     _check_holding_fitted()
     print("--- Section 08: the inventory under the fitted process ---")

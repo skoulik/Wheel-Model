@@ -76,7 +76,9 @@ The call's strike is K_c and the price of the share is S. As a fraction of the p
 
 c_c(x)  =  BlackScholesCall( spot = 1, strike = e^x, tenor = τ_c, σ_IV, r, δ )    {#eq:ccx}
 
-It is a fraction of the share price too, and the right panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium) shows it. The four-week call on a new lot of average depth sells for **1.6%** of the share price. Thirteen such calls a year would bring about 21%, but only if the lot stayed at that depth. At 10 log-points the call sells for 0.09%, and at 15 for less than 0.01%. The buyer of a call earns something only if the price rises above the strike. For a deep lot that is unlikely, so the buyer pays very little.
+It is a fraction of the share price too, and the right panel of figure [fig:depth-exit-premium](#fig:depth-exit-premium) shows it. The simple model uses the same σ_IV at every depth. In the market a deep lot's call, whose strike is far above the price, usually has a different one, and [the returns section](#sec:returns) looks at what this leaves out.
+
+The four-week call on a new lot of average depth sells for **1.6%** of the share price. Thirteen such calls a year would bring about 21%, but only if the lot stayed at that depth. At 10 log-points the call sells for 0.09%, and at 15 for less than 0.01%. The buyer of a call earns something only if the price rises above the strike. For a deep lot that is unlikely, so the buyer pays very little.
 
 **So depth hurts a lot twice: the lot is less likely to leave, and it earns less while it waits.** The lots that are most likely to stay are the ones whose calls bring the least.
 
@@ -129,6 +131,8 @@ Everything else in the second model is fitted to the Aristocrats as a group and 
 For a new lot the chance of leaving at the next call is almost the same in all three, between 40% and 46%. But its call sells for more than three times as much on the turbulent stock as on the calm one. For a lot 10 log-points deep the volatility decides almost everything: the chance is one in 225 in a calm spell, one in fifty-five in a typical one and one in ten in a turbulent one. The first model says one in twenty-four. All lots of a stock share its volatility, so a calm spell keeps all the deep ones waiting, and a turbulent one gives all of them a better chance.
 
 **What it does to the puts.** The strike follows the volatility. In a turbulent spell a strike 2% below the price would be reached much more often than in a calm one, so the operator has to sell the put further away to keep the same chance of assignment. The second model does this at every sale. The chance is therefore p\* each time, whatever happened before, and the assignments stay independent of each other, as [the entry section](#sec:entry) assumed.
+
+**What it does to the prices.** The second model has a volatility smile, and nothing had to be added for it: a fair price counts the jumps and the turbulent spells. Take a typical stock with no results due. A weekly put with its strike at today's price has an implied volatility of 15%, and one with its strike 5% below has 19%. For four-week calls it is 16% at today's price, 15% at a strike 5% above, and 17% at a strike 15% above.
 
 > **Detour: a continuous process on a grid.** The two parts of log volatility take any real values, and a computer can step only finitely many states. The standard way round is [Tauchen](#ref:tauchen-1986)'s. Lay a grid of points h apart over the state, and replace the process by a chain that hops between them, each hop given the probability that the process, started from the point it leaves, ends in the cell around the point it reaches — the cell's edges halfway to its neighbours, the two end cells taking everything beyond. For the simplest case, a quantity that fades and is pushed by a normal draw each step,
 >
