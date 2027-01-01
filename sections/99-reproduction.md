@@ -208,6 +208,14 @@ Backs [eq:trapped](#eq:trapped), [eq:trapped-zero](#eq:trapped-zero).
 | `python code/examples/holding_trapped.py --sigma 0.50 --tau-p 0.07692 --n 1` | nu = -0.0500, trapped = 0.0636, lam = 2.60, growth = 0.165 |
 | `python code/examples/holding_trapped.py --tau-p 0.0833333` | lam = 2.40, count_ok = True, nu = 0.0550 |
 
+### `holding_visit.py` {#repro:holding-visit}
+
+Backs figures quoted in the prose of [How Long a Lot Stays](#sec:holding), which carry no formula of their own.
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/holding_visit.py` | mean = 0.97, visit = 0.28, extra = 0.69, extra_share = 71.0%, same = 0.527, same_wk = 3.0, missed = 1.37, sim_extra = 0.68 |
+
 ## The Inventory
 
 ### `inventory_census.py` {#repro:inventory-census}

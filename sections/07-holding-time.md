@@ -100,6 +100,12 @@ With four-week calls the mean is more than three times as long as it would be if
 
 Finance knows the same problem from **barrier options**, contracts that end when the price reaches a given level. Many of them check the price only on fixed dates. To price them as if it were checked all the time can give large errors, even when the dates are only a day apart ([Li and Linetsky](#ref:li-linetsky)).
 
+## After the price reaches the strike
+
+Where do the other 0.69 years come from? Follow a new lot from the moment the price first reaches its strike. If the lot could leave at that moment, its wait would be over, after 0.28 years on average. But it has to wait until the call expires. In 53 of 100 cases the price is above the strike on that day, and the lot leaves, about three weeks after the price first reached the strike. In the other 47 the price has fallen back below the strike. These lots go on with a new call, and then another, and it takes them 1.4 years on average from that first visit until they leave. All 100 together wait 0.69 years on average after the first visit.[^first-visit]
+
+So **more than two thirds of the mean holding time come from the call dates**, and less than a third from how deep a lot starts.
+
 ## Detour: Wald's identity
 
 > Roll a fair die until it shows a six, and add up all the rolls, the six included. How large is the sum on average? By [eq:wait](#eq:wait) it takes six rolls on average to get a six. One roll brings 3.5 on average. The answer is simply the product: 6 × 3.5 = 21.
@@ -112,9 +118,19 @@ Finance knows the same problem from **barrier options**, contracts that end when
 >
 > All steps must be independent and follow the same distribution, and there are two more conditions. First, the average number of steps must be finite. Second, the decision to stop may depend on the steps already taken, but not on the next ones. Suppose we stop just before the first six. For that we would have to know the next roll, and the identity fails: the sum is 5 × 3 = 15 on average, not 5 × 3.5 = 17.5. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) covers the identity in the chapter on renewal theory.
 
-## How far the price has to climb
+## A formula for the wait
 
-The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
+The mean holding time can also be calculated without following the lots from call to call. For this we use a trick. On average the random moves of the price cancel, and the drift raises its logarithm by ν a year. So while the lots wait for E[W] years on average, the price climbs by ν·E[W] on average. We turn this round: if we know how far the price has climbed by the day a lot leaves, we know how long the lot has waited.
+
+The climb has two parts. The first is the entry depth, which brings the price to the strike. The second is how far above the strike the price stands on the day the lot leaves. It is called the **overshoot**. To the operator it is lost money, because the shares are sold at the strike, and [the returns section](#sec:returns) counts it as a loss. Here we use it only to measure time:
+
+E[W]  =  ( E[x₀] + E[overshoot] ) / ν  =  (1.55 + 3.79) / 5.5  =  **0.97 years**    {#eq:wald-holding}
+
+This works only for the average over many lots. A single lot's overshoot says nothing about how long that lot has waited. For the average the formula is exact, by Wald's identity, [eq:wald](#eq:wald). One step is one call, which raises the logarithm of the price by ν·τ_c on average, and the number of steps is J, the number of calls until the lot leaves. The average of J is finite, because ν is above zero, and whether a lot leaves depends only on the price up to that day.
+
+The average entry depth is known from [eq:x0-mean](#eq:x0-mean). So the formula is useful if we can find the average overshoot without the survival curve too. That is possible, at least roughly.
+
+When the strike is many steps away, the average overshoot is
 
 β · σ·√τ_c ,   β = −ζ(1/2)/√(2π) ≈ 0.5826    {#eq:siegmund}
 
@@ -130,15 +146,9 @@ b  =  E[x₀] / (σ·√τ_c)  =  **0.28** of one period's step
 
 below its own call strike. A single step is several times that whole distance, so a lot usually clears the strike on its first or second one, straight from where it started, and the overshoot is set by the size of one step rather than by the limit β describes. At such short range it is larger.
 
-β stays in the argument as a bound rather than as the answer: it fixes what the tax would be if this strategy operated where the textbook does, and the distance between that and what the tax actually is turns out to be the more interesting quantity. It earns its keep later, at [the closed form](#eq:holding-siegmund), where β and the opposite extreme bracket the exact answer from both sides — which is what makes that answer evidence rather than merely output. How much larger is settled by **Wald's identity**.
-
-Here the walk is a lot's depth and one step is one call period. Each step moves the depth by −ν·τ_c on average, and the walk stops at the first period-end where the depth stands at or below zero — by which point it has climbed the whole of x₀, plus however far past zero it landed. Both of the identity's conditions hold: the steps are independent, and the stopping time has a finite mean because ν > 0. Equating those two accounts of the same distance gives a lot's mean life as the hole it has to climb divided by the rate the drift fills it, with the overshoot entering as a depth like x₀ rather than as a count of steps:
-
-E[W]  =  ( E[x₀] + E[overshoot] ) / ν .    {#eq:wald-holding}
+β stays in the argument as a bound rather than as the answer: it fixes what the tax would be if this strategy operated where the textbook does, and the distance between that and what the tax actually is turns out to be the more interesting quantity. It earns its keep later, at [the closed form](#eq:holding-siegmund), where β and the opposite extreme bracket the exact answer from both sides — which is what makes that answer evidence rather than merely output.
 
 Run that backwards from the exact 0.97 years of [eq:holding](#eq:holding), and the overshoot the model is really paying is **0.682** of one period's step, not β's 0.583. Nor does that rest on the identity alone: the same overshoot read straight off the mass that leaves — the mean depth a lot actually stands at when its call is finally assigned — comes to the same **0.682** steps, owing nothing to Wald or to E[W]. In depth terms it is the **call-grid tax**, 0.682 × 0.20 × √(1/13) = **0.038** — which is **2.4 times the typical entry depth of 0.0155**. Read off β alone it would have been 2.1, and β understates the very thing it is there to measure.
-
-That ratio is the section's result. The hole a lot has to climb out of is not mainly the 1.55 log-points it fell through at assignment. It is mostly the *sampling* — the requirement that the recovery be standing on the right day, once every four weeks. Of the total hole, roughly **30% is the entry and 70% is the grid**. **The exit grid, not the entry overshoot, is what keeps lots in inventory.** An operator worried about being assigned too deep is worrying about less than a third of the problem.
 
 The ratio is worth a second look, because it is the one quantity here that does not depend on how the clocks are set in absolute terms. Both the tax and the entry depth scale with volatility and with the square root of a period, so their ratio is governed by n = τ_c/τ_p — roughly √n. Selling calls on a slower clock than the puts is what creates the tax, and running both clocks faster or slower does not make it go away: as long as calls run longer than puts, the grid costs more than the entry. b moves the same way, as 1/√n, so the faster the calls outrun the puts the further inside β's limit the strategy operates: the lever that makes the tax matter is the one that makes the textbook constant least appropriate for measuring it.
 
@@ -213,3 +223,5 @@ Turning "a mean holding time of 0.97 years" into "how much stock am I holding an
 [^kaplan-meier]: [The account-record script](#repro:holding-record) computes these figures for an account of any age. It simulates such an account as well, applies the estimator to what the operator would see, and compares the result with the true shares.
 
 [^call-length]: [The call-length script](#repro:holding-calls) computes the table, and checks the means by simulating lots one by one.
+
+[^first-visit]: [The first-visit script](#repro:holding-visit) computes the 0.69 years from the holding time and the first-passage time, and simulates how the lots divide.
