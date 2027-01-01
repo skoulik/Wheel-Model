@@ -27,9 +27,7 @@ This file is the single source of truth for every symbol used in the article. Wh
 | μ | Real-world expected annual **total return** of the stock — price appreciation plus dividend yield |
 | r | Risk-free interest rate, annualized |
 | σ | Volatility of the stock's returns, annualized — the **realized** volatility, which governs the actual price path. Held **constant**: one number for every price level and every date, which is what makes depth a self-contained description of a lot; see [the depth section](#sec:depth). Under the moving volatility it is the year's whole volatility averaged over the long run, diffusion, jumps and earnings together ([the depth section](#para:set-not-fitted)) |
-| σ_t | Under the moving volatility, a session's diffusive volatility, σ_t = σ̄ · e^(ℓ_f + ℓ_s); a session is a fifth of a week. See [the depth section](#para:volatility-that-moves) |
-| σ̄ | The scale of σ_t: set, not fitted, so that the year's whole variance averages σ² over the long run ([the depth section](#para:set-not-fitted)) |
-| ℓ_f, ℓ_s | The fast and slow parts of the log volatility, each fading toward zero with its own half-life t_f, t_s (about six sessions and five months) and pushed by the session's move |
+| σ̄ | Under the moving volatility, the scale of the volatility: set, not fitted, so that the year's whole variance averages σ² over the long run ([the depth section](#para:set-not-fitted)) |
 | σ_P | Under the temporary components, the volatility of the price's **permanent** part — the volatility a holder of many years experiences, σ_P² = σ² − σ_f² − σ_s² ([eq:variance-split](#eq:variance-split)): 17.8% at the running example's σ = 20%. See [the depth section](#para:price-partly-comes-back) |
 | u_f, u_s | The **temporary** parts of the log price, fast and slow: Ornstein–Uhlenbeck processes that fade toward zero with half-lives of a week and a quarter ([the depth section](#para:reversion-fitted)) |
 | ω_f, ω_s | The rates, a year, at which u_f and u_s fade: ln 2 over the half-life |
