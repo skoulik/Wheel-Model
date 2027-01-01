@@ -10,14 +10,28 @@ In every call period the same two things happen to a lot, however old it is: the
 
 The wait for an assignment, in [the entry section](#sec:entry), was simpler. Every put has the same chance p\*, so the average wait is 1/p\* puts. A lot's wait has no such formula, because its chance at the next call depends on how many calls it has already missed.
 
-<a id="para:holding-first-passage-question"></a>
-So the question "how long does a lot stay?" is not a question about a coin at all. It is a question about a wandering path: **when does the depth walk of [eq:depth-walk](#eq:depth-walk) first stand at or below zero on a day a call expires?** That is one of the classical questions of probability.
+## Detour: first-passage times
 
-> **Detour: first-passage time.** Given a random walk, the **first-passage time** is the number of steps until it first reaches a specified level. It is a much subtler quantity than it looks. Even for a walk with a favourable drift, the first-passage time has a **heavy tail**: most paths arrive quickly, but a minority wander the wrong way and take enormously longer, and those rare paths dominate the average. The result is a distribution whose mean sits far above its median — the mean is not "the typical outcome" and using it as one is a standard way to be badly surprised. If the drift is unfavourable, the walk may never arrive at all, and the mean is infinite. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) treats first passage for random walks and Brownian motion.
+> A random walk starts some distance below a line. The time it takes to reach the line for the first time is called its **first-passage time**.
 >
-> One detail of the version used here matters more than it sounds. The price moves continuously, and is watched continuously, but it is only *acted on* when a call expires — so what is wanted is the first passage **as sampled on a schedule**, not the first moment the price touches the strike. Those are different quantities, and the second is not a good approximation to the first: the literature on discretely monitored barriers finds the gap closes only slowly as the observation dates are packed closer together, so that substituting the continuous answer can be badly wrong even at daily monitoring, let alone monthly ([Li and Linetsky](#ref:li-linetsky)). The rest of this section is about exactly how much that costs — it is the largest single correction in the article — and a reader who has met a knock-out note or an autocallable, which terminates on the first scheduled observation date that clears a fixed level, has already met the same object.
+> Take the share price of the running example. Suppose it is 1.55 log-points below a line, and we watch it all the time. Two things move it. The drift brings it closer to the line by 5.5 log-points a year. The random moves go up as often as down, so on average they cancel, and only the drift counts. The average time T_h to reach the line is therefore the distance h divided by the drift:
+>
+> E[T_h]  =  h / ν  =  1.55 / 5.5  =  **0.28 years**    {#eq:first-touch}
+>
+> This is a little over three months, but few walks take about that long. The chance that a walk has reached the line by the time t is
+>
+> P(T_h ≤ t)  =  N( (ν·t − h) / (σ·√t) )  +  e^(2ν·h/σ²) · N( (−ν·t − h) / (σ·√t) )    {#eq:touch-by}
+>
+> The first term is the chance that the price is above the line at the time t. It is the formula [eq:qx](#eq:qx), with t in place of the call period. The second term is the chance that the price reached the line earlier and is below it again. After four weeks the two terms are 42% and 38%, so 80% of the walks have reached the line by then.
+>
+> Half of them reach it within about three trading days, because in a single day the price typically moves 1.3 log-points, almost the whole distance. Others go down first, and some of those go down a long way. They may also be lucky and come back quickly, but the only steady help is the drift, and it needs a year for every 5.5 log-points. One walk in 23 has still not reached the line after a year, and one in 86 after five years. These slow walks decide the average: the 4% that need more than a year make up 80% of it.
+>
+> All this needs ν above zero. If ν is zero, every walk still reaches the line in the end, but the average time is infinite. If ν is below zero, some walks never reach it. An example is a price that does not grow at all on average, so that m = 0 and ν = −σ²/2. If it is $50 now, it reaches $100 at some time with a chance of only 50%. This is a fair bet: the price either doubles at some time, or it falls towards zero. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) covers first-passage times.[^first-touch]
 
 ## The survival curve
+
+<a id="para:holding-first-passage-question"></a>
+A lot leaves on the first day that its call expires with the depth at zero or below. The depth is the random walk of [eq:depth-walk](#eq:depth-walk), and each call is one step of it, so the number of calls a lot waits is a first-passage time. Between those days the price may reach the strike and fall back again, and then the lot stays. In the running example the drift ν is above zero, so every lot leaves in the end. We should expect most lots to leave soon, and a few to stay for very long.
 
 Write S_j for the probability that a lot is still held after j call periods:
 
@@ -54,7 +68,9 @@ This is also the point at which a track record will mislead its owner. An operat
 
 ## Exits happen on a grid, and the grid is expensive
 
-Why is the wait so long? The detour above has already named the main reason: the exit is sampled on a schedule rather than watched. If the stock rallies through the strike midway through the four-week call and slips back before expiry, nothing happens: the call finishes out of the money, the lot stays, and the visit is wasted.
+Why is the wait so long? The main reason is that the exit is sampled on a schedule rather than watched. If the stock rallies through the strike midway through the four-week call and slips back before expiry, nothing happens: the call finishes out of the money, the lot stays, and the visit is wasted.
+
+The price moves continuously, and is watched continuously, but it is only *acted on* when a call expires — so what is wanted is the first passage **as sampled on a schedule**, not the first moment the price touches the strike. Those are different quantities, and the second is not a good approximation to the first: the literature on discretely monitored barriers finds the gap closes only slowly as the observation dates are packed closer together, so that substituting the continuous answer can be badly wrong even at daily monitoring, let alone monthly ([Li and Linetsky](#ref:li-linetsky)). The rest of this section is about exactly how much that costs — it is the largest single correction in the article — and a reader who has met a knock-out note or an autocallable, which terminates on the first scheduled observation date that clears a fixed level, has already met the same object.
 
 The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
 
@@ -153,3 +169,5 @@ Repeating a fresh lot's 42% odds period after period would have said 2.4 periods
 Those two facts are worse together than apart. The mean is the number that commits the capital, and it is the one a book cannot show its owner until the lots carrying it have closed — which is to say, not while the decision is still live. A volatility that moves leaves both where they are for Standard lots, by [three changes that cancel](#para:holding-moving-volatility), and lengthens a Conservative lot's mean by six percent. A price that partly comes back [shortens the mean by about a fifth](#para:holding-temporary) and leaves the median where it was.
 
 Turning "a mean holding time of 0.97 years" into "how much stock am I holding and what does it cost me" takes one more step, and it is a famous one. That is [the inventory section](#sec:inventory).
+
+[^first-touch]: [The first-passage script](#repro:holding-touch) computes these figures, for the running example or for any other distance. It checks the two chances after four weeks by simulation.

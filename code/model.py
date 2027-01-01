@@ -3482,6 +3482,55 @@ def first_passage_prob(a, nu, sigma, horizon=None):
     return min(1.0, direct + reflect)
 
 
+def first_touch_terms(h, nu, sigma, t):
+    """The two terms of P(T_h <= t), T_h being the first time a price watched all the
+    time has risen h in the log, for h > 0:                      [eq:touch-by]
+
+        N((nu*t - h)/(sigma*sqrt(t)))                above the line at t
+          + e^(2*nu*h/sigma^2) * N((-nu*t - h)/(sigma*sqrt(t)))
+                                                     reached it, and below it at t.
+
+    The first is `q_exit` with t for the call period.  Their sum is
+    `first_passage_prob` read upwards, (h, -nu) for its (a, nu); it is split here
+    because section 07 quotes the two apart.
+    """
+    if h <= 0 or t <= 0:
+        raise ValueError("first_touch_terms: h and t must be positive")
+    sd = sigma * sqrt(t)
+    return (N((nu * t - h) / sd),
+            exp(2 * nu * h / sigma**2 + _log_ncdf((-nu * t - h) / sd)))
+
+
+def first_touch_median(h, nu, sigma):
+    """The time by which half the walks of `first_touch_terms` have reached the line,
+    in years; infinite where fewer than half ever do."""
+    if first_passage_prob(h, -nu, sigma) <= 0.5:
+        return float("inf")
+    lo, hi = 1e-12, 1.0
+    while sum(first_touch_terms(h, nu, sigma, hi)) < 0.5:
+        hi *= 2.0
+    for _ in range(200):
+        mid = sqrt(lo * hi)
+        if sum(first_touch_terms(h, nu, sigma, mid)) < 0.5:
+            lo = mid
+        else:
+            hi = mid
+    return hi
+
+
+def first_touch_slow_share(h, nu, sigma, t):
+    """The share of the average E[T_h] = h/nu that waits longer than t make up.
+
+    T_h is inverse Gaussian, and its average over the waits up to t alone is
+    (h/nu) * (first term - second term) of `first_touch_terms`.  With nu <= 0 the
+    average is infinite and the waits beyond any t make up all of it.
+    """
+    if nu <= 0:
+        return 1.0
+    above, back = first_touch_terms(h, nu, sigma, t)
+    return 1.0 - (above - back)
+
+
 def debit_growth(C, debit, income):
     """g, the log growth rate of the debit under the configured cash policy.
 

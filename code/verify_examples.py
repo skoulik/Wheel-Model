@@ -52,7 +52,7 @@ from math import exp, log, pi, sqrt
 import model
 from model import (BETA, Config, N, book_delta_life, buy_hold_excess, criteria, depth_census,
                    economics, entry_law, debit_growth, equity_required,
-                   first_passage_prob, leverage, levered_excess,
+                   first_passage_prob, first_touch_terms, leverage, levered_excess,
                    liquidation_barrier, liquidation_prob, max_leverage,
                    max_debit_growth, max_sustainable_draw,
                    occupation, overshoot_wald, pmap, saturation, stationary,
@@ -1644,6 +1644,10 @@ def main():
           first_passage_prob(a10, nu_p, STD.sigma, 1e6)
           / first_passage_prob(a10, nu_p, STD.sigma) - 1.0, 0.0, 1e-12)
     check("and that limit is f*^theta", f10 ** th_p, 0.10, 1e-9)
+    # Section 07's first-passage time is the same formula read upwards, in two terms.
+    check("the two terms of eq:touch-by add up to the first passage, drift reversed",
+          sum(first_touch_terms(a10, nu_p, STD.sigma, 5.0))
+          / first_passage_prob(a10, -nu_p, STD.sigma, 5.0) - 1.0, 0.0, 1e-12)
 
     # The Q-world matched pair.  At theta_Q = 0.25 the same book is priced as
     # one that gets sold out: the leverage carrying a 10% real-world risk

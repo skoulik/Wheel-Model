@@ -170,6 +170,16 @@ Draws [fig:survival-curve](#fig:survival-curve): `python code/examples/holding_t
 | `python code/examples/holding_time.py --measure Q` | EW = 9.01 |
 | `python code/examples/holding_time.py --mu 0.13` | EW = 0.64, median = 2 |
 
+### `holding_touch.py` {#repro:holding-touch}
+
+Backs [eq:first-touch](#eq:first-touch), [eq:touch-by](#eq:touch-by).
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/holding_touch.py` | h = 0.0155, mean = 0.281, mean_mo = 3.4, median = 3.2, day = 0.0126, above = 0.420, back = 0.377, reached = 0.797, sim_above = 0.420, sim_reached = 0.800, one_in_1y = 22.9, one_in_5y = 85.9, slow_share = 80.0%, ever = 1.0000 |
+| `python code/examples/holding_touch.py --mu 0.045` | nu = 0.0000, ever = 1.0000, slow_share = 100.0% |
+| `python code/examples/holding_touch.py --mu 0.025 --distance 0.693147` | nu = -0.0200, ever = 0.5000 |
+
 ### `holding_trapped.py` {#repro:holding-trapped}
 
 Backs [eq:trapped](#eq:trapped), [eq:trapped-zero](#eq:trapped-zero).
