@@ -219,6 +219,24 @@ A process for the stock is half of what an option model needs; the other half is
 
 **Two exact tests.** The article tests its model by two identities that hold at fair prices whatever the strategy does. Under the pricing measure the wheel earns the risk-free rate, less only the tax withheld on its dividends; under the real-world measure it earns, beyond the risk-free rate, the stock's excess return times the book's delta averaged over each option's life, less the same tax (the identity of [eq:delta-return](#eq:delta-return)). On the fitted process the delta gains a second channel. An option's value moves with volatility as well as with the price, and here volatility moves with the price, so an option's exposure to the stock is its price delta plus its vega times how far a unit of the price's move moves the factors. Both identities hold on the fitted process within the simulations' errors, the second only once the volatility channel is counted.
 
+## Detour: a continuous process on a grid
+
+> The two factors of log volatility take any real values, and a computer can step only finitely many states. The standard way round is [Tauchen](#ref:tauchen-1986)'s. Lay a grid of points h apart over the state, and replace the process by a chain that hops between them, each hop given the probability that the process, started from the point it leaves, ends in the cell around the point it reaches — the cell's edges halfway to its neighbours, the two end cells taking everything beyond. For the simplest case, a quantity that fades and is pushed by a normal draw each step,
+>
+> y′  =  a·y  +  s·z,
+>
+> that probability has a formula:
+>
+> P(y_i → y_j)  =  N( (y_j + h/2 − a·y_i) / s )  −  N( (y_j − h/2 − a·y_i) / s )
+>
+> where a is how much of y survives a step, s the size of the push, z a standard normal draw and N the standard normal distribution function. Nothing about the process changes but where it may stand: at every step it is rounded to the nearest point. Tauchen judged the chain by its own moments against the process's — close on a handful of points, its spread a little too wide, and closer as the grid refines.
+
+## The grid the model runs on
+
+The grid here has 17 points for the fast factor and 24 for the slow, 408 in all, a tenth of a unit apart, and departs from Tauchen's recipe in three ways. The process's law over a period has no formula, so each point's hops are simulated, 200,000 paths from every point, rather than read off N. A path that ends between points is shared among the four around it in proportion to its nearness rather than rounded to one. That keeps each hop's mean where the process put it, so a turbulent spell lasts on the grid as long as it does in the process — and a lot assigned in one stays deep while it lasts. The price is a little extra spread, enough that the chain's own law would set σ̄ about half a percent lower than the process's does. Halving either spacing moves nothing the article quotes; the one figure it would, [the capital boundary](#para:boundaries-as-eigenvalues), is computed on finer grids. And the grid reaches further than the bulk of the process needs, to 1.4 in the fast factor and 2.3 in the slow, because the lots assigned deepest are assigned in the most turbulent states, and a lot clipped at the grid's edge would be run too calm. `code/volprocess.py` pins the fitted process, and `python code/lattice.py` builds the grid from it.
+
+On that chain `model.py` runs [the depth section](#sec:depth)'s walk, a lot's state being its depth, the chain's point and the week of the earnings calendar, all three moved together each call period. Two pieces are not left to the grid. A put's sale and its lot's first call period are simulated exactly — eight million of them, each from a draw of the process's long-run state — because [the gap at assignment](#para:gap-at-assignment) is decided there and a grid would blur it; the chain takes each lot over from its second call period. And both of the exact tests the article relies on — at the pricing drift the wheel earns the risk-free rate less the dividend tax, at the real-world drift its delta times the stock's excess return less the same tax ([eq:delta-return](#eq:delta-return)) — hold on the moving volatility to floating point.
+
 ## What is left out, and why
 
 Four things a fuller process would have, each left out on evidence rather than for convenience.

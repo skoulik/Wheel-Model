@@ -121,10 +121,10 @@ def _check_volatility_process():
         print("  skipped: the variance's split needs numpy")
         return
     run = mo._vol_run(Config(vol="fitted"))
-    check("sec06: 17 x 24 = 408 volatility nodes",
+    check("sec96: 17 x 24 = 408 volatility nodes",
           float(len(lattice.HF_GRID) * len(lattice.HS_GRID)), 408.0, 0)
-    check("sec06: 200,000 paths from every node", float(lattice.PATHS), 200000.0, 0)
-    check("sec06: eight million exact sales",
+    check("sec96: 200,000 paths from every node", float(lattice.PATHS), 200000.0, 0)
+    check("sec96: eight million exact sales",
           float(lattice.EXACT_PATHS * lattice.EXACT_READS), 8e6, 0)
     if not lattice.cached(run):
         print("  skipped: the fitted lattice is not built (python code/lattice.py)")
@@ -147,7 +147,7 @@ def _check_volatility_process():
               sb * sqrt(VP.SESSIONS) * exp(q[key]), quoted, 0.005)
     data = lattice.load(run, verbose=False)
     own = run["sigma"] * sqrt(lattice.TC * VP.DT / float(data["pi"] @ data["V"]))
-    check("sec06: the chain's own law sets sigma-bar about half a percent lower",
+    check("sec96: the chain's own law sets sigma-bar about half a percent lower",
           1 - own / float(data["sig bar"]), 0.005, 0.001)
 
 
@@ -284,7 +284,7 @@ def _check_moving_volatility():
                       x["econ_excess"] - (dbar * (fit.mu - fit.r) - leak), 0.0, tol)
     else:
         print("  skipped: the fitted lattice is not built (python code/lattice.py)")
-    # Section 06: "halving either spacing moves nothing the sections that follow quote"
+    # Section 96: "halving either spacing moves nothing the article quotes"
     # (decision 2's fallback, measured 2026-11-23).  Each figure is held to one unit of the
     # last digit Part II quotes its constant-sigma twin to: lots to 0.01 (section 11's
     # 8.23), shares, deltas and betas to 0.001, the excess to 0.1bp.
