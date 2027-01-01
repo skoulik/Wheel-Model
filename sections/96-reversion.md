@@ -40,3 +40,11 @@ These shares are of the 68% of σ² that is the share's own. They are also measu
 **How certain this is.** The fast part is known better than the slow one. Over long periods the method reads too low, even on a random walk, and the correction used for the table removes only part of that. Fully corrected, the ratio for a year is 0.80 instead of 0.76, and the closest fit is 12% with a half-life of 5 days and 10% with one of 20. Up to a quarter both fits give nearly the same ratios. For the wheel the difference is not small: with the second fit, the lead over the stock that [the returns section](#para:edge-from-reversion) finds over thirty years falls from 0.8 points a year to 0.55.
 
 `python code/reversion.py` measures all this from the price data.
+
+## How the program runs the model
+
+The program follows a lot from one call to the next. It keeps track of the two temporary parts and of the lot's depth measured against the permanent part of the price, y = x + u_f + u_s. That depth is an ordinary random walk, as in the first model, with the drift m − σ_P²/2 and the volatility σ_P. The temporary parts move by the formula at the start of this appendix, on grids like those of [the volatility appendix](#sec:volatility). The lot leaves when its depth against the real price, x = y − u_f − u_s, is zero or less on the day a call expires. Every step has a formula, so nothing is simulated.
+
+The strike of a put is set from the week's return averaged over all positions of the temporary parts. So p\* is exactly the share of puts that are assigned in the long run.
+
+**How it was checked.** Both of the exact tests that the article relies on hold to the last digits a computer keeps. In the real-world one an option's expected return is now its delta times μ_t − r at each moment, [eq:delta-return](#eq:delta-return) with μ_t in place of μ. And `python code/wheel_sim.py --scenario temporary` simulates the same price on random paths with a program of its own. The two agree within the simulation's standard error at one, five and thirty years.

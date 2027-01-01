@@ -7,7 +7,6 @@
 04-strategy.md	sec:portfolio	pending	pending	2026-10-23
 05-entry.md	para:gap-at-assignment	c440e3d79652	979db807e676	2027-01-01
 05-entry.md	sec:live	pending	pending	2026-10-23
-06-depth-process.md	eq:delta-return	38569294e7c8	d3c8f9e8b3b4	2027-01-01
 06-depth-process.md	para:no-room-for-jumps	979db807e676	c440e3d79652	2027-01-01
 06-depth-process.md	para:sticky-dividend-basis-points	0e99393a7caf	219a885977fd	2027-01-01
 06-depth-process.md	para:track-b	67b0b2301128	762737852dcb	2027-01-01
@@ -45,6 +44,7 @@
 15-outlook.md	para:market-moves-permanent	b137bf2b5b27	affceb4e5fbc	2027-01-01
 15-outlook.md	para:price-partly-comes-back	b137bf2b5b27	a643f48112ff	2027-01-01
 95-volatility.md	eq:delta-return	0472046a7836	d3c8f9e8b3b4	2027-01-01
+96-reversion.md	eq:delta-return	80e561595197	d3c8f9e8b3b4	2027-01-01
 para:answers-entry	eq:x0-mean	b231b797af89	8faeaf09b38b	2026-10-22
 para:answers-entry	para:entry-depth-figures	b231b797af89	0c918ddb3102	2026-12-25
 para:answers-finite-account	para:capacity-from-equity	dd71ccd30a7c	e2878fc95b4b	2026-12-12

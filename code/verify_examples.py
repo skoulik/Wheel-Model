@@ -627,6 +627,22 @@ def _check_temporary_process():
     put = model._temp_put(C)
     check("sec06: a week's variance 3% below sigma^2 tau_p",
           1 - put["V"] / (s2 * C.tau_p), 0.03, 0.005)
+    # What a typical position of the temporary parts -- each one spread below zero, at it, or
+    # one above -- does to a new lot's chance of leaving and to a put's of being assigned.
+    def move(t, z):
+        """(mean, variance) of the log return over t from the state z spreads from zero."""
+        parts = (P["fast"], P["slow"])
+        return ((C.mu - C.delta - P["sp2"] / 2) * t
+                - sum(z * sqrt(v) * (1 - exp(-kap * t)) for kap, _, v in parts),
+                P["sp2"] * t + sum(v * (1 - exp(-2 * kap * t)) for kap, _, v in parts))
+    x0 = model.entry_mean(C, "P")
+    for z, leaves, assigned in ((-1, 0.51, 0.15), (0, 0.42, 0.20), (1, 0.33, 0.25)):
+        mean, var = move(C.tau_c, z)
+        check(f"sec06: a new lot leaves, temporary parts {z:+d} spread", N((mean - x0) / sqrt(var)),
+              leaves, 0.005)
+        mean, var = move(C.tau_p, z)
+        check(f"sec06: a put is assigned, temporary parts {z:+d} spread",
+              N((log(put["k"]) - mean) / sqrt(var)), assigned, 0.005)
     try:
         import os
         import earnings
