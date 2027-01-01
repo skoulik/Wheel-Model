@@ -137,16 +137,16 @@ For a new lot the chance of leaving at the next call is almost the same in all t
 **How the results are computed.** The second model has no formulas, so a computer program follows each lot from one call to the next. It keeps track of three things: the lot's depth, the volatility, and how many weeks are left until the next quarterly results. From the chances of each change it works out how long lots stay, how many are held and what they earn. [The volatility appendix](#sec:volatility) describes the program and how it was checked.
 
 <a id="para:gap-at-assignment"></a>
-**The gap at assignment.** One result belongs here rather than later, because [the entry section](#para:no-room-for-jumps) had to leave it open: how far below the strike a lot can land. Under one σ the price only drifts and diffuses, so a week rarely ends far past the strike. Under the fitted process a lot can get there in a single session — a jump, an earnings miss — and the deepest assignments come in the most turbulent states. Of the lots assigned:
+**How deep a lot can start.** [The entry section](#para:no-room-for-jumps) warned that a real stock can fall a long way at once, and that the lot then starts much deeper than the simple model says. The second model shows how often this happens, because its week can bring a jump or bad quarterly results. Of all the lots assigned, this share starts more than 5% or 10% below the strike:
 
-| more than … below the strike | Standard, one σ | Standard, fitted | Conservative, one σ | Conservative, fitted |
+| The price is below the strike by more than | Standard, first model | Standard, second model | Conservative, first model | Conservative, second model |
 |---|---|---|---|---|
 | 5% | 1.8% | 5.4% | 0.9% | 5.4% |
 | 10% | 0.001% | 0.6% | 0% | 0.6% |
 
-Three times as many Standard lots land more than 5% down, six times as many Conservative ones, and a landing 10% down goes from about one in a hundred thousand to about one in 160. The average gap moves far less — 1.5% to 1.6% for Standard lots, 1.3% to 1.6% for Conservative ones — because the moves that make the difference are rare. What moves is the tail an operator sizing for the worst case has to plan for.
+At the Standard setting three times as many lots start more than 5% below their strike. A start more than 10% below happens to one lot in a hundred thousand in the first model, and to one in 160 in the second. In the first model a strike further away makes deep starts rarer, but in the second it does not: the shares are the same at both settings. The average lot hardly changes. It starts 1.6% below its strike at both settings, against 1.5% at Standard and 1.3% at Conservative in the first model. So the second model matters most to an operator who plans for the worst case.
 
-What the sections that follow set beside their constant-σ figures: how long a lot is held ([the holding-time section](#sec:holding)), how many are held ([the inventory section](#sec:inventory)), what the book earns and how it moves with the market ([the returns section](#sec:returns)), where the boundaries fall ([the stability section](#para:boundaries-as-eigenvalues)) and what a finite account survives ([the constrained section](#sec:constrained)).
+In both models every move of the price is permanent. The next part looks at a price that partly comes back.
 
 ## A price that partly comes back
 

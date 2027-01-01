@@ -369,7 +369,7 @@ def _check_gaps():
     def have(cfg):
         return lattice.cached(mo._vol_run(cfg))
 
-    # Section 06's gap at assignment (para:gap-at-assignment), from each lattice's exact
+    # Section 06's "How deep a lot can start" (para:gap-at-assignment), from each lattice's exact
     # entry: the share of lots assigned more than 5% and 10% below the strike, and the
     # average gap, at one sigma (the still lattice) and under the fitted process.  Rerun
     # on 2026-12-04 (TODO II-43), replacing the plan's 2026-11-23 table.
