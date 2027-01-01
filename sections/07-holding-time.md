@@ -1,6 +1,8 @@
 # How Long a Lot Stays {#sec:holding}
 
-A fresh lot has a 42% chance of leaving on its first call — the exit probability [eq:qx](#eq:qx) read at the typical entry depth of 1.6%, as figure [fig:depth-exit-premium](#fig:depth-exit-premium) marks it. But that is one period's odds at one depth, and neither holds still.
+[The depth section](#sec:depth) followed a lot from one call to the next. A new lot leaves at its first call with a chance of 42%. If every later call had the same chance, the average lot would wait for 2.4 calls, a little under ten weeks. But the chance does not stay the same. A lot that misses its first call is usually deeper than before, so its second call has a smaller chance, and its third a smaller one still.
+
+This section works out how long lots really stay. It first follows a large group of lots from call to call and counts how many are still held. Then it asks why the wait is so long, and how much of it comes from the rule that a lot can leave only on the day a call expires. After that it shows what the second and the third model change. It ends with the stocks whose lots may never leave.
 
 ## What the question actually is
 
@@ -12,46 +14,6 @@ So the question "how long does a lot stay?" is not a question about a coin at al
 > **Detour: first-passage time.** Given a random walk, the **first-passage time** is the number of steps until it first reaches a specified level. It is a much subtler quantity than it looks. Even for a walk with a favourable drift, the first-passage time has a **heavy tail**: most paths arrive quickly, but a minority wander the wrong way and take enormously longer, and those rare paths dominate the average. The result is a distribution whose mean sits far above its median — the mean is not "the typical outcome" and using it as one is a standard way to be badly surprised. If the drift is unfavourable, the walk may never arrive at all, and the mean is infinite. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) treats first passage for random walks and Brownian motion.
 >
 > One detail of the version used here matters more than it sounds. The price moves continuously, and is watched continuously, but it is only *acted on* when a call expires — so what is wanted is the first passage **as sampled on a schedule**, not the first moment the price touches the strike. Those are different quantities, and the second is not a good approximation to the first: the literature on discretely monitored barriers finds the gap closes only slowly as the observation dates are packed closer together, so that substituting the continuous answer can be badly wrong even at daily monitoring, let alone monthly ([Li and Linetsky](#ref:li-linetsky)). The rest of this section is about exactly how much that costs — it is the largest single correction in the article — and a reader who has met a knock-out note or an autocallable, which terminates on the first scheduled observation date that clears a fixed level, has already met the same object.
-
-## Exits happen on a grid, and the grid is expensive
-
-One complication has to go in before any numbers come out, and the detour above has already named it: the exit is sampled on a schedule rather than watched. If the stock rallies through the strike midway through the four-week call and slips back before expiry, nothing happens: the call finishes out of the money, the lot stays, and the visit is wasted.
-
-The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
-
-β · σ·√τ_c ,   β = −ζ(1/2)/√(2π) ≈ 0.5826    {#eq:siegmund}
-
-a classical correction. What β measures is an **expected overshoot** — the renewal-theory name, in which *over* means *past* rather than *above*: how far beyond a level a walk typically stands the first time it counts, in units of one period's step. Nothing has moved the strike. What the grid changes is where the lot is standing when the strike finally counts, on average 0.58 steps past it — so the distance a lot has to cover is its own depth plus that excess.
-
-Shifting a continuously watched barrier to price something watched only on a schedule is [Broadie, Glasserman & Kou](#ref:broadie-glasserman-kou-1997)'s technique, whose discretely monitored knock-out option is a wheel lot with the call strike as the barrier. [Siegmund](#ref:siegmund-1979) supplied the diffusion approximation this section uses below, and [Chang & Peres](#ref:chang-peres-1997) the expansion its digits and its limitations come from.
-
-> **Detour: where 0.5826 came from, and what it was for.** Nobody knew it measured an overshoot when the number was first computed, which is the more interesting half of its history. It appears in [Chernoff (1965)](#ref:chernoff-1965), where the problem is not a barrier at all but when to stop a sequential experiment that can only be inspected at fixed times, and where it arrives as a definite integral — one that Gordon Latta recognised as −ζ(1/2)/√(2π). That it *measures an overshoot* was found independently: [Siegmund](#ref:siegmund-1979) computed the same 0.583 as a random walk's expected overshoot without knowing Chernoff's number; he later noticed the two were one constant, and his student [Hogan](#ref:hogan-1986) proved it, twenty-one years after Chernoff. A reader who opens Chernoff will find −0.5824 printed beside the integral; evaluating the integral gives −0.5826, so that is a slip in his arithmetic and not a second constant.
-
-One caveat about β, and it cuts against the operator rather than for them. 0.5826 is a limit rather than a fixed feature of the problem: it is what the overshoot settles down to when the barrier is many steps away, so that the walk only reaches it after a long run and no longer arrives from any particular place. A lot is not in that regime. Measured in the unit that governs it — one period's step, σ·√τ_c — a fresh lot sits a distance b from its barrier of
-
-b  =  E[x₀] / (σ·√τ_c)  =  **0.28** of one period's step
-
-below its own call strike. A single step is several times that whole distance, so a lot usually clears the strike on its first or second one, straight from where it started, and the overshoot is set by the size of one step rather than by the limit β describes. At such short range it is larger.
-
-β stays in the argument as a bound rather than as the answer: it fixes what the tax would be if this strategy operated where the textbook does, and the distance between that and what the tax actually is turns out to be the more interesting quantity. It earns its keep later, at [the closed form](#eq:holding-siegmund), where β and the opposite extreme bracket the exact answer from both sides — which is what makes that answer evidence rather than merely output. How much larger is settled by **Wald's identity**.
-
-> **Detour: Wald's identity.** Take a walk whose steps are independent and identically distributed, and stop it at a time chosen without knowledge of the future. The identity says the expected total distance travelled is the expected number of steps times the average size of one:
->
-> E[S_N]  =  E[N] · E[X]    {#eq:wald}
->
-> which looks as though it ought to be obvious and is not. N is random and depends on the very path being measured, so the number of steps and their sizes are not independent quantities. That the average step can be pulled out anyway is what earns the result a name. [Ross](#ref:ross-probability-models) covers it in the renewal chapter.
-
-Here the walk is a lot's depth and one step is one call period. Each step moves the depth by −ν·τ_c on average, and the walk stops at the first period-end where the depth stands at or below zero — by which point it has climbed the whole of x₀, plus however far past zero it landed. Both of the identity's conditions hold: the steps are independent, and the stopping time has a finite mean because ν > 0. Equating those two accounts of the same distance gives a lot's mean life as the hole it has to climb divided by the rate the drift fills it, with the overshoot entering as a depth like x₀ rather than as a count of steps:
-
-E[W]  =  ( E[x₀] + E[overshoot] ) / ν .    {#eq:wald-holding}
-
-Run that backwards from the exact 0.97 years computed below, and the overshoot the model is really paying is **0.682** of one period's step, not β's 0.583. Nor does that rest on the identity alone: the same overshoot read straight off the mass that leaves — the mean depth a lot actually stands at when its call is finally assigned — comes to the same **0.682** steps, owing nothing to Wald or to E[W]. In depth terms it is the **call-grid tax**, 0.682 × 0.20 × √(1/13) = **0.038** — which is **2.4 times the typical entry depth of 0.0155**. Read off β alone it would have been 2.1, and β understates the very thing it is there to measure.
-
-That ratio is the section's result. The hole a lot has to climb out of is not mainly the 1.6% it fell through at assignment. It is mostly the *sampling* — the requirement that the recovery be standing on the right day, once every four weeks. Of the total hole, roughly **30% is the entry and 70% is the grid**. **The exit grid, not the entry overshoot, is what keeps lots in inventory.** An operator worried about being assigned too deep is worrying about less than a third of the problem.
-
-The ratio is worth a second look, because it is the one quantity here that does not depend on how the clocks are set in absolute terms. Both the tax and the entry depth scale with volatility and with the square root of a period, so their ratio is governed by n = τ_c/τ_p — roughly √n. Selling calls on a slower clock than the puts is what creates the tax, and running both clocks faster or slower does not make it go away: as long as calls run longer than puts, the grid costs more than the entry. b moves the same way, as 1/√n, so the faster the calls outrun the puts the further inside β's limit the strategy operates: the lever that makes the tax matter is the one that makes the textbook constant least appropriate for measuring it.
-
-So the grid tax is settled: 0.038 in depth, 2.4 times what assignment itself costs, fixed by the clocks rather than by anything the operator picks at the strike. What it has not settled is time. A lot's mean life follows from the tax through [eq:wald-holding](#eq:wald-holding), but a mean is a poor summary of a quantity this skewed, and the operator's question is not what a lot costs on average — it is how long the position will be there. That needs the whole distribution, which is the next thing to build.
 
 ## The survival curve
 
@@ -87,6 +49,44 @@ Nothing in the model was set up to produce this. There are no separate populatio
 The ratio of mean to median is the number to carry away: **a year against eight weeks, a factor of six**. It is larger here than it would be on a slower call clock — six against three on a quarterly one — because a finer grid resolves the fast lane far more than it shortens the tail. A lucky lot leaves after four weeks rather than waiting a quarter for its first chance, which moves the median by a factor of nine across that range; the mean moves by under three, since it is carried by lots whose problem is the drift rather than the sampling.
 
 This is also the point at which a track record will mislead its owner. An operator who averages the holding times of the lots that have *finished* is not measuring this distribution; they are measuring the fast lane, because the slow lots are by construction still on the books and have not produced a number yet. The model can say how large that distortion is on its own terms: among lots that close within two years, the mean holding time is **0.29 years** [0.28] against the true **0.97**. The median is almost untouched — **eight weeks** either way — which is why the median is the statistic worth quoting from a young book and the mean is not. Any statistic computed over closed positions inherits this bias, and the ones that lean on the tail inherit nearly all of it.
+
+## Exits happen on a grid, and the grid is expensive
+
+Why is the wait so long? The detour above has already named the main reason: the exit is sampled on a schedule rather than watched. If the stock rallies through the strike midway through the four-week call and slips back before expiry, nothing happens: the call finishes out of the money, the lot stays, and the visit is wasted.
+
+The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
+
+β · σ·√τ_c ,   β = −ζ(1/2)/√(2π) ≈ 0.5826    {#eq:siegmund}
+
+a classical correction. What β measures is an **expected overshoot** — the renewal-theory name, in which *over* means *past* rather than *above*: how far beyond a level a walk typically stands the first time it counts, in units of one period's step. Nothing has moved the strike. What the grid changes is where the lot is standing when the strike finally counts, on average 0.58 steps past it — so the distance a lot has to cover is its own depth plus that excess.
+
+Shifting a continuously watched barrier to price something watched only on a schedule is [Broadie, Glasserman & Kou](#ref:broadie-glasserman-kou-1997)'s technique, whose discretely monitored knock-out option is a wheel lot with the call strike as the barrier. [Siegmund](#ref:siegmund-1979) supplied the diffusion approximation this section uses below, and [Chang & Peres](#ref:chang-peres-1997) the expansion its digits and its limitations come from.
+
+> **Detour: where 0.5826 came from, and what it was for.** Nobody knew it measured an overshoot when the number was first computed, which is the more interesting half of its history. It appears in [Chernoff (1965)](#ref:chernoff-1965), where the problem is not a barrier at all but when to stop a sequential experiment that can only be inspected at fixed times, and where it arrives as a definite integral — one that Gordon Latta recognised as −ζ(1/2)/√(2π). That it *measures an overshoot* was found independently: [Siegmund](#ref:siegmund-1979) computed the same 0.583 as a random walk's expected overshoot without knowing Chernoff's number; he later noticed the two were one constant, and his student [Hogan](#ref:hogan-1986) proved it, twenty-one years after Chernoff. A reader who opens Chernoff will find −0.5824 printed beside the integral; evaluating the integral gives −0.5826, so that is a slip in his arithmetic and not a second constant.
+
+One caveat about β, and it cuts against the operator rather than for them. 0.5826 is a limit rather than a fixed feature of the problem: it is what the overshoot settles down to when the barrier is many steps away, so that the walk only reaches it after a long run and no longer arrives from any particular place. A lot is not in that regime. Measured in the unit that governs it — one period's step, σ·√τ_c — a fresh lot sits a distance b from its barrier of
+
+b  =  E[x₀] / (σ·√τ_c)  =  **0.28** of one period's step
+
+below its own call strike. A single step is several times that whole distance, so a lot usually clears the strike on its first or second one, straight from where it started, and the overshoot is set by the size of one step rather than by the limit β describes. At such short range it is larger.
+
+β stays in the argument as a bound rather than as the answer: it fixes what the tax would be if this strategy operated where the textbook does, and the distance between that and what the tax actually is turns out to be the more interesting quantity. It earns its keep later, at [the closed form](#eq:holding-siegmund), where β and the opposite extreme bracket the exact answer from both sides — which is what makes that answer evidence rather than merely output. How much larger is settled by **Wald's identity**.
+
+> **Detour: Wald's identity.** Take a walk whose steps are independent and identically distributed, and stop it at a time chosen without knowledge of the future. The identity says the expected total distance travelled is the expected number of steps times the average size of one:
+>
+> E[S_N]  =  E[N] · E[X]    {#eq:wald}
+>
+> which looks as though it ought to be obvious and is not. N is random and depends on the very path being measured, so the number of steps and their sizes are not independent quantities. That the average step can be pulled out anyway is what earns the result a name. [Ross](#ref:ross-probability-models) covers it in the renewal chapter.
+
+Here the walk is a lot's depth and one step is one call period. Each step moves the depth by −ν·τ_c on average, and the walk stops at the first period-end where the depth stands at or below zero — by which point it has climbed the whole of x₀, plus however far past zero it landed. Both of the identity's conditions hold: the steps are independent, and the stopping time has a finite mean because ν > 0. Equating those two accounts of the same distance gives a lot's mean life as the hole it has to climb divided by the rate the drift fills it, with the overshoot entering as a depth like x₀ rather than as a count of steps:
+
+E[W]  =  ( E[x₀] + E[overshoot] ) / ν .    {#eq:wald-holding}
+
+Run that backwards from the exact 0.97 years of [eq:holding](#eq:holding), and the overshoot the model is really paying is **0.682** of one period's step, not β's 0.583. Nor does that rest on the identity alone: the same overshoot read straight off the mass that leaves — the mean depth a lot actually stands at when its call is finally assigned — comes to the same **0.682** steps, owing nothing to Wald or to E[W]. In depth terms it is the **call-grid tax**, 0.682 × 0.20 × √(1/13) = **0.038** — which is **2.4 times the typical entry depth of 0.0155**. Read off β alone it would have been 2.1, and β understates the very thing it is there to measure.
+
+That ratio is the section's result. The hole a lot has to climb out of is not mainly the 1.6% it fell through at assignment. It is mostly the *sampling* — the requirement that the recovery be standing on the right day, once every four weeks. Of the total hole, roughly **30% is the entry and 70% is the grid**. **The exit grid, not the entry overshoot, is what keeps lots in inventory.** An operator worried about being assigned too deep is worrying about less than a third of the problem.
+
+The ratio is worth a second look, because it is the one quantity here that does not depend on how the clocks are set in absolute terms. Both the tax and the entry depth scale with volatility and with the square root of a period, so their ratio is governed by n = τ_c/τ_p — roughly √n. Selling calls on a slower clock than the puts is what creates the tax, and running both clocks faster or slower does not make it go away: as long as calls run longer than puts, the grid costs more than the entry. b moves the same way, as 1/√n, so the faster the calls outrun the puts the further inside β's limit the strategy operates: the lever that makes the tax matter is the one that makes the textbook constant least appropriate for measuring it.
 
 Siegmund's correction also gives a usable closed form, and it is [eq:wald-holding](#eq:wald-holding) with a single substitution. Wald gives the mean exactly, but only in terms of an overshoot the model has to compute; put β's far-barrier limit in its place — the entry depth as a hole of size E[x₀], deepened by the grid tax, divided by the rate at which drift works it off — and it becomes something evaluable by hand:
 
