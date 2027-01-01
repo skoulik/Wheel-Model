@@ -441,6 +441,8 @@ def _check_holding_fitted():
         check(f"{tag}: leaves on the first call, 0.45", f["haz"][0], 0.45, 0.005)
         check(f"{tag}: ...on the second, 0.26", f["haz"][1], 0.26, 0.005)
         check(f"{tag}: ...by the eighth, 0.08 as at one sigma", f["haz"][2], 0.08, 0.005)
+        check(f"{tag}: 5 log-points deep when the second call is sold", f["depth_sold"][1], 0.05, 0.005)
+        check(f"{tag}: ...16 when the eighth is", f["depth_sold"][2], 0.16, 0.005)
         check(f"{tag}: fifty-five of a hundred held at four weeks", 100 * f["columns"][0], 55, 0.5)
         check(f"{tag}: nine at two years", 100 * f["columns"][5], 9, 0.5)
         check(f"{tag}: one at twenty", 100 * f["columns"][8], 1, 0.5)

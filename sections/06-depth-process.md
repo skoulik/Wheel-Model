@@ -32,7 +32,7 @@ It has three terms, all per year:
 
 In the running example ν = 10% − 2.5% − 2% = **5.5% a year**, so in a year the drift takes 5.5 log-points off the depth. The jostle is 0.2 × √(1/13) = **0.055**. By coincidence that is also 5.5 log-points, but in a single call period of four weeks. In those four weeks the drift takes off only 0.055 ÷ 13 = **0.0042**, or 0.4 of a log-point. So from one call to the next, chance decides where the depth goes. The drift shows only in the long run: it adds up in proportion to time, while the spread of the random part grows only with the square root of time. It takes more than a decade for the drift to catch up.
 
-At the Standard setting a new lot starts 1.6 log-points deep on average. If only the drift moved it, it would be back at its strike in a little over three months. [The holding-time section](#sec:holding) works out how long lots really wait. It is longer, because a lot can leave only on the day a call expires.
+At the Standard setting a new lot starts 1.55 log-points deep on average. If only the drift moved it, it would be back at its strike in a little over three months. [The holding-time section](#sec:holding) works out how long lots really wait. It is longer, because a lot can leave only on the day a call expires.
 
 The drift that option prices imply has r in place of μ: ν = 5% − 2.5% − 2% = **0.5% a year**, eleven times smaller. This is not a forecast. Option prices are computed with this drift whatever the stock is expected to return.
 
@@ -62,7 +62,7 @@ where N(z) is the chance that a draw from the standard normal distribution falls
 
 ![Against a lot's depth below its strike, on four-week calls: the chance of leaving at the next call, and the premium that call sells for.](../figures/depth-exit-premium.svg){#fig:depth-exit-premium}
 
-A new lot at the average depth, 1.6 log-points, leaves at its first call with a chance of **42%**, about two in five. The chance falls quickly with depth. At 10 log-points it is 4%, or one in twenty-four. At 20 log-points, where the price is 18% below the strike, it is almost zero.
+A new lot at the average depth, 1.55 log-points, leaves at its first call with a chance of **42%**, about two in five. The chance falls quickly with depth. At 10 log-points it is 4%, or one in twenty-four. At 20 log-points, where the price is 18% below the strike, it is almost zero.
 
 The chance falls so quickly because a lot can move only so far in four weeks. The random part typically moves the depth by 5.5 log-points, so a lot 10 log-points deep needs a move almost twice as large as that. The drift hardly helps, because it takes off only 0.4 of a log-point. So a deep lot that leaves at its next call has been lucky.
 

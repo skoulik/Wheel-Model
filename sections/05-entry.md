@@ -174,7 +174,7 @@ The average depth is the average of x₀ over the puts that were assigned. It ha
 
 E[x₀]  =  σ·√τ_p · ( N⁻¹(p\*)  +  φ(N⁻¹(p\*)) / p\* )    {#eq:x0-mean}
 
-At the Standard setting this is **0.0155**, or about 1.6 log-points: on average, the price ends 1.5% below the strike. Half of the assignments are shallower than 1.2 log-points. The average is above this median because a few deep assignments pull it up. At the Conservative setting the strike is further out, where the bell curve falls away faster, and the depths are a little smaller: 1.3 log-points on average, with a median of 1.0.
+At the Standard setting this is **0.0155**, or 1.55 log-points: on average, the price ends 1.5% below the strike. Half of the assignments are shallower than 1.2 log-points. The average is above this median because a few deep assignments pull it up. At the Conservative setting the strike is further out, where the bell curve falls away faster, and the depths are a little smaller: 1.3 log-points on average, with a median of 1.0.
 
 The drift m is not in this formula. If the drift is higher, the strike that keeps the chance of assignment at p\* is closer to today's price, and this cancels the effect of the drift exactly: measured from the strike, the depths have the same distribution. So the average depth depends only on p\* and on σ·√τ_p, the spread of the price's move over the life of the put. The real world and the market's world give the same number, as long as each has its strike set for the same p\*.
 

@@ -56,6 +56,7 @@ FIELDS = [
     ("columns", "survival curve, at the columns below", ".2f"),
     ("depth_cols", "  mean depth of those still held, same columns", ".2f"),
     ("haz", "  chance a lot still held leaves at call 1 / 2 / 8", ".3f"),
+    ("depth_sold", "  mean depth when call 1 / 2 / 8 is sold", ".4f"),
     ("cc_age", "  call premium at entry / 1 y / 2 y, in bp", ".4f"),
     ("closed_mean", "mean life of lots closing inside 2 y, in years", ".2f"),
     ("closed_median", "  their median, in call periods", "d"),
@@ -186,6 +187,7 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "closed_mean": _closed(full["surv"], cfg.tau_c, 2.0)[0],
         "closed_median": _closed(full["surv"], cfg.tau_c, 2.0)[1],
         "haz": [1 - surv[j + 1] / surv[j] for j in (0, 1, 7)],
+        "depth_sold": [near["depth"][j] for j in (0, 1, 7)],
         # The overshoot read straight off the absorbed mass, which owes
         # nothing to Wald -- so the identity can be tested rather than
         # assumed.  The gap is O(h^2) and is the grid, not the identity.
@@ -298,11 +300,13 @@ CASES = [
         "tax_charged": (0.0378, 0.0005),
         "ratio_charged": (2.44, 0.03),  # "2.4 times the typical entry depth"
         "entry_share": (0.290, 0.01),   # "29% entry, 71% grid"
-        "q_Ex0": (0.420, 0.005),        # "a 42% chance of leaving on its first call"
-        "naive": (2.38, 0.02),          # "would have said ... under ten weeks" (x4 wk)
+        "q_Ex0": (0.420, 0.005),        # "leaves at its first call with a chance of 42%"
+        "naive": (2.38, 0.02),          # "2.4 calls, a little under ten weeks" (x4 wk)
         "columns": ([0.58, 0.43, 0.36, 0.24, 0.15, 0.09, 0.04, 0.02, 0.01], 0.005),
-        # "0.42 on the first call, 0.25 on the second, 0.08 by the eighth"
+        # "42% at the first, 25% at the second and 8% at the eighth"
         "haz": ([0.423, 0.250, 0.078], 0.002),
+        # "1.55 log-points deep ... 5 ... when the second is sold ... about 15 ... the eighth"
+        "depth_sold": ([0.0155, 0.0498, 0.1455], 0.0005),
         # "161 basis points ... about a fortieth of one ... below a millionth"
         "cc_age": ([160.836, 0.0256, 0.0000], 0.002),
         # "the same 0.682 steps", measured -- against 0.682 inferred through Wald
