@@ -121,10 +121,10 @@ def _check_volatility_process():
         print("  skipped: the variance's split needs numpy")
         return
     run = mo._vol_run(Config(vol="fitted"))
-    check("sec96: 17 x 24 = 408 volatility nodes",
+    check("volatility appendix: 17 x 24 = 408 volatility nodes",
           float(len(lattice.HF_GRID) * len(lattice.HS_GRID)), 408.0, 0)
-    check("sec96: 200,000 paths from every node", float(lattice.PATHS), 200000.0, 0)
-    check("sec96: eight million exact sales",
+    check("volatility appendix: 200,000 paths from every node", float(lattice.PATHS), 200000.0, 0)
+    check("volatility appendix: eight million exact sales",
           float(lattice.EXACT_PATHS * lattice.EXACT_READS), 8e6, 0)
     if not lattice.cached(run):
         print("  skipped: the fitted lattice is not built (python code/lattice.py)")
@@ -147,7 +147,7 @@ def _check_volatility_process():
               sb * sqrt(VP.SESSIONS) * exp(q[key]), quoted, 0.005)
     data = lattice.load(run, verbose=False)
     own = run["sigma"] * sqrt(lattice.TC * VP.DT / float(data["pi"] @ data["V"]))
-    check("sec96: the chain's own law sets sigma-bar about half a percent lower",
+    check("volatility appendix: the chain's own law sets sigma-bar about half a percent lower",
           1 - own / float(data["sig bar"]), 0.005, 0.001)
 
 
@@ -284,7 +284,7 @@ def _check_moving_volatility():
                       x["econ_excess"] - (dbar * (fit.mu - fit.r) - leak), 0.0, tol)
     else:
         print("  skipped: the fitted lattice is not built (python code/lattice.py)")
-    # Section 96: "halving either spacing moves nothing the article quotes"
+    # The volatility appendix: "halving either spacing moves nothing the article quotes"
     # (decision 2's fallback, measured 2026-11-23).  Each figure is held to one unit of the
     # last digit Part II quotes its constant-sigma twin to: lots to 0.01 (section 11's
     # 8.23), shares, deltas and betas to 0.001, the excess to 0.1bp.
@@ -617,6 +617,12 @@ def _check_temporary_process():
     check("sec06: the fast part halves in five sessions",
           log(2) / P["fast"][0] * model.TEMP_SESSIONS, 5.0, 1e-9)
     check("sec06: the slow part in 63", log(2) / P["slow"][0] * model.TEMP_SESSIONS, 63.0, 1e-9)
+    # the same in the third model's appendix, as rates and as what is left of a move
+    check("third model's appendix: omega_f = 34.9 a year", P["fast"][0], 34.9, 0.05)
+    check("third model's appendix: omega_s = 2.77 a year", P["slow"][0], 2.77, 0.005)
+    check("third model's appendix: 7% of the fast part left after four weeks",
+          exp(-P["fast"][0] * 4 / 52), 0.07, 0.005)
+    check("third model's appendix: 81% of the slow part", exp(-P["slow"][0] * 4 / 52), 0.81, 0.005)
     check("sec06: the instantaneous return runs 0.41% above mu", model.temp_convexity(C), 0.0041, 0.00005)
     put = model._temp_put(C)
     check("sec06: a week's variance 3% below sigma^2 tau_p",

@@ -35,8 +35,9 @@ Thirteen of the seventeen planned section files exist, plus two appendices: the 
 (`sections/98-bibliography.md`, hand-maintained, the only file that may declare a `{#ref:}`
 anchor) and the generated reproduction table (`sections/99-reproduction.md`, produced by
 `python -m examples --appendix`, never edited by hand). A third, the volatility process's
-estimation (`sections/96-volatility.md`), was written on 2026-11-24 and awaits its review
-(II-42). Part I is written bar two stubs; **Part II is closed bar II-38 to II-42** —
+estimation (`sections/95-volatility.md`), was written on 2026-11-24 and awaits its review
+(II-42). A fourth, the third model's (`sections/96-reversion.md`), was begun on 2027-01-01 in II-44's
+re-read. Part I is written bar two stubs; **Part II is closed bar II-38 to II-42** —
 thirty-six of its items are in `DONE.md`, the latest II-32, II-34 and II-35 on 2026-11-24 — and
 since 2026-12-08 it carries a second variant beside the constant-σ spine, the temporary
 components of a price that partly comes back (III-1, written into §06, §07, §09 and §10 in
@@ -576,7 +577,7 @@ divergences, traced*, 2026-11-23). All three are fixed: the event order and the 
 the same day, the grid and the volatility channel's sampling at Sergei's word (`377c87d`,
 `640e67e`). What remains: the section revisions with both models side by side — the plan's
 *Part II side by side* is their material, the constant column now on the extrapolated near grid
-(II-32, in `DONE.md`) — the estimation appendix (`96-volatility.md`), the formula fixes the plan's
+(II-32, in `DONE.md`) — the estimation appendix (`95-volatility.md`), the formula fixes the plan's
 owed list names, three sources to fetch, and a full re-read of every section.
 
 **II-41. The index's removals, from S&P's own record.** (Opened 2026-11-21, Sergei: "let's go
@@ -593,7 +594,7 @@ fetches); every deletion is then classified by reason, the rate restated as a co
 dividend-cut leavers listed for the decision whether they join the calibration for their member
 years.
 
-**II-42. Review the volatility appendix, `sections/96-volatility.md`.** (Opened 2026-11-24,
+**II-42. Review the volatility appendix, `sections/95-volatility.md`.** (Opened 2026-11-24,
 Sergei: "Please move the appendix into place and commit it as is and add a todo item to review
 it.") Written the same day on the outline he agreed ("The structure is sound"; every borrowed
 idea credited with its bibliography link; the data described by its fundamentals, the scripts

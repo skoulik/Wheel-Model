@@ -160,7 +160,7 @@ A temporary part shows when short moves are compared with long ones. In a random
 **The third model** adds temporary parts to the first one. In it the logarithm of the price is the sum of three parts:
 
 - a **permanent part**, which is a random walk with a volatility of σ_P;
-- two **temporary parts**, u_f and u_s, a fast one and a slow one. Random shocks move them as they move a random walk, but each is also pulled back towards zero all the time. The time in which half of a displacement disappears is called the **half-life**. It is a week for the fast part and a quarter for the slow one. A quantity of this kind is called an **Ornstein–Uhlenbeck process**, and [Glasserman](#ref:glasserman-2003) gives its formulas.
+- two **temporary parts**, u_f and u_s, a fast one and a slow one. Random shocks move them as they move a random walk, but each is also pulled back towards zero all the time. The time in which half of a displacement disappears is called the **half-life**. It is a week for the fast part and a quarter for the slow one. A quantity of this kind is called an **Ornstein–Uhlenbeck process**, and [the third model's appendix](#sec:reversion) gives its formulas.
 
 The shocks of the three parts are independent of one another, so their variances add up:
 
