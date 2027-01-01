@@ -66,6 +66,8 @@ FIELDS = [
     ("over_measured", "overshoot measured off the absorbed mass, in steps", ".3f"),
     ("wald_gap", "  Wald identity: relative gap between its two sides", ".1e"),
     ("labels", "  ", ">6s"),
+    ("EJ", "E[J], the mean number of calls", ".1f"),
+    ("slow_share", "  share of it made by lots held for over a year", ".1%"),
     ("median", "median lifetime, in call periods", "d"),
     ("median_wk", "  the same, in weeks", ".0f"),
     ("EW", "E[W], the mean holding time (years)", ".2f"),
@@ -154,9 +156,10 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     full = resolve(ctx, need_stationary(cfg, measure))
     econ = model.economics(cfg, measure, full)
     surv = near["surv"]
+    year = round(1 / cfg.tau_c)
     near_strike = (None, None)          # by age only on the constant-sigma walk
     if cfg.vol == "constant" and not model._temp_on(cfg, measure):
-        near_strike = model.near_strike_shares(cfg, measure, round(1 / cfg.tau_c))
+        near_strike = model.near_strike_shares(cfg, measure, year)
     median = model.median_periods(near)
     tax = model.grid_tax(cfg, measure)
     # Off the extrapolated walk, not the near grid: the identity is only as
@@ -211,6 +214,10 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
                     if round(y / cfg.tau_c) < len(surv)],
         "labels": [_label(y) for y in COLUMNS
                    if round(y / cfg.tau_c) < len(surv)],
+        "EJ": full["E[J]"],
+        # E[J; J > j] = j*S_j + S_j + S_{j+1} + ...: what the lots still held after a
+        # year's calls take in all, as a share of what every lot takes.
+        "slow_share": 1.0 - (sum(full["surv"][:year]) - year * full["surv"][year]) / full["E[J]"],
         "median": median,
         "median_wk": None if median is None else median * cfg.tau_c * 52,
         "EW": econ["E[T]"],
@@ -330,7 +337,9 @@ CASES = [
         # "eight weeks either way" -- 2 call periods, as the true median
         "closed_median": (2, 0),
         "depth_cols": ([0.05, 0.07, 0.09, 0.13, 0.20, 0.28, 0.43, 0.56, 0.72], 0.005),
-        "median": (2, 0),               # "a median of eight weeks"
+        "EJ": (12.6, 0.02),             # "1,260 calls together ... 12.6 calls on average"
+        "slow_share": (0.81, 0.005),    # "make up four fifths of the mean"
+        "median": (2, 0),               # "the median holding time is eight weeks"
         "EW": (0.97, 0.02),             # eq:holding
         "EW_siegmund": (0.87, 0.005),   # eq:holding-siegmund, "10% below"
         # The bracket: both ends are published constants and the exact 0.97

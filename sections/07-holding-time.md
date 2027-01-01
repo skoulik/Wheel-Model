@@ -64,14 +64,14 @@ The right panel shows that the lots held the longest are also the deepest. Every
 
 Old lots also bring little premium. The first call on a lot brings on average 1.66% [1.61%] of the share price. A call on a lot held for a year brings 0.16% [0.14%], and on one held for two years 0.09% [0.08%]. Even this comes from a few lots. About a quarter of the lots held for a year are still within 10 log-points of their strikes, and they bring 96% [93%] of the premium. The calls on all the others are worth next to nothing.
 
-The mean follows from the left panel's curve with no new machinery. J counts the periods a lot survives, so J = Σ_{j≥0} 1{J > j} — one indicator for each period it gets through — and taking expectations turns each indicator into the survival probability itself. The mean number of periods is therefore the sum of the whole survival sequence, tail included, and the mean holding time is that times the period length:
+The left panel also gives the mean holding time. Of every 100 lots, all 100 are held during their first call, 58 during the second, 43 during the third, and so on. Added up over all calls, this makes 1,260. So the 100 lots take 1,260 calls together, and one lot takes 12.6 calls on average. The holding time W is the number of calls times the length of one call:
 
-E[W]  =  τ_c · E[J]  =  τ_c · Σ_j S_j  =  **0.97 years**    {#eq:holding}
+E[W]  =  τ_c · E[J]  =  τ_c · (S₀ + S₁ + S₂ + …)  =  4 weeks × 12.6  =  **0.97 years**    {#eq:holding}
 
 <a id="para:holding-median"></a>
-against a **median of eight weeks** — the call date where survival first drops below a half, and both are marked on the left panel. The distribution is exactly as advertised: most lots are handled quickly, a minority never really are, and the mean belongs to the minority. One lot in twenty-five is still held after five years; one in fifty-four [fifty-two] after ten; one in a hundred and fifty [a hundred and thirty-five] after twenty.
+The **median holding time is eight weeks**, or two calls: 58 of 100 lots are still held after the first call and 43, fewer than half, after the second. So more than half of the lots leave within eight weeks, and yet the mean is almost a year. The reason is the few lots that stay for very long. One lot in 25 is still held after five years, one in 54 [52] after ten, and one in 150 [135] after twenty. The 15 [14] lots of every 100 that stay for more than a year make up four fifths of the mean.
 
-Nothing in the model was set up to produce this. There are no separate populations, no mixture of "good" and "bad" lots, no regime switch. A single random walk with a single drift, sampled every four weeks, generates a fast lane, a slow middle, and a tail measured in decades — because that is what first-passage times *are*.
+The model does not divide the lots into fast and slow ones. They all start close to their strikes and follow the same rules. Only chance decides which of them leave within weeks and which stay for years.
 
 The ratio of mean to median is the number to carry away: **a year against eight weeks, a factor of six**. It is larger here than it would be on a slower call clock — six against three on a quarterly one — because a finer grid resolves the fast lane far more than it shortens the tail. A lucky lot leaves after four weeks rather than waiting a quarter for its first chance, which moves the median by a factor of nine across that range; the mean moves by under three, since it is carried by lots whose problem is the drift rather than the sampling.
 

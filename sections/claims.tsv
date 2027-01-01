@@ -49,7 +49,7 @@ para:answers-entry	eq:x0-mean	b231b797af89	8faeaf09b38b	2026-10-22
 para:answers-entry	para:entry-depth-figures	b231b797af89	0c918ddb3102	2026-12-25
 para:answers-finite-account	para:capacity-from-equity	dd71ccd30a7c	e2878fc95b4b	2026-12-12
 para:answers-finite-account	para:margin-call-permission	dd71ccd30a7c	a8e8db8e7cd9	2026-12-12
-para:answers-holding	eq:holding	4c333fb8e783	fbfe85cdf373	2026-12-11
+para:answers-holding	eq:holding	4c333fb8e783	05f0238406e8	2027-01-01
 para:answers-holding	para:holding-naive-against-mean	4c333fb8e783	c021e8421a98	2026-12-11
 para:answers-inventory	para:length-bias	19f47f70cfd0	07f84c0b3829	2026-10-22
 para:answers-inventory	para:warehouse-fills-with-slow-lots	19f47f70cfd0	fbc5dbbb9f6e	2026-10-22
