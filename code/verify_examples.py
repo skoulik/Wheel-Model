@@ -634,6 +634,13 @@ def _check_temporary_process():
     except ImportError:
         print("  skipped: the reversion measurement needs numpy")
         return
+    # the third model's appendix: the fitted row of its table, and that up to a quarter the
+    # fit to the corrected ratios gives nearly the same
+    for q, want in zip(reversion.QS, (0.990, 0.965, 0.934, 0.893, 0.856, 0.836, 0.800, 0.765)):
+        got = reversion.model_vr(*C.temp_fast, *C.temp_slow, q)
+        check(f"third model's appendix: fitted variance ratio at {q} days", got, want, 0.0006)
+        if q <= 63:
+            check("  ...the corrected fit's", reversion.model_vr(0.12, 5.0, 0.10, 20.0, q), got, 0.002)
     try:
         market = reversion.market_ratios()
     except FileNotFoundError:
@@ -651,12 +658,14 @@ def _check_temporary_process():
     except Exception as exc:                                   # a partial cache would fetch
         print(f"  skipped: the calibration universe could not be read ({exc})")
         return
+    for q, want in zip(reversion.QS, (0.989, 0.962, 0.935, 0.895, 0.856, 0.829, 0.801, 0.762)):
+        check(f"third model's appendix: measured variance ratio at {q} days", out["VR"][q], want, 0.0006)
     check("sec06: variance ratio 0.89 at a month", out["VR"][21], 0.89, 0.005)
     check("sec06: 0.83 at a quarter", out["VR"][63], 0.83, 0.005)
     # This estimator reads 0.76; with its bias on a panel of random walks taken out
     # it is 0.795 (measured 2026-12-23), so the text says "about 0.8".
     check("sec06: about 0.8 at a year", out["VR"][252], 0.8, 0.05)
-    check("sec06: the fit misses by 0.003 on average", out["rms"], 0.003, 0.0005)
+    check("third model's appendix: the fit misses by 0.003 on average", out["rms"], 0.003, 0.0005)
     check("sec06: Config pins the fast part reversion.py fits",
           float(out["fast"] == C.temp_fast), 1.0, 0)
     check("sec06: ...and the slow part", float(out["slow"] == C.temp_slow), 1.0, 0)
@@ -749,6 +758,11 @@ def _check_temporary_returns():
                             temp_slow=(round(std.temp_slow[0] * scale, 6), std.temp_slow[1]))
         check(f"sec09 temp: shares x {scale:g}, the lead at thirty years",
               model.temp_selection(cfg, occupation(cfg, "P"), 30.0)["lead"], want, 0.0005)
+    # The third model's appendix: the fit to variance ratios with the estimator's whole
+    # bias taken out, 12% at 5 sessions and 10% at 20 (measured 2026-12-23).
+    other = model.replace(std, temp_fast=(0.12, 5.0), temp_slow=(0.10, 20.0))
+    check("third model's appendix: the lead at thirty years on the corrected fit",
+          model.temp_selection(other, occupation(other, "P"), 30.0)["lead"], 0.0055, 0.0005)
     mkt = model.replace(std, temp_fast=TEMP_WITH_MARKET[0], temp_slow=TEMP_WITH_MARKET[1])
     lead = model.temp_selection(mkt, occupation(mkt, "P"), 30.0)["lead"]
     check("sec09 temp: the market's part coming back too, the lead at thirty years", lead, 0.016, 0.0005)
