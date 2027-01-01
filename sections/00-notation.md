@@ -30,9 +30,6 @@ This file is the single source of truth for every symbol used in the article. Wh
 | σ_t | Under the moving volatility, a session's diffusive volatility, σ_t = σ̄ · e^(ℓ_f + ℓ_s); a session is a fifth of a week. See [the depth section](#para:volatility-that-moves) |
 | σ̄ | The scale of σ_t: set, not fitted, so that the year's whole variance averages σ² over the long run ([the depth section](#para:set-not-fitted)) |
 | ℓ_f, ℓ_s | The fast and slow parts of the log volatility, each fading toward zero with its own half-life t_f, t_s (about six sessions and five months) and pushed by the session's move |
-| z̃, ξ | A session's move in its own standard deviations, and 1 on a session bringing a downward jump (0 otherwise) — the two things that push ℓ_f and ℓ_s |
-| η, η_f, η_s | How far one standard deviation of the session's move pushes log volatility (fitted: −0.029), and its split between the two parts |
-| κ, κ_f, κ_s | The further push a downward jump gives log volatility, the kick (fitted: 0.63), and its split between the two parts |
 | σ_P | Under the temporary components, the volatility of the price's **permanent** part — the volatility a holder of many years experiences, σ_P² = σ² − σ_f² − σ_s² ([eq:variance-split](#eq:variance-split)): 17.8% at the running example's σ = 20%. See [the depth section](#para:price-partly-comes-back) |
 | u_f, u_s | The **temporary** parts of the log price, fast and slow: Ornstein–Uhlenbeck processes that fade toward zero with half-lives of a week and a quarter ([the depth section](#para:reversion-fitted)) |
 | ω_f, ω_s | The rates, a year, at which u_f and u_s fade: ln 2 over the half-life |

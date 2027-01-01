@@ -100,11 +100,13 @@ def _check_volatility_process():
     ts = tf * f["slow/fast"]
     check("sec06: the fast part halves in about six sessions", tf, 6.0, 0.5)
     check("sec06: the slow part in about five months (sessions)", ts / (VP.SESSIONS / 12), 5.0, 0.5)
-    check("sec06: eta = -0.029", f["theta"], -0.029, 0.0005)
     check("sec06: a one-sd fall raises volatility about 3%", exp(-f["theta"]) - 1, 0.03, 0.005)
     check("sec06: seven tenths of the push to the fast part", f["theta fast share"], 0.7, 0.05)
-    check("sec06: kappa = 0.63", f["kick down"], 0.63, 0.005)
     check("sec06: a down jump nearly doubles volatility", exp(f["kick down"]), 1.9, 0.05)
+    # the same push in the text's example: one sd of a day at the typical 14% a year
+    check("sec06: one sd of a day at 14% a year", 0.14 / sqrt(VP.SESSIONS), 0.009, 0.0005)
+    check("sec06: volatility after a one-sd fall from 14%", 0.14 * exp(-f["theta"]), 0.144, 0.0005)
+    check("sec06: about 70% of a jump's push to the fast part", f["kick fast share"], 0.7, 0.05)
     left = (f["kick fast share"] * 2 ** (-20 / tf) + (1 - f["kick fast share"]) * 2 ** (-20 / ts))
     check("sec06: two thirds of the kick gone within four weeks", 1 - left, 2 / 3, 0.02)
     check("sec06: six or seven down jumps a year", f["lambda down"] * yr, 6.5, 0.5)
