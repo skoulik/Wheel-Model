@@ -1188,8 +1188,10 @@ def stationary(C, measure, h=None, x_max=20.0, eps=1e-7, **kw):
 
     The default x_max is sized for the COUNT functionals the article quotes
     (E[J], E[T], E[I], the survival curve): they are converged by x_max = 20
-    in both worlds, and going to 50 changes E[T] in the fifth decimal.  The
-    capital integral E[basis] is a different matter -- it needs the far
+    in both worlds, and going to 50 changes E[T] in the fifth decimal.  Where the
+    drift is small the PERIOD cap bites first: at the market's 0.5% a year 8,000 periods
+    read E[T] = 9.01 years, which the article quoted until 2027-01-01, against 10.4.
+    E[J] is then taken from Wald's identity instead of the sum.  The capital integral E[basis] is a different matter -- it needs the far
     sweep in convergence_check(), which is where its divergence is the
     finding rather than an error.
     """
@@ -1216,6 +1218,14 @@ def stationary(C, measure, h=None, x_max=20.0, eps=1e-7, **kw):
     out["steps"] = j
     if C.vol != "constant":
         out["stationary"] = True
+    elif not _temp_on(C, measure) and out["nu"] > 0 and j >= (kw.get("j_max") or 8000):
+        # The walk met its period cap with lots still held, and the geometric tail read
+        # off its last periods is short.  Wald's identity, eq:wald-holding, needs no tail:
+        # the overshoot is an average over exits and has long settled.
+        out["E[overshoot]"] = rich(coarse["E[overshoot]"], fine["E[overshoot]"])
+        out["E[J]"] = ((entry_mean(C, measure) + out["E[overshoot]"])
+                       / (out["nu"] * C.tau_c))
+        out["method"] += ", E[J] by Wald"
     return out
 
 

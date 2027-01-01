@@ -1967,11 +1967,11 @@ def main():
     # The cap is set well inside the walk's settling time, sigma^2/nu^2 = 13 years
     # (170 periods) at mu = 10%; at 7%, 64 years, a cap of 1000-2000 did the same.
     cut = stationary_converged(STD, "P", j_max=200, j_cap=400)
-    if cut["tail_ok"] or not cut["tail_gap"] > 1e-2:
-        FAILURES.append("a truncated tail was reported as converged")
-    print(f"PASS  the tail converger calls both cases "
-          f"(sigma=15% dies in {lo_vol['steps']} periods; a cap of 400 is "
-          f"still growing at {cut['tail_gap']:.1%} a doubling)")
+    # Its E[J] then comes from Wald's identity, which a cap does not cut short.
+    check("a walk cut off after 400 periods still has the whole mean, by Wald",
+          cut["E[J]"] / far_p["E[J]"], 1.0, 5e-3)
+    print(f"PASS  the tail converger leaves a walk that has died alone "
+          f"(sigma=15% dies in {lo_vol['steps']} periods)")
 
     # The boundary guard.  sigma = 30% at mu = 7% was nu = 0 exactly, which
     # floating point delivered as 7e-18: theta*x_max > 8 then asks for a grid
@@ -2281,11 +2281,9 @@ def main():
         check("Siegmund closed form for E[T]", f["E[T]_siegmund"], 0.87, 0.03)
         check("stationary E[I] (Standard, P)", f["I"], 10.08, 0.30)
         check("years to reach 90% of stationary E[I]", t90, 19.0, 1.0)
-        # The Q-world stationary figures are quoted as round numbers in the
-        # text: at nu = 0.5% the mean is carried by the far tail, so the
-        # tolerances here are what the article actually claims, not more.
-        check("stationary E[T] (Standard, Q), years", g["E[T]"], 9.0, 0.4)
-        check("stationary E[I] (Standard, Q)", g["I"], 93.7, 4.0)
+        # At nu = 0.5% the walk meets its period cap, and E[J] comes from Wald.
+        check("stationary E[T] (Standard, Q), years", g["E[T]"], 10.37, 0.05)
+        check("stationary E[I] (Standard, Q)", g["I"], 107.9, 0.5)
 
     # ------------------------------------------------------------------
     # The moving volatility (drafts/2026-11-22-model-moving-volatility-plan.md):

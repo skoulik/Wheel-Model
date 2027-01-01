@@ -101,10 +101,10 @@ Now run both of the stock's own tests under the market's pricing drift, m = r �
 | tail exponent θ | 2.75 | **0.25** |
 | lots come back | ✔ | ✔ barely |
 | capital comes back | ✔ | ✘ **fails** |
-| mean holding time | 0.97 years | ≈ 9 years |
-| equilibrium lots | 10.1 | ≈ 94 |
+| mean holding time | 0.97 years | 10.4 years |
+| equilibrium lots | 10.1 | 108 |
 
-**The option market prices this stock as one whose wheel inventory never clears.** Under the measure that sets the premiums the operator collects, holding times run to nine years, equilibrium inventory approaches a hundred lots, and expected capital is infinite. The third boundary tightens in step, since ν is the ceiling on g: the room a levered operator has to take cash out of the account falls from 5.5% a year to half a point.
+**The option market prices this stock as one whose wheel inventory never clears.** Under the measure that sets the premiums the operator collects, holding times average 10.4 years, equilibrium inventory passes a hundred lots, and expected capital is infinite. The third boundary tightens in step, since ν is the ceiling on g: the room a levered operator has to take cash out of the account falls from 5.5% a year to half a point.
 
 This is the sharpest statement in the article, and it is not a paradox. Risk-neutral pricing is what the market charges to bear risk; it deliberately assumes away the compensation for holding equities. Reading the wheel in that measure therefore shows the strategy stripped of its only real engine — and what remains does not clear. **The entire difference between a wheel that recycles in a year and one that never recycles is the equity risk premium μ − r = 5%.** The strategy is not an income machine that happens to hold stock. It is a leveraged bet that stocks go up, wearing the costume of an income machine, and its stability rests on the same assumption its returns do.
 

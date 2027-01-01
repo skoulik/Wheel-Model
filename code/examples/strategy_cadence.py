@@ -5,14 +5,14 @@
     python code/examples/strategy_cadence.py --n 13    # quarterly calls
 
 Backs eq:n in section 04.  Closed form -- the clocks are Config, the entry
-depth and the call-grid tax are analytic -- so there is nothing to declare.
+depth and the overshoot by hand are analytic -- so there is nothing to declare.
 
-n is a bookkeeping ratio, but it is not inert.  Section 07 finds the call-grid
-tax beta*sigma*sqrt(tau_c) as a multiple of the typical entry depth E[x0], and
-since the tax carries sqrt(tau_c) = sqrt(n)*sqrt(tau_p) while E[x0] does not
+n is a bookkeeping ratio, but it is not inert.  Section 07 estimates the overshoot
+as beta*sigma*sqrt(tau_c), a multiple of the typical entry depth E[x0], and
+since the overshoot carries sqrt(tau_c) = sqrt(n)*sqrt(tau_p) while E[x0] does not
 depend on n at all, that multiple scales as sqrt(n): 2.1 at the running n = 4,
 about 1.0 at n = 1, about 3.8 at n = 13.  Longer calls collect more premium but
-outrun the puts, and the tax they levy on holding time never washes out.  Run
+outrun the puts, and the time they add to a lot's wait never washes out.  Run
 this at a few values of n and watch the last line move.
 """
 
@@ -34,9 +34,9 @@ FIELDS = [
     ("cadence", "cadence T (years)", ".4f"),
     ("tau_c", "call period tau_c (years)", ".4f"),
     ("tau_c_wk", "  the same, in weeks", ".1f"),
-    ("tax", "call-grid tax beta*sigma*sqrt(tau_c)", ".4f"),
+    ("tax", "overshoot by hand, beta*sigma*sqrt(tau_c)", ".4f"),
     ("x0", "typical entry depth E[x0]", ".4f"),
-    ("ratio", "  the tax as a multiple of it (~sqrt(n))", ".2f"),
+    ("ratio", "  the overshoot as a multiple of it (~sqrt(n))", ".2f"),
 ]
 
 

@@ -167,9 +167,9 @@ CASES = [
         "T_sat": (56.7, 1.0),           # "one running 99% of it waits fifty-seven"
     }, note="just below A*: 99% throughput, 56 years to saturate"),
     Case("--gamma-s 0.25 --measure Q", {
-        "A_star": (93.65, 0.10),        # Q matched pair: "A*, equity required 93.65"
-        "EW": (9.01, 0.05),             # "E[W] 9.01 y"
-    }, note="the market's pricing drift: A* balloons to 93.65"),
+        "A_star": (107.9, 0.5),         # Q matched pair: "A*, equity required 108"
+        "EW": (10.38, 0.05),            # "E[W] 10.4 y"
+    }, note="the market's pricing drift: A* balloons to 108"),
 ]
 
 

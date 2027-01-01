@@ -1,4 +1,4 @@
-"""How long a lot stays: the call-grid tax, the survival curve, and E[W].
+"""How long a lot stays: the survival curve, the overshoot, and E[W].
 
     python code/examples/holding_time.py
     python code/examples/holding_time.py --measure Q
@@ -37,9 +37,9 @@ EQ = ["eq:siegmund", "eq:wald", "eq:wald-holding", "eq:survival",
 COLUMNS = [4 / 52, 8 / 52, 12 / 52, 24 / 52, 1.0, 2.0, 5.0, 10.0, 20.0]
 
 FIELDS = [
-    ("tax", "call-grid tax, beta*sigma*sqrt(tau_c)", ".4f"),
+    ("tax", "the overshoot by hand, beta*sigma*sqrt(tau_c)", ".4f"),
     ("x0", "typical entry depth E[x0]", ".4f"),
-    ("ratio", "  the tax as a multiple of it", ".2f"),
+    ("ratio", "  the overshoot by hand as a multiple of it", ".2f"),
     # BETA is the overshoot a barrier infinitely far away would charge; the
     # article's barrier is 0.28 of a step off, and Wald's identity says what it
     # is really paying.  Both are printed because the section quotes both.
@@ -322,8 +322,26 @@ CASES = [
         "call_leg_net": (-0.00395, 0.00005),
     }, note="Standard regime"),
     Case("--measure Q", {
-        "EW": (9.0, 1.0),               # "E[W] ~ 9 years" -- a round figure on
-    }, note="under the market's pricing drift"),   # purpose, see the section
+        "EW": (10.37, 0.05),            # "the mean is 10.4 years"
+        "EW_far": (9.58, 0.01),         # the two bounds hold here too, and were what
+        "EW_near": (10.97, 0.01),       # showed a cut-off sum of 9.0 to be wrong
+    }, note="under the market's pricing drift"),
+    Case("--mu 0.09", {
+        "EW": (1.18, 0.005),            # "if mu is 9% instead of 10%"
+        "median": (2, 0),               # "in all these examples it stays at two calls"
+    }, note="a point less of return"),
+    Case("--delta 0.035", {
+        "EW": (1.18, 0.005),            # "one more point of dividend yield does the same"
+        "median": (2, 0),
+    }, note="a point more of dividend yield"),
+    Case("--sigma 0.25", {
+        "EW": (1.51, 0.005),            # "at a sigma of 25% the mean is 1.51 years"
+        "median": (2, 0),
+    }, note="a more volatile stock"),
+    Case("--sigma 0.30", {
+        "EW": (2.62, 0.005),            # "and at 30% it is 2.62"
+        "median": (2, 0),
+    }, note="and a more volatile one still"),
     Case("--mu 0.13", {
         "EW": (0.64, 0.005),            # "at the twentieth century's mu ~ 13% the mean
         "median": (2, 0),               #  is 0.64 years"; the median does not move

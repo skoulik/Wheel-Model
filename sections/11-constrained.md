@@ -309,8 +309,8 @@ Under m = r − δ the tail exponent falls from θ = 2.75 to θ = 0.25. Everythi
 |---|---|---|
 | L_max at ε = 10% | 1.4807 | **1.00008** |
 | P(sold out) at L = 1.4807 | 10.0% | **81.1%** |
-| A\*, equity required | 6.81 | 93.65 |
-| E[W] | 0.97 y | 9.01 y |
+| A\*, equity required | 6.81 | 108 |
+| E[W] | 0.97 y | 10.4 y |
 
 **The leverage carrying a 10% eventual liquidation risk in the real world carries 81% under the pricing measure, and the measure permits no leverage at all** — L_max is 1.00008, which is a rounding error away from paying for everything in full. The market prices this stock as one whose levered wheel is sold out, beside its verdict that the same stock's inventory never clears. The two statements are the same statement, because they are the same θ — which is [eq:survive](#eq:survive)'s "read twice" arriving as a consistency check rather than as a remark.
 

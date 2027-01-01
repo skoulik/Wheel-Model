@@ -152,13 +152,17 @@ This is 10% too short, because a lot starts close to its strike.
 
 The constant of the first case, β, is also used for the barrier options that are checked only on fixed dates. [Broadie, Glasserman and Kou](#ref:broadie-glasserman-kou-1997) move the barrier away by 0.58 of a jostle, and then price the option as if it were checked all the time.
 
-The ratio of the overshoot to the entry depth is worth a second look, because it is the one quantity here that does not depend on how the clocks are set in absolute terms. Both the overshoot and the entry depth scale with volatility and with the square root of a period, so their ratio is governed by n = τ_c/τ_p — roughly √n. Selling calls on a slower clock than the puts is what makes the overshoot the larger of the two, and running both clocks faster or slower does not make it go away: as long as calls run longer than puts, the call dates cost more than the entry.
+## What the wait depends on
 
-At the twentieth century's μ ≈ 13% the mean is **0.64 years**.
+By [eq:wald-holding](#eq:wald-holding) the mean holding time is the climb divided by the drift. This shows what makes it longer or shorter.
 
-Under the market's pricing drift the same three terms give ν = 5% − 2.5% − 2% = **0.5%** — one substitution, r for μ — and the same computation gives **E[W] ≈ 9 years**, more than nine times the real-world figure from a drift eleven times smaller. Option prices therefore behave as if lots of this stock, once acquired, were effectively permanent. That is a statement about the drift replication forces, not a forecast that they will be: it is the same distinction [the entry section](#sec:entry) draws, met again on the other side of a holding time. Like everything in the next subsection, the 9 years is a one-σ figure: the moving volatility's holding times are measured at the real-world drift, the one a lot is actually held under. (Round figures are the right ones here: with a drift that small the mean is carried by the far tail, and the third significant digit is a property of the numerics rather than of the strategy.)
+- **The stock's return and its dividend** act through the drift, which is a small difference between larger numbers: ν = 10% − 2.5% − 2% = 5.5% a year. So a small change in any of them changes the wait a lot. If μ is 9% instead of 10%, the mean rises from 0.97 to 1.18 years, and one more point of dividend yield does the same. At 13%, about the return of the twentieth century, it is 0.64 years.
+- **The volatility** counts twice. It makes the moves larger, so lots start deeper and overshoot further, and it lowers the drift through σ²/2. At a σ of 25% the mean is 1.51 years, and at 30% it is 2.62.
+- **The lengths of the two options** set the climb. The entry depth grows with the square root of the put's length, and the overshoot roughly with the square root of the call's. With weekly puts and four-week calls, the overshoot is 2.4 times the entry depth.
 
-Two things are worth carrying out of this subsection. The 0.97 is not merely computed but bounded — 0.89 and 1.03, from opposite ends of a dial that never touches the grid — which is why the exact figure can be quoted without hedging about resolution. And what that figure is most sensitive to is ν: three terms of ordinary size differencing to something small, with the holding time inversely proportional to whatever is left. The pricing drift has just shown what a single substitution in that denominator does.
+The median hardly notices any of this: in all these examples it stays at two calls, or eight weeks. What changes is how long the slow lots take.
+
+With the drift that option prices imply, ν is only 0.5% a year, and the mean is 10.4 years. This is not a forecast. Option prices are computed with this drift whatever the stock is expected to return.
 
 <a id="para:holding-moving-volatility"></a>
 **When the volatility moves.** Under [the fitted process](#para:volatility-that-moves) a lot's holding time does not change — a mean of 0.97 years and a median of eight weeks, as at one σ — and the bracketed numbers above are its readings wherever they differ from one σ's. That is not because nothing moved. Wald's identity survives a volatility that moves, with one term added ([Asmussen](#ref:asmussen-2003)):
