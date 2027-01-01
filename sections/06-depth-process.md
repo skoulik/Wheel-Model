@@ -90,6 +90,8 @@ We now have both things that the depth decides. The next subsection looks at how
 
 ## What the parameters do
 
+All three of the stock's parameters change the drift, but each acts on the lots in its own way.
+
 - **A higher μ** raises the drift, so lots return sooner. It does not change the premium of a call, because option prices do not depend on μ.
 - **A higher δ** lowers the drift by the same amount, so lots wait longer, but the operator receives more dividends in the meantime. [The returns section](#sec:returns) works out whether one makes up for the other.
 - **A higher σ** works both ways. It raises the premiums. But it also lowers the drift, through σ²/2, and it makes the jostle larger, so lots start deeper and can fall further. In the running example the drift reaches zero at a σ of about 39%. Above that some lots never return, as [the stability section](#sec:stability) shows.
@@ -101,11 +103,11 @@ All this holds as long as σ is constant. The next part lets it move.
 ## A volatility that moves
 
 <a id="para:volatility-that-moves"></a>
-So far σ has been one number, the same on every day. The volatility of a real stock changes. It rises after the price falls and eases after it rises. Calm and turbulent spells can last for months, and a sudden drop in the price raises the volatility most of all ([Nelson](#ref:nelson-1991); [Chernov, Gallant, Ghysels and Tauchen](#ref:chernov-gallant-ghysels-tauchen-2003)).
+The volatility of a real stock changes. It rises after the price falls and eases after it rises. Calm and turbulent spells can last for months, and a sudden drop in the price raises the volatility most of all ([Nelson](#ref:nelson-1991); [Chernov, Gallant, Ghysels and Tauchen](#ref:chernov-gallant-ghysels-tauchen-2003)).
 
 This matters for the lots. At one σ, the depth alone decides the chance that a lot leaves at its next call and the premium that the call brings. When the volatility moves, both also depend on whether the stock is calm or turbulent now. And that is the same for all lots of the stock, so a calm or a turbulent spell affects all of them at once.
 
-From here on the article uses two models. The first is the simple one, with one σ. It explains how the wheel works, because its results can be written as formulas. The second is described below. It is fitted to the daily prices of real stocks, the Dividend Aristocrats, and it shows how much the results change when the volatility moves. In the sections that follow, a figure in square brackets is the second model's, given wherever it differs from the first. Where the difference is large enough to matter to an operator, a paragraph explains it.
+From here on the article uses more than one model. The first is the simple one, with one σ. It explains how the wheel works, because its results can be written as formulas. The second is described below. It is fitted to the daily prices of real stocks, the Dividend Aristocrats, and it shows how much the results change when the volatility moves. In the sections that follow, a figure in square brackets is the second model's, given wherever it differs from the first. Where the difference is large enough to matter to an operator, a paragraph explains it.
 
 **How the volatility moves.** The second model follows the stock one trading day at a time, five days a week. The volatility has a typical level, about 14% a year in the running example, and three things move it around that level:
 
@@ -134,19 +136,19 @@ For a new lot the chance of leaving at the next call is almost the same in all t
 
 **What it does to the prices.** The second model has a volatility smile, and nothing had to be added for it: a fair price counts the jumps and the turbulent spells. Take a typical stock with no results due. A weekly put with its strike at today's price has an implied volatility of 15%, and one with its strike 5% below has 19%. For four-week calls it is 16% at today's price, 15% at a strike 5% above, and 17% at a strike 15% above.
 
-**How the results are computed.** The second model has no formulas, so a computer program follows each lot from one call to the next. It keeps track of three things: the lot's depth, the volatility, and how many weeks are left until the next quarterly results. From the chances of each change it works out how long lots stay, how many are held and what they earn. [The volatility appendix](#sec:volatility) describes the program and how it was checked.
+**How the results are computed.** A computer program follows each lot from one call to the next. It keeps track of three things: the lot's depth, the volatility, and how many weeks are left until the next quarterly results. From the chances of each change it works out how long lots stay, how many are held and what they earn. [The volatility appendix](#sec:volatility) describes the program and how it was checked.
 
 <a id="para:gap-at-assignment"></a>
-**How deep a lot can start.** [The entry section](#para:no-room-for-jumps) warned that a real stock can fall a long way at once, and that the lot then starts much deeper than the simple model says. The second model shows how often this happens, because its week can bring a jump or bad quarterly results. Of all the lots assigned, this share starts more than 5% or 10% below the strike:
+**How deep a lot can start.** [The entry section](#para:no-room-for-jumps) warned that a real stock can fall a long way at once, and that the lot then starts much deeper than the simple model says. The second model shows how often this happens, because its week can bring a jump or bad quarterly results. Of all the lots assigned, this percentage starts more than 5% or 10% below the strike:
 
 | The price is below the strike by more than | Standard, first model | Standard, second model | Conservative, first model | Conservative, second model |
 |---|---|---|---|---|
 | 5% | 1.8% | 5.4% | 0.9% | 5.4% |
 | 10% | 0.001% | 0.6% | 0% | 0.6% |
 
-At the Standard setting three times as many lots start more than 5% below their strike. A start more than 10% below happens to one lot in a hundred thousand in the first model, and to one in 160 in the second. In the first model a strike further away makes deep starts rarer, but in the second it does not: the shares are the same at both settings. The average lot hardly changes. It starts 1.6% below its strike at both settings, against 1.5% at Standard and 1.3% at Conservative in the first model. So the second model matters most to an operator who plans for the worst case.
+At the Standard setting three times as many lots start more than 5% below their strike. A start more than 10% below happens to one lot in a hundred thousand in the first model, and to one in 160 in the second. In the first model a strike further away makes deep starts rarer, but in the second it does not: the percentages are the same at both settings. The average lot hardly changes. It starts 1.6% below its strike at both settings, against 1.5% at Standard and 1.3% at Conservative in the first model. So the second model matters most to an operator who plans for the worst case.
 
-In both models every move of the price is permanent. The next part looks at a price that partly comes back.
+The second model changes the size of the price's moves, but not how long they last. The next part looks at that.
 
 ## A price that partly comes back
 
@@ -188,10 +190,14 @@ The second term is 0.41% a year in the running example. It goes to an investor w
 
 **What this does to the lots.** A lot still leaves if its depth is zero or less on the day its call expires, but its chance now depends on the temporary parts too. Take a new lot of average depth. If both parts stand below zero by their typical distance, 0.76% and 2.7% of the price, it leaves at its next call with a chance of 51%. If both stand above zero by as much, the chance is 33%. The first model says 42%. The premium of the call is the same in all three cases, because options are priced with σ.
 
-**What it does to the puts.** The operator does not know where the temporary parts stand, and sells every put at the same distance below the price. Over the years one put in five is assigned, as before, but the chance is not the same every week. It is 25% when both parts stand above zero by their typical distance, because the price then tends to fall back, and 15% when both stand below. So the assignments are no longer quite independent of each other.
+**What it does to the puts.** The operator does not know where the temporary parts stand, and sells every put at the same distance below the price. Over the years one put in five is assigned, as before, but the chance is not the same every week. It is 25% when both parts stand above zero by their typical distance, because the price then tends to fall back, and 15% when both stand below. So the assignments are no longer quite independent of each other. On the day a lot is assigned, though, the temporary parts are more often below zero than above, because the week's fall has pushed them down.
 
 The second and the third model are each compared with the first and never combined, so that the effect of each can be seen by itself. In the next sections the third model has a paragraph of its own where the difference matters to an operator. The square brackets always belong to the second model.
 
 ## What this section produced
 
-A walk and two readings of it: a depth drifting at ν against a jostle of σ·√τ_c, an exit probability q(x) that collapses within a few points of the strike, and a premium c_c(x) that collapses with it — and the same walk on a volatility that moves, and on a price part of whose moves come back. What none of the three says is how long a lot waits — q answers one period at a time, and a lot lives through many of them. [The holding-time section](#sec:holding) puts that question to the walk as a whole.
+The section followed a lot from one call to the next. Its depth is a random walk. In four weeks chance moves it by about 5.5 log-points, and the drift takes off only 0.4. The depth decides two things at every call: the chance that the lot leaves, and the premium. For a new lot they are 42% and 1.6% of the share price, and at 10 log-points 4% and 0.09%. So a lot that has fallen deep is likely to stay, and while it stays it earns little more than its dividend.
+
+Two more models now stand beside the simple one. In the second the volatility moves and the price jumps, and at the Standard setting three times as many lots start more than 5% below their strike. In the third a part of each move comes back, which helps lots to return after a fall.
+
+None of this says how long a lot waits. The chance of leaving covers one call, and a lot can live through many of them. [The holding-time section](#sec:holding) works out the whole wait.
