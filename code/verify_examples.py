@@ -399,7 +399,7 @@ def _check_gaps():
 def _check_holding_fitted():
     """Section 07 under the fitted process, both regimes: the bracketed readings, and "When
     the volatility moves" (para:holding-moving-volatility) -- Wald's identity with the
-    state term read as its residual, and the volatility lots are assigned and leave in.
+    climb lost to the higher drag read as its residual, and the volatility lots are assigned and leave in.
     The one-sigma "one in N" readings first, which no module pins beyond the survival
     curve's two decimals.  Each regime skipped where its lattice is not cached."""
     from examples import holding_time as HT
@@ -477,9 +477,9 @@ def _check_holding_fitted():
         check(f"{tag}: the overshoot 3.45 points", 100 * f["over"], 3.45, 0.005)
         check("sec07: the hole 5.33 points at one sigma", 100 * o["hole"], 5.33, 0.005)
         check(f"{tag}: the hole 5.12 points", 100 * f["hole"], 5.12, 0.005)
-        check(f"{tag}: the state term adds 0.21 points", 100 * f["state"], 0.21, 0.005)
+        check(f"{tag}: the climb lost to the higher drag, 0.21 points", 100 * f["state"], 0.21, 0.005)
         check(f"{tag}: 5.33 points to climb", 100 * nu * f["EW"], 5.33, 0.005)
-        check("sec07: one sigma's Wald needs no state term",
+        check("sec07: at one sigma Wald's identity has no climb to lose",
               100 * (nu * o["EW"] - o["hole"]), 0.0, 0.01)
         check(f"{tag}: lots assigned at 19% volatility", f["assigned"]["assigned"], 0.19, 0.005)
         check(f"{tag}: against 16% over the long run", f["assigned"]["long run"], 0.16, 0.005)
@@ -495,9 +495,10 @@ def _check_holding_fitted():
         check(f"{tag}: E[W] 0.98", f["EW"], 0.98, 0.005)
         check(f"{tag}: six percent more", f["EW"] / o["EW"] - 1, 0.06, 0.005)
         check("sec07: Conservative entry 1.31% at one sigma", 100 * o["x0"], 1.31, 0.005)
-        check(f"{tag}: entry deepens by 0.30 points", 100 * (f["x0"] - o["x0"]), 0.30, 0.005)
-        check(f"{tag}: the overshoot gives back 0.26", 100 * (o["over"] - f["over"]), 0.26, 0.005)
-        check(f"{tag}: the state term adds 0.24", 100 * f["state"], 0.24, 0.005)
+        check(f"{tag}: entry 1.61%", 100 * f["x0"], 1.61, 0.005)
+        check("sec07: Conservative overshoot 3.82 points at one sigma", 100 * o["over"], 3.82, 0.005)
+        check(f"{tag}: the overshoot 3.56 points", 100 * f["over"], 3.56, 0.005)
+        check(f"{tag}: the climb lost, 0.24", 100 * f["state"], 0.24, 0.005)
         check(f"{tag}: 5.41 points to climb", 100 * nu * f["EW"], 5.41, 0.005)
         check("sec07: against 5.13 at one sigma", 100 * o["hole"], 5.135, 0.005)
         check(f"{tag}: lots assigned at 21% volatility", f["assigned"]["assigned"], 0.21, 0.005)
@@ -722,7 +723,7 @@ def _check_temporary_holding():
     """Section 07's "When part of a move comes back" (para:holding-temporary): the near
     walk's survival readings, and the mean and Wald's identity on stationary()'s pair --
     about forty minutes a regime, so read only where cached.  The temporary parts at exit
-    are the identity's residual, as the moving volatility's state term is."""
+    are the identity's residual, as the second model's lost climb is."""
     one = model.Config()
     std = model.replace(one, temp="fitted")
     n0, n1 = occupation(one, "P"), occupation(std, "P")

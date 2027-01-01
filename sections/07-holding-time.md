@@ -164,14 +164,20 @@ The median hardly notices any of this: in all these examples it stays at two cal
 
 With the drift that option prices imply, ν is only 0.5% a year, and the mean is 10.4 years. This is not a forecast. Option prices are computed with this drift whatever the stock is expected to return.
 
+## What the second model changes
+
 <a id="para:holding-moving-volatility"></a>
-**When the volatility moves.** Under [the fitted process](#para:volatility-that-moves) a lot's holding time does not change — a mean of 0.97 years and a median of eight weeks, as at one σ — and the bracketed numbers above are its readings wherever they differ from one σ's. That is not because nothing moved. Wald's identity survives a volatility that moves, with one term added ([Asmussen](#ref:asmussen-2003)):
+In the second model the mean holding time at the Standard setting is still 0.97 years, and the median is still eight weeks. But this is not because nothing changes. Three things do, and they cancel:
 
-E[x₀] + E[overshoot]  =  ν·E[W]  +  ψ(state at assignment)  −  E[ψ(state at exit)]
+- **Lots start deeper,** at 1.67 log-points instead of 1.55, because the price sometimes falls a long way at once.
+- **The overshoot is smaller,** 3.45 log-points instead of 3.79. For most of the time the volatility is below its average, and then the steps are smaller too.
+- **The price climbs more slowly at first.** The fall that assigns a lot also raises the volatility, to 19% on average on that day, against 16% over the long run. A higher volatility means a larger drag, σ²/2. Until the volatility has settled, this costs the price 0.21 log-points of climb.
 
-where ψ of a volatility state is how far the price's drift, starting from it, runs ahead of its long-run average ν before the volatility settles back — negative in a turbulent state, where the drag σ²/2 is larger. Three things move, and they cancel. A lot is assigned deeper, 1.67% against 1.55%, since a large fall now and then carries the price well past the strike in one step. The overshoot is smaller, 0.62 of a step against 0.68: most periods run calmer than σ, and a calm period carries a lot less far past its strike. And the state term adds what the drag costs: lots are assigned in turbulent spells — the volatility at assignment averages 19%, against 16% over the long run — and leave in calm ones, at 15%, since the rise that takes a lot out is also what calms the volatility. The hole comes to 1.67 + 3.45 = 5.12 points against 1.55 + 3.79 = 5.33, and the state term adds 0.21: 5.33 points to climb at the same drift, against 5.33.
+The formula for the wait gets one more term, for the climb that is lost ([Asmussen](#ref:asmussen-2003) gives Wald's identity for this case):
 
-Conservative lots are where the mean moves, from 0.93 years to 0.98. Their puts are struck further out, so at one σ they are assigned shallower than Standard's, 1.31% against 1.55%. Under the fitted process the further strike is reached even more often in turbulent spells — the volatility at assignment averages 21% — where a week's move is large enough to carry the price well past either strike, and the two regimes land almost equally deep ([the gap at assignment](#para:gap-at-assignment)). So a Conservative lot's entry deepens by 0.30 points, more than twice Standard's 0.13; the overshoot gives back 0.26 and the state term adds 0.24: 5.41 points to climb against 5.13, six percent more.
+E[W]  =  ( E[x₀] + E[overshoot] + E[lost climb] ) / ν  =  (1.67 + 3.45 + 0.21) / 5.5  =  **0.97 years**
+
+At the Conservative setting the three do not quite cancel, and the mean rises from 0.93 to 0.98 years. The main reason is the entry depth. In the first model Conservative lots start less deep than Standard ones, at 1.31 log-points. In the second they start almost as deep, at 1.61, as [the depth section](#para:gap-at-assignment) showed. The climb is then 1.61 + 3.56 + 0.24 = 5.41 log-points, against 1.31 + 3.82 = 5.13 in the first model.
 
 <a id="para:holding-temporary"></a>
 **When part of a move comes back.** Under [the temporary parts](#para:price-partly-comes-back) the median stays at eight weeks, and a lot's chance of leaving at its first call barely moves, 44% against 42%: the week's fall that assigns a lot is mostly permanent. What thins is the tail. The mean falls by about a fifth, from 0.97 years to 0.77, and one lot in thirty-two is still held at five years rather than one in twenty-five. Wald's identity says where the difference comes from, written for depth against the permanent price, y = x + u, with u = u_f + u_s the two temporary parts together: y takes independent steps at the permanent drift ν_P = m − σ_P²/2, so
