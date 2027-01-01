@@ -100,6 +100,20 @@ With four-week calls the mean is more than three times as long as it would be if
 
 Finance knows the same problem from **barrier options**, contracts that end when the price reaches a given level. Many of them check the price only on fixed dates. To price them as if it were checked all the time can give large errors, even when the dates are only a day apart ([Li and Linetsky](#ref:li-linetsky)).
 
+## Detour: Wald's identity
+
+> Roll a fair die until it shows a six, and add up all the rolls, the six included. How large is the sum on average? By [eq:wait](#eq:wait) it takes six rolls on average to get a six. One roll brings 3.5 on average. The answer is simply the product: 6 × 3.5 = 21.
+>
+> This is not obvious, because the rolls themselves decide when we stop. The last one is always a six, and none of the others is. But we can check it by counting. Before the six come five other rolls on average. Each of them shows a number from 1 to 5, which is 3 on average. So the sum is 5 × 3 + 6 = 21.
+>
+> **Wald's identity** says that this is always so. Let X be the size of one step, N the number of steps until we stop, and S_N the sum of these steps. Then
+>
+> E[S_N]  =  E[N] · E[X]    {#eq:wald}
+>
+> All steps must be independent and follow the same distribution, and there are two more conditions. First, the average number of steps must be finite. Second, the decision to stop may depend on the steps already taken, but not on the next ones. Suppose we stop just before the first six. For that we would have to know the next roll, and the identity fails: the sum is 5 × 3 = 15 on average, not 5 × 3.5 = 17.5. [Ross's *Introduction to Probability Models*](#ref:ross-probability-models) covers the identity in the chapter on renewal theory.
+
+## How far the price has to climb
+
 The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
 
 β · σ·√τ_c ,   β = −ζ(1/2)/√(2π) ≈ 0.5826    {#eq:siegmund}
@@ -117,12 +131,6 @@ b  =  E[x₀] / (σ·√τ_c)  =  **0.28** of one period's step
 below its own call strike. A single step is several times that whole distance, so a lot usually clears the strike on its first or second one, straight from where it started, and the overshoot is set by the size of one step rather than by the limit β describes. At such short range it is larger.
 
 β stays in the argument as a bound rather than as the answer: it fixes what the tax would be if this strategy operated where the textbook does, and the distance between that and what the tax actually is turns out to be the more interesting quantity. It earns its keep later, at [the closed form](#eq:holding-siegmund), where β and the opposite extreme bracket the exact answer from both sides — which is what makes that answer evidence rather than merely output. How much larger is settled by **Wald's identity**.
-
-> **Detour: Wald's identity.** Take a walk whose steps are independent and identically distributed, and stop it at a time chosen without knowledge of the future. The identity says the expected total distance travelled is the expected number of steps times the average size of one:
->
-> E[S_N]  =  E[N] · E[X]    {#eq:wald}
->
-> which looks as though it ought to be obvious and is not. N is random and depends on the very path being measured, so the number of steps and their sizes are not independent quantities. That the average step can be pulled out anyway is what earns the result a name. [Ross](#ref:ross-probability-models) covers it in the renewal chapter.
 
 Here the walk is a lot's depth and one step is one call period. Each step moves the depth by −ν·τ_c on average, and the walk stops at the first period-end where the depth stands at or below zero — by which point it has climbed the whole of x₀, plus however far past zero it landed. Both of the identity's conditions hold: the steps are independent, and the stopping time has a finite mean because ν > 0. Equating those two accounts of the same distance gives a lot's mean life as the hole it has to climb divided by the rate the drift fills it, with the overshoot entering as a depth like x₀ rather than as a count of steps:
 

@@ -514,6 +514,24 @@ def _check_holding_fitted():
                   abs(f["x0"] - s["x0"]) / s["x0"], 0.0, 0.05)
 
 
+def _check_wald_die():
+    """The die of section 07's detour on Wald's identity, rolled until a six: the sum with
+    the six counted, and the sum when the rule stops just before it, which the identity
+    does not cover.  Each sum has a standard deviation of 17, so 0.04 over 200,000 games."""
+    from random import Random
+    roll, games = Random(20270101).randint, 200_000
+    rolls = total = 0
+    for _ in range(games):
+        face = 0
+        while face != 6:
+            face = roll(1, 6)
+            rolls += 1
+            total += face
+    check("sec07: rolls until a six, 6 on average", rolls / games, 6.0, 0.06)
+    check("sec07: their sum, 6 x 3.5 = 21", total / games, 21.0, 0.2)
+    check("sec07: ...and 15 when the rule stops before the six", total / games - 6, 15.0, 0.2)
+
+
 def _check_inventory_fitted():
     """Section 08 beside the fitted process: the bracketed readings of the window
     figures, the approach, the departures and the census, and the one-sigma shares of
@@ -954,6 +972,8 @@ def main():
     # `examples/holding_trapped.py`, which reaches the same conclusion by a
     # closed form -- two independent routes to one answer.
     check("every lot eventually exits when nu > 0", occ_p["P[exit]"], 1.0, 0.002)
+    _check_wald_die()
+
     # Section 07 replaced a one-sided "9% below" with a bracket, and the claim
     # that makes it worth printing is that BOTH ends are published constants and
     # the exact answer lies between them.  A module case can pin the three
