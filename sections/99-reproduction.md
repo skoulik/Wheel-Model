@@ -158,6 +158,14 @@ Backs [eq:depth-def](#eq:depth-def), [eq:depth-walk](#eq:depth-walk), [eq:nu](#e
 
 ## How Long a Lot Stays
 
+### `holding_calls.py` {#repro:holding-calls}
+
+Backs figures quoted in the prose of [How Long a Lot Stays](#sec:holding), which carry no formula of their own.
+
+| command | the article's figures |
+|---|---|
+| `python code/examples/holding_calls.py` | any_mean = 0.28, any_median = 2.1, mean = 0.61  0.97  1.60, median_wk = 3  8  26, sim_mean = 0.61  0.97  1.61, times = 3.4 |
+
 ### `holding_record.py` {#repro:holding-record}
 
 Backs [eq:kaplan-meier](#eq:kaplan-meier).

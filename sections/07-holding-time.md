@@ -83,11 +83,22 @@ Here ended_i is the number of lots whose i-th call has expired, and left_i is ho
 
 Suppose the two-year-old account has bought 100 lots. In the first model, 96 of them have completed their first call, and 41 left at it. Of the others, 53 have completed a second call, and 13 left at that one. So S₁ ≈ 1 − 41/96 = 0.57 and S₂ ≈ 0.57 × (1 − 13/53) = 0.43. These are close to the true shares, 0.58 and 0.43, and the median comes out at eight weeks, as it should. The estimator assumes that the lots bought recently behave like the older ones. The mean needs more patience, because it depends on lots that stay for many years.
 
-## Exits happen on a grid, and the grid is expensive
+## Why the wait is so long
 
-Why is the wait so long? The main reason is that the exit is sampled on a schedule rather than watched. If the stock rallies through the strike midway through the four-week call and slips back before expiry, nothing happens: the call finishes out of the money, the lot stays, and the visit is wasted.
+A lot can leave only on the day a call expires. Suppose the price rises above the strike in the second week of a call and falls back before the end of the fourth. Then the call expires worthless, and the lot stays. The two terms of [eq:touch-by](#eq:touch-by) show how often this happens, with t set to the four weeks of the call. The first term is the chance that the price is above the strike on the day the call expires, and then the lot leaves. For new lots it is 42%. The second term is the chance that the price reached the strike during the call but is below it again on that day. It is 38%, and these lots stay. So the price reaches the strike of 80 of every 100 new lots during their first call, but only 42 of them leave.
 
-The price moves continuously, and is watched continuously, but it is only *acted on* when a call expires — so what is wanted is the first passage **as sampled on a schedule**, not the first moment the price touches the strike. Those are different quantities, and the second is not a good approximation to the first: the literature on discretely monitored barriers finds the gap closes only slowly as the observation dates are packed closer together, so that substituting the continuous answer can be badly wrong even at daily monitoring, let alone monthly ([Li and Linetsky](#ref:li-linetsky)). The rest of this section is about exactly how much that costs — it is the largest single correction in the article — and a reader who has met a knock-out note or an autocallable, which terminates on the first scheduled observation date that clears a fixed level, has already met the same object.
+The table shows how much time this costs in the first model. In its first row a lot leaves at the moment the price reaches the strike, so both terms count. The mean is then the average entry depth divided by the drift, as in [eq:first-touch](#eq:first-touch), and the median is the time at which the two terms, averaged over the entry depths, add up to one half. In the other rows only the first term counts, because a lot leaves only if the price is above the strike when a call expires. This is the exit probability, [eq:qx](#eq:qx), and it has to be applied again at every call. So these rows come from the survival curve, computed with [eq:survival-step](#eq:survival-step) for each length of the call.[^call-length]
+
+| A lot can leave | Mean holding time | Median holding time |
+|---|---|---|
+| at any moment | 0.28 years | 2 trading days |
+| every week | 0.61 years | 3 weeks |
+| every four weeks | 0.97 years | 8 weeks |
+| every quarter | 1.60 years | 26 weeks |
+
+With four-week calls the mean is more than three times as long as it would be if the lot could leave at any moment. The longer the call, the fewer the days on which a lot can leave, and the longer it stays.
+
+Finance knows the same problem from **barrier options**, contracts that end when the price reaches a given level. Many of them check the price only on fixed dates. To price them as if it were checked all the time can give large errors, even when the dates are only a day apart ([Li and Linetsky](#ref:li-linetsky)).
 
 The cost of this is not small, and it has a known size. Those wasted visits are also what produces the second effect: the crossing that barely happens is the one that slips back before anything acts on it, so the crossings that survive to an expiry are the decisive ones. A lot standing on the right side on the right day has usually gone well past its strike rather than just reached it, and the climb it actually has to make is longer than the climb to the strike, by
 
@@ -192,3 +203,5 @@ Turning "a mean holding time of 0.97 years" into "how much stock am I holding an
 [^survival]: [The holding-time script](#repro:holding-time) computes the curve on a grid of depths. A grid keeps lots slightly too long, because it cannot place the strike exactly, so the long-run figures are computed on two grids and extrapolated. [The verification section](#sec:verification) compares them with a simulation that uses no grid.
 
 [^kaplan-meier]: [The account-record script](#repro:holding-record) computes these figures for an account of any age. It simulates such an account as well, applies the estimator to what the operator would see, and compares the result with the true shares.
+
+[^call-length]: [The call-length script](#repro:holding-calls) computes the table, and checks the means by simulating lots one by one.
