@@ -455,8 +455,10 @@ def _check_holding_fitted():
               f["columns"][8] / o["columns"][8] - 1, 0.13, 0.01)
         check(f"{tag}: those held at two years 32% below the strike", f["depth_cols"][5], 0.32, 0.005)
         check(f"{tag}: ...at twenty years 82%", f["depth_cols"][8], 0.82, 0.005)
-        check(f"{tag}: a fresh lot's call 156bp", f["cc_age"][0], 156, 0.5)
-        check(f"{tag}: a year-old lot's, a three-hundredth of a bp", f["cc_age"][1], 0.0033, 0.0005)
+        # Measured by simulation on cloud, 2027-01-01, and read off the lattice here.
+        check(f"{tag}: the first call brings 1.61% on average", f["prem_age"][0], 0.0161, 0.0001)
+        check(f"{tag}: ...after a year 0.14%", f["prem_age"][1], 0.0014, 0.00005)
+        check(f"{tag}: ...after two 0.08%", f["prem_age"][2], 0.0008, 0.00005)
         check(f"{tag}: lots closing inside two years, mean 0.28 y", f["closed_mean"], 0.28, 0.005)
         check(f"{tag}: ...median eight weeks", float(f["closed_median"]), 2.0, 0)
         # The paragraph: Wald's identity, term by term, in points of depth.

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="362.688407pt" height="197.727922pt" viewBox="0 0 362.688407 197.727922" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="361.7225pt" height="197.727922pt" viewBox="0 0 361.7225 197.727922" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
@@ -16,8 +16,8 @@
  <g id="figure_1">
   <g id="patch_1">
    <path d="M 0 197.727922 
-L 362.688407 197.727922 
-L 362.688407 0 
+L 361.7225 197.727922 
+L 361.7225 0 
 L 0 0 
 z
 " style="fill: #ffffff"/>
@@ -245,10 +245,15 @@ L 171.464093 16.438594
    </g>
    <g id="line2d_27">
     <path d="M 87.709964 166.126594 
-L 87.709964 16.438594 
-" clip-path="url(#pda9862befb)" style="fill: none; stroke-dasharray: 3.2,2.4; stroke-dashoffset: 0; stroke: #898781; stroke-width: 0.8"/>
+L 87.709964 65.621794 
+" clip-path="url(#pda9862befb)" style="fill: none; stroke-dasharray: 3.6,2.7; stroke-dashoffset: 0; stroke: #898781; stroke-width: 0.9"/>
    </g>
    <g id="line2d_28">
+    <path d="M 42.805669 166.126594 
+L 42.805669 28.199794 
+" clip-path="url(#pda9862befb)" style="fill: none; stroke-dasharray: 3.6,2.7; stroke-dashoffset: 0; stroke: #898781; stroke-width: 0.9"/>
+   </g>
+   <g id="line2d_29">
     <path d="M 25.893241 42.658236 
 L 42.805669 73.47033 
 L 52.698805 90.028081 
@@ -289,32 +294,16 @@ L 23.3225 16.438594
 L 171.464093 166.126594 
 " style="fill: none; stroke: #c3c2b7; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="line2d_29">
-    <defs>
-     <path id="m606a5385e3" d="M 0 2.5 
-C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
-C 2.236584 1.29895 2.5 0.663008 2.5 0 
-C 2.5 -0.663008 2.236584 -1.29895 1.767767 -1.767767 
-C 1.29895 -2.236584 0.663008 -2.5 0 -2.5 
-C -0.663008 -2.5 -1.29895 -2.236584 -1.767767 -1.767767 
-C -2.236584 -1.29895 -2.5 -0.663008 -2.5 0 
-C -2.5 0.663008 -2.236584 1.29895 -1.767767 1.767767 
-C -1.29895 2.236584 -0.663008 2.5 0 2.5 
-z
-" style="stroke: #ffffff; stroke-width: 1.2"/>
-    </defs>
-    <g clip-path="url(#pda9862befb)">
-     <use xlink:href="#m606a5385e3" x="42.805669" y="73.47033" style="fill: #2a78d6; stroke: #ffffff; stroke-width: 1.2"/>
-    </g>
-   </g>
    <g id="text_15">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="49.805669" y="71.47033" transform="rotate(-0 49.805669 71.47033)">median: 8 weeks</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; fill: #0b0b0b" transform="translate(91.709964 72.501325)">mean holding time:</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; fill: #0b0b0b" transform="translate(91.709964 82.102887)">0.97 years</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #898781" x="91.709964" y="33.545794" transform="rotate(-0 91.709964 33.545794)">mean: 1.0 years</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; fill: #0b0b0b" transform="translate(46.805669 35.079325)">median holding time:</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; fill: #0b0b0b" transform="translate(46.805669 44.681512)">8 weeks</text>
    </g>
    <g id="text_17">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="23.3225" y="10.438594" transform="rotate(-0 23.3225 10.438594)">chance the lot is still held</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="23.3225" y="10.438594" transform="rotate(-0 23.3225 10.438594)">share of the lots still held</text>
    </g>
   </g>
   <g id="axes_2">
@@ -523,12 +512,25 @@ L 358.1225 166.126594
 " style="fill: none; stroke: #c3c2b7; stroke-width: 0.6; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="line2d_51">
+    <defs>
+     <path id="m606a5385e3" d="M 0 2.5 
+C 0.663008 2.5 1.29895 2.236584 1.767767 1.767767 
+C 2.236584 1.29895 2.5 0.663008 2.5 0 
+C 2.5 -0.663008 2.236584 -1.29895 1.767767 -1.767767 
+C 1.29895 -2.236584 0.663008 -2.5 0 -2.5 
+C -0.663008 -2.5 -1.29895 -2.236584 -1.767767 -1.767767 
+C -2.236584 -1.29895 -2.5 -0.663008 -2.5 0 
+C -2.5 0.663008 -2.236584 1.29895 -1.767767 1.767767 
+C -1.29895 2.236584 -0.663008 2.5 0 2.5 
+z
+" style="stroke: #ffffff; stroke-width: 1.2"/>
+    </defs>
     <g clip-path="url(#pe9ffe4d4cf)">
      <use xlink:href="#m606a5385e3" x="292.047495" y="120.234684" style="fill: #2a78d6; stroke: #ffffff; stroke-width: 1.2"/>
     </g>
    </g>
    <g id="text_29">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="284.047495" y="114.234684" transform="rotate(-0 284.047495 114.234684)">28% at 2 years</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="284.047495" y="114.234684" transform="rotate(-0 284.047495 114.234684)">28 at 2 years</text>
    </g>
    <g id="line2d_52">
     <g clip-path="url(#pe9ffe4d4cf)">
@@ -536,10 +538,10 @@ L 358.1225 166.126594
     </g>
    </g>
    <g id="text_30">
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="340.229364" y="42.381681" transform="rotate(-0 340.229364 42.381681)">72% at 20 years</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0b0b0b" x="340.229364" y="42.381681" transform="rotate(-0 340.229364 42.381681)">72 at 20 years</text>
    </g>
    <g id="text_31">
-    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="209.980907" y="10.438594" transform="rotate(-0 209.980907 10.438594)">mean depth of those still held, %</text>
+    <text style="font-size: 9px; font-family: 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0b0b0b" x="209.980907" y="10.438594" transform="rotate(-0 209.980907 10.438594)">their mean depth, log-points</text>
    </g>
   </g>
  </g>

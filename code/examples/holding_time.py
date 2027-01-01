@@ -58,7 +58,9 @@ FIELDS = [
     ("haz", "  chance a lot still held leaves at call 1 / 2 / 8", ".3f"),
     ("cut", "  share of all lots that leaves at call 1 / 2 / 8", ".3f"),
     ("depth_sold", "  mean depth when call 1 / 2 / 8 is sold", ".4f"),
-    ("cc_age", "  call premium at entry / 1 y / 2 y, in bp", ".4f"),
+    ("prem_age", "  mean call premium at entry / after 1 y / 2 y", ".2%"),
+    ("near_lots", "  after 1 y: share of the lots within 10 log-points", ".1%"),
+    ("near_prem", "    and the share of the premium they bring", ".1%"),
     ("closed_mean", "mean life of lots closing inside 2 y, in years", ".2f"),
     ("closed_median", "  their median, in call periods", "d"),
     ("over_measured", "overshoot measured off the absorbed mass, in steps", ".3f"),
@@ -152,6 +154,9 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
     full = resolve(ctx, need_stationary(cfg, measure))
     econ = model.economics(cfg, measure, full)
     surv = near["surv"]
+    near_strike = (None, None)          # by age only on the constant-sigma walk
+    if cfg.vol == "constant" and not model._temp_on(cfg, measure):
+        near_strike = model.near_strike_shares(cfg, measure, round(1 / cfg.tau_c))
     median = model.median_periods(near)
     tax = model.grid_tax(cfg, measure)
     # Off the extrapolated walk, not the near grid: the identity is only as
@@ -196,10 +201,12 @@ def compute(cfg=None, measure="P", horizon=None, ctx=None, **kw):
         "over_measured": near["E[overshoot]"] / step,
         "wald_gap": abs((econ["E[x0]"] + near["E[overshoot]"])
                         / (near["E[J]"] * econ["nu"] * cfg.tau_c) - 1),
-        # What the call is still paying at those depths: the premium a lot
-        # carries fresh, after a year, and after two.
-        "cc_age": [model.call_premium(cfg, near["depth"][j]) * 1e4
-                   for j in (0, 13, 26)],
+        # The premium averaged over the lots still held, not the premium at their
+        # average depth: the few lots near their strikes bring nearly all of it.
+        "prem_age": [near["prem"][j] / near["surv"][j]
+                     for j in (0, round(1 / cfg.tau_c), round(2 / cfg.tau_c))],
+        "near_lots": near_strike[0],
+        "near_prem": near_strike[1],
         "columns": [surv[round(y / cfg.tau_c)] for y in COLUMNS
                     if round(y / cfg.tau_c) < len(surv)],
         "labels": [_label(y) for y in COLUMNS
@@ -255,23 +262,23 @@ def _draw_survival(fig, ax, cfg=None, measure="P", ctx=None, **kw):
 
     left.plot(ages, surv, color=figures.SERIES[0], zorder=2)
     left.set_ylim(0.0, 0.7)
-    left.set_title("chance the lot is still held", color=figures.INK,
+    left.set_title("share of the lots still held", color=figures.INK,
                    fontsize=9, loc="left")
+    # The median and the mean are holding times, so both stand on the age axis, as
+    # stems of their own heights that leave room for the two labels.
+    stems = [(ew, 0.47, f"mean holding time:\n{ew:.2f} years")]
     if med is not None:
         t_med = med * cfg.tau_c
-        s_med = near["surv"][med]
-        left.plot([t_med], [s_med], "o", color=figures.SERIES[0], markersize=5,
-                  markeredgecolor=figures.GROUND, markeredgewidth=1.2, zorder=3)
-        left.annotate(f"median: {t_med * 52:.0f} weeks", (t_med, s_med),
-                      xytext=(7, 2), textcoords="offset points",
-                      color=figures.INK, fontsize=8)
-    figures.reference_line(left, x=ew)
-    left.annotate(f"mean: {ew:.1f} years", (ew, 0.62), xytext=(4, 0),
-                  textcoords="offset points", color=figures.MUTED, fontsize=8)
+        stems.append((t_med, 0.645, f"median holding time:\n{t_med * 52:.0f} weeks"))
+    for t, top, label in stems:
+        left.plot([t, t], [0.0, top], color=figures.MUTED, linewidth=0.9,
+                  linestyle=(0, (4, 3)), zorder=1)
+        left.annotate(label, (t, top), xytext=(4, 0), textcoords="offset points",
+                      color=figures.INK, fontsize=8, va="top")
 
     right.plot(ages, depth, color=figures.SERIES[0], zorder=2)
     right.set_ylim(0.0, max(depth) * 1.12)
-    right.set_title("mean depth of those still held, %", color=figures.INK,
+    right.set_title("their mean depth, log-points", color=figures.INK,
                     fontsize=9, loc="left")
     for years in (2.0, 20.0):
         j = round(years / cfg.tau_c)
@@ -280,7 +287,7 @@ def _draw_survival(fig, ax, cfg=None, measure="P", ctx=None, **kw):
             right.plot([j * cfg.tau_c], [v], "o", color=figures.SERIES[0],
                        markersize=5, markeredgecolor=figures.GROUND,
                        markeredgewidth=1.2, zorder=3)
-            right.annotate(f"{v:.0f}% at {years:.0f} years", (j * cfg.tau_c, v),
+            right.annotate(f"{v:.0f} at {years:.0f} years", (j * cfg.tau_c, v),
                            xytext=(-8, 6), textcoords="offset points",
                            color=figures.INK, fontsize=8, ha="right")
     fig.subplots_adjust(wspace=0.26)
@@ -311,8 +318,11 @@ CASES = [
         "cut": ([0.423, 0.144, 0.017], 0.0005),
         # "1.55 log-points deep ... 5 ... when the second is sold ... about 15 ... the eighth"
         "depth_sold": ([0.0155, 0.0498, 0.1455], 0.0005),
-        # "161 basis points ... about a fortieth of one ... below a millionth"
-        "cc_age": ([160.836, 0.0256, 0.0000], 0.002),
+        # "1.66% of the share price ... 0.16% ... 0.09%"
+        "prem_age": ([0.0166, 0.0016, 0.0009], 0.00005),
+        # "about a quarter of the lots ... bring 96% of the premium"
+        "near_lots": (0.23, 0.005),
+        "near_prem": (0.963, 0.002),
         # "the same 0.682 steps", measured -- against 0.682 inferred through Wald
         "over_measured": (0.682, 0.005),
         # "the mean holding time is 0.29 years against the true 0.97"

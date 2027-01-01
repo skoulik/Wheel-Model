@@ -1101,6 +1101,26 @@ def occupation(C, measure, h=None, x_max=None, j_max=None, eps=1e-9,
     }
 
 
+def near_strike_shares(C, measure, j, edge=0.10):
+    """Of the lots still held after j calls, the share less than `edge` deep, and the share
+    of the group's next call premium which those bring.  One sigma only: the lattice's walk
+    keeps no depths by age."""
+    if C.vol != "constant" or _temp_on(C, measure):
+        raise NotImplementedError("near_strike_shares is the constant-sigma walk's")
+    m, s = C.world(measure)
+
+    def at(h):
+        walk = DepthWalk(m - s**2 / 2, s, C.tau_c, h=h)
+        u = walk.entry_vector(entry_law(C, measure)[3])
+        for _ in range(j):
+            u = walk.step(u)
+        k = int(round(edge / h))
+        paid = [ui * call_premium(C, x) for ui, x in zip(u, walk.xs)]
+        return (float(sum(u[:k]) / sum(u)), float(sum(paid[:k]) / sum(paid)))
+
+    return near(at)
+
+
 # ----------------------------------------------------------------------
 # Economics: Little's law applied to inventory, income and capital
 # ----------------------------------------------------------------------
