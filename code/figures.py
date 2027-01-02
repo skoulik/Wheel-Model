@@ -21,14 +21,16 @@ article shares it:
     series needs none, since the caption names it.  One y-axis per plot.
 
 Deterministic output, so a regenerated figure diffs clean when nothing moved,
-on any machine: no creation date in the metadata, a fixed hash salt for the
-SVG's internal ids, LF line endings whatever the platform, and text left as
-text rather than outlined -- which is also what lets the assembly step typeset
-labels in the article's own font.
+on any machine: no creation date in the metadata, coordinates rounded to
+DECIMALS and the SVG's internal ids numbered in order (`steady`), LF line
+endings whatever the platform, and text left as text rather than outlined --
+which is also what lets the assembly step typeset labels in the article's own
+font.
 """
 
 import io
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIGURES_DIR = os.path.join(ROOT, "figures")
@@ -46,6 +48,8 @@ GROUND = "#ffffff"
 WIDTH_IN = 6.0           # a single text column
 HEIGHT_IN = 3.0
 LINE_PT = 1.5
+
+DECIMALS = 3             # of a coordinate in the file, in points; matplotlib writes six
 
 _RC = {
     "font.family": "sans-serif",
@@ -120,13 +124,41 @@ def reference_line(ax, *, x=None, y=None, label=None, where=None):
                     ha="left", va="bottom")
 
 
+_TAG = re.compile(r"<[^>]*>")
+_COORDINATE = re.compile(r"-?\d+\.\d{%d,}(?!\d)" % (DECIMALS + 1))
+_HASHED_ID = re.compile(r"\b[mp][0-9a-f]{10}\b")
+
+
+def steady(svg, name):
+    """`svg` with what differs between machines taken out of its tags.
+
+    Two machines can compute a coordinate a hair apart, and where it falls half-way
+    between two values of matplotlib's sixth decimal they print different ones.  The
+    same hair changes the ids of markers and clip paths, which matplotlib hashes from
+    unrounded coordinates.  So coordinates are rounded to DECIMALS, a thousandth of a
+    point, and those ids become the figure's name and a number, in order of appearance.
+    The text between the tags, the labels, is left alone.
+    """
+    ids = {}
+
+    def coordinate(m):
+        text = f"{float(m.group()):.{DECIMALS}f}".rstrip("0").rstrip(".")
+        return "0" if text == "-0" else text
+
+    def numbered(m):
+        return ids.setdefault(m.group(), f"{name}-{m.group()[0]}{len(ids) + 1}")
+
+    return _TAG.sub(lambda tag: _HASHED_ID.sub(numbered, _COORDINATE.sub(coordinate, tag.group())), svg)
+
+
 def save(fig, path):
     """Write `fig` as a deterministic SVG and close it.
 
     Drawn into memory and written as bytes with LF line endings.  Given a path,
     matplotlib writes the platform's newline -- CRLF on Windows, LF elsewhere --
     so the same drawing was a different file on each machine, and the drift
-    check failed every figure on whichever machine had not drawn it.
+    check failed every figure on whichever machine had not drawn it.  `steady`
+    takes out what else differs.
     """
     plt = pyplot()
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -134,5 +166,7 @@ def save(fig, path):
     fig.savefig(buf, format="svg", bbox_inches="tight", pad_inches=0.05,
                 metadata={"Date": None, "Creator": None})
     plt.close(fig)
+    name = os.path.splitext(os.path.basename(path))[0]
+    svg = steady(buf.getvalue().decode("utf-8").replace("\r\n", "\n"), name)
     with open(path, "wb") as fh:
-        fh.write(buf.getvalue().replace(b"\r\n", b"\n"))
+        fh.write(svg.encode("utf-8"))
