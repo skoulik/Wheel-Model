@@ -24,6 +24,9 @@ Statement row format (columns: Date, Amount, Payee, Description, Reference):
     "EMLC(...) Cash Dividend USD 0.1206 per Share - US Tax"   withholding (both signs:
                                                    negative = withheld, positive = refund)
     "NVO(...) Cash Dividend USD 0.58432 per Share - FEE"      ADR/handling fee
+    The same rows come in capitals when the export was made from IBKR's Flex
+    reports rather than from its Activity Statement ("ZTS(US98978V1035) CASH
+    DIVIDEND USD 0.53 PER SHARE - US TAX"), so they are read in either case.
   CORP rows — corporate actions, read only for the ticker map below
     "CMCSA(US20030N1019) Spinoff  1 for 25 (VSNT, VERSANT MEDIA GROUP INC-WI, ...)"
 
@@ -140,9 +143,10 @@ EXCLUDED_LIST = {
     "MPT", "MPW", "NIO", "NNDM", "NNOX", "PLUG", "QS", "RLX", "TLRY", "TPIC",
     "VIR",
 
-    "9988", "ATHM", "BEKE", "CLSK", "D", "DQ", "EH", "FOLD", "GDS", "JKS",
-    "JOYY", "KVUE", "KYNB", "MCRB", "MOMO", "NBIS", "RBLX", "RIVN", "RSI",
-    "SCLX", "SHLS", "TAL", "TME", "VSNT", "WBA", "XPEV", "ZYME",
+    "9988", "ATHM", "BEKE", "CLSK", "D", "DIDI", "DIDIY", "DQ", "EH", "FOLD",
+    "GDS", "JKS", "JOYY", "KVUE", "KYNB", "MCRB", "MOMO", "NBIS", "RBLX",
+    "RIVN", "RSI", "SCLX", "SHLS", "TAL", "TME", "VSNT", "WBA", "XPEV",
+    "ZYME",
 
     "AMLP", "EMLC", "EWM", "EWY", "KWEB", "LTPZ", "STRF", "TLT",
 
@@ -175,8 +179,8 @@ OPT_CLOSE = re.compile(
 STOCK = re.compile(
     r"^([+-])(\d+) (\S+)(?: \((assigned)\))? price: ([\d.]+)(?: comm: (-?[\d.]+))?$")
 DIV = re.compile(r"^(\S+?) ?\((\S+)\) (.*)$")  # optional space: "TRI (CA...)"
-DIV_PER_SHARE = re.compile(r"USD ([\d.]+) per Share")
-DIV_TAX = re.compile(r"- ([A-Z]{2}) Tax$")
+DIV_PER_SHARE = re.compile(r"USD ([\d.]+) per Share", re.I)
+DIV_TAX = re.compile(r"- ([A-Z]{2}) Tax$", re.I)
 # An adjusted option's symbol: a letters-only root with one digit appended.
 # The digit-only tickers in the statements (9988, an HK listing) are not this
 # shape, and would find no parent even if they were.
@@ -210,7 +214,7 @@ def _row_symbol(row):
     if ref == "CORP":
         m = DIV.match(desc)          # same "SYM(ISIN) ..." shape as a dividend
         return "CORP", m[1] if m else None
-    if ref == "" and "ividend" in desc:
+    if ref == "" and "dividend" in desc.lower():
         m = DIV.match(desc)
         return "DIVIDEND", m[1] if m else None
     return None, None
@@ -409,7 +413,7 @@ def parse(paths):
                                  float(m[5]), assigned))
             else:
                 print("UNPARSED STOCK ROW:", desc, file=sys.stderr)
-        elif ref == "" and "ividend" in desc:
+        elif ref == "" and "dividend" in desc.lower():
             m = DIV.match(desc)
             if not m:
                 print("UNPARSED DIVIDEND ROW:", desc, file=sys.stderr)
@@ -424,8 +428,16 @@ def parse(paths):
                 kind=("fee" if rest.endswith("FEE")
                       else "tax" if tax else "recv"),
                 country=tax[1] if tax else None,
-                pil="in Lieu" in rest or "IN LIEU" in rest,
+                pil="in lieu" in rest.lower(),
                 per_share=float(per_share[1]) if per_share else None))
+        elif ref == "":
+            # Interest, fees and transfers name no security and are not ours to
+            # read. A row that names one in the universe is cash on a lot, and
+            # one this parser cannot read has to say so: dropped in silence, it
+            # leaves every figure a little wrong and nothing to notice it by.
+            m = DIV.match(desc)
+            if m and not {m[1], VARIANT_PARENT.get(m[1], m[1])} & EXCLUDED_LIST:
+                print("UNPARSED SECURITY ROW:", desc, file=sys.stderr)
     live = [dict(sym=k[0], exp=_exp(k[1]), strike=k[2], right=k[3],
                  open=o["day"], qty=o["qty"], open_px=o["px"],
                  comm=o["comm_per"] * o["qty"])

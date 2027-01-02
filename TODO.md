@@ -846,12 +846,13 @@ are drafted rather than be discovered afterwards.
   rather than figures measured once outside the harness — and they were re-derived through the
   fixed harness (INF-6) and reproduce the table above exactly, so the numbers in this bullet are
   confirmed rather than merely inherited.
-- **The live book's width** (was #24, figures restated 2026-07-27, re-measured 2026-12-08). The
-  account sells puts across **109 names while holding inventory in 41**, so put margin is
-  **26.2% of Track B capital** against the single-name model's 1.6%. The share has drifted down
+- **The live book's width** (was #24, figures restated 2026-07-27, re-measured 2027-01-02). The
+  account sells puts across **114 names while holding inventory in 42**, so put margin is
+  **25.8% of Track B capital** against the single-name model's 1.6%. The share has drifted down
   from 31% because Track B capital rose on the inventory mark, not because the book narrowed —
   the inventory-name count held at 34 for three refreshes, reached 37 only with the fifth
-  tranche's assignments and 41 with the seventh's, while the put book kept widening. No script prints the two counts.
+  tranche's assignments, 41 with the seventh's and 42 with the eighth's, while the put book kept
+  widening. No script prints the two counts.
   Premium is generated across a far wider book
   than the inventory it creates. This is the structural difference that most damages
   comparability: **any direct comparison of Track A yields between model and live account is
@@ -1312,11 +1313,11 @@ implied-volatility level is restored and nothing else here is waiting on a measu
 **IV-1. Write §14, verification** (`{#sec:verification}`, was #21). The spine tested against
 live data, not only simulation.
 
-- **Entry law:** 59.7 assignments expected, 69 finished below the strike, 69 assigned, over 828
-  units — an aggregate error of **−13.5%**, inside P1's ±15% and near its edge. (Seventh tranche,
-  2026-12-08. Since that date T1 counts name × strike × expiry units and is priced at a drift
+- **Entry law:** 66.6 assignments expected, 72 finished below the strike, 72 assigned, over 871
+  units — an aggregate error of **−7.5%**, inside P1's ±15%; it was −13.5% at the seventh tranche,
+  near the edge. (Eighth tranche, 2027-01-02. Since 2026-12-08 T1 counts name × strike × expiry units and is priced at a drift
   that weighs every lot the same — the pre-registration's Appendix D. Every row restated on those
-  definitions is in the record's 2026-12-08 section and reads +4.4% to −13.5%; on contracts and
+  definitions is in the record's 2026-12-08 section and reads +4.4% to −13.5% over the first seven; on contracts and
   dollar weights the same rows read −7.7% to −26.1%.)
 
   **The aggregate moves on the window's drift far more than on new units**, and a difference of
@@ -1324,7 +1325,9 @@ live data, not only simulation.
   whole window, so a tranche that moves the drift re-prices the eight hundred units already
   counted. Matched unit by unit, the seventh tranche's own 27 units expected 1.75 assignments and
   got 4, all at one expiry in the first month both regime rules call a drawdown, while the
-  drift's rise (+37.1% → +41.9%) took the 801 already counted from 60.1 to 58.0. The earlier
+  drift's rise (+37.1% → +41.9%) took the 801 already counted from 60.1 to 58.0. The eighth's own
+  43 units expected 2.7 and got 3, again at one expiry, while the drift's fall (+41.9% → +33.2%)
+  took the 828 already counted from 59.7 to 63.9: nearly all of the narrowing is the drift. The earlier
   tranches were matched in contracts at dollar-weighted drifts and are not restated: the fourth's
   55 new contracts expected 2.3 and got none, the fifth's 31 expected 2.6 and got 9 in a drawdown
   month, the sixth's 69 expected 4.9 and got 1 in a rally. The record's notes on its third and
@@ -1333,34 +1336,37 @@ live data, not only simulation.
   drift sensitivity is one more reason to price T1 per name rather than at a pooled drift
   (III-1). **How the drift is weighted moves P1 as much as a tranche does**: lot weights rather
   than dollar weights took the seventh row from −21.6% to −13.5% in units.
-- **Depth census, read every day** (restated 2026-12-09 under IV-10): mean depth 0.158 live over
-  5,978 lot-days, against the model's **0.211 at the article's μ = 7% and 0.129 at the window's
-  realised drift**. Until then T3 read the model at the start of each call period (0.176 and
+- **Depth census, read every day** (restated 2026-12-09 under IV-10): mean depth 0.160 live over
+  6,436 lot-days, against the model's **0.207 at the article's μ = 10% and 0.146 at the window's
+  realised drift** (eighth tranche; the seventh's 0.158 stood against 0.211 at μ = 7%, which was the
+  article's value until 2026-12-11, 0.203 at 10%, and 0.129). Until then T3 read the model at the start of each call period (0.176 and
   0.097) against a live book read daily, and this bullet concluded that the model fits at μ = 7%
   far better. On one clock that reverses: on every row the live figure sits between the two,
-  nearer the realised drift's — deeper than it by 0.005 to 0.029, shallower than the article's
-  by 0.033 to 0.053. That deserves its own paragraph, since it is a statement about which
+  nearer the realised drift's — deeper than it by 0.005 to 0.029, shallower than μ = 7%'s
+  by 0.033 to 0.053 over the first seven rows. That deserves its own paragraph, since it is a statement about which
   parameter the census is sensitive to. Measured lot by lot, the model reads 0.141, 0.137, 0.125,
-  0.145, 0.128 and 0.129 at the realised drift as that drift runs +25.5%, +30.7%, +41.6%,
-  +29.4%, +37.1% and +41.9%, against a live figure that barely moves (0.146 → 0.158).
-- **Lot-days above strike, read every day** (IV-10): 21.2% live, against the model's 14.1% at
-  μ = 7% and 25.1% at the realised drift, and between the two on every row. The size of the
-  call grid's tax is therefore the model's, within the drift's bracket; a bracket eleven points
-  wide is not a sharp test.
-- **q(x):** 31.1% of call units expected exercised against 24.4% realised, over 250 units,
+  0.145, 0.128, 0.129 and 0.146 at the realised drift as that drift runs +25.5%, +30.7%, +41.6%,
+  +29.4%, +37.1%, +41.9% and +33.2%, against a live figure that barely moves (0.146 → 0.160).
+- **Lot-days above strike, read every day** (IV-10): 21.0% live, against the model's 14.5% at
+  μ = 10% and 22.0% at the realised drift, and between the two on every row. The size of the
+  call grid's tax is therefore the model's, within the drift's bracket; a bracket seven to eleven
+  points wide is not a sharp test.
+- **q(x):** 29.6% of call units expected exercised against 23.8% realised, over 260 units,
   monotone in depth.
-- **Survival:** the model exits lots faster than observed at every horizon, and the comparison
-  is Kaplan–Meier, so **this is not censoring** (was #9). Show the compounding of the
+- **Survival:** the model exits lots faster than observed for the first three months, and the
+  comparison is Kaplan–Meier, so **this is not censoring** (was #9). At the eighth tranche it is no
+  longer so at every horizon: the lower realised drift lifts the model's curve to the live one at
+  120 days (21.8% against 21.7%) and above it at 180 (13.9% against 11.7%). Show the compounding of the
   per-period gap.
 
   **Do not present this as a test of the walk** (added 2026-08-21, revised 2026-12-08). The gap
   is real — KM handles the censoring — and III-1's experiment found its cause. It is not pooling
   σ, which moves survival by a point. It is a drift the held lots earn and their names do not:
-  +49 points of reversion after entry. No constant drift reproduces the live curve's fast start
+  +44 points of reversion after entry (+49 at the seventh tranche). No constant drift reproduces the live curve's fast start
   and flat tail, so §14 reports the misfit as the operator's timing seen in the spine, beside the
   ledger's entry-timing rung, rather than as a failure of the model. Two related figures belong with this caveat and not in a bin-level claim: the mean is
-  separately **not measurable at all** on this window (57 exits, 12 open, and the KM curve is flat
-  at 11.3% from 180 d on because everything remaining is censored), so the model's 2.1-year mean
+  separately **not measurable at all** on this window (58 exits, 14 open, and the KM curve is flat
+  at 11.7% from 180 d on because everything remaining is censored), so the model's 2.1-year mean
   is neither confirmed nor refuted here; and the live median of **63 d** sits near the
   article's 8-week median while the model run at the account's own measured parameters gives a
   much shorter figure, which is two errors cancelling and must not be quoted as agreement.
@@ -1370,17 +1376,17 @@ live data, not only simulation.
   still held at 30 days against 47%. The temporary components shorten holding further, the mean
   from 0.97 to 0.77 years at the running example (2.10 to 1.52 at μ = 7%), so they explain the excess drift and move T5
   the wrong way. The candidates are the ones III-1 named:
-  - calls struck above the basis, 21% of the call cover on held weekdays (T3; uncovered lots are
-    ruled out, a call being open on 96.3% of held weekdays after the delivery day);
+  - calls struck above the basis, 20% of the call cover on held weekdays (T3; uncovered lots are
+    ruled out, a call being open on 96.4% of held weekdays after the delivery day);
   - the first call's lag after assignment, a median 3 days;
   - the survival comparison's clock, S(30 d) against the model's first 25-day period.
   T5 has to face this rather than report the misfit alone.
 
   **The "about 31 d" this bullet used to carry is withdrawn rather than restated** (2026-09-07).
-  It had no script behind it and the parameters it was computed at have since moved four times —
-  the seventh tranche left the pooled σ at 35.5% and the realised drift at +41.9%, both measured
-  lot by lot, and the model's mean holding time at those parameters is 0.25 y (90 d, E[J] 3.74),
-  having been 0.17 y (64 d, E[J] 3.18) at the sixth on dollar weights, which is the mean and not
+  It had no script behind it and the parameters it was computed at have since moved five times —
+  the eighth tranche left the pooled σ at 35.3% and the realised drift at +33.2%, both measured
+  lot by lot, and the model's mean holding time at those parameters is 0.31 y (115 d, E[J] 4.77),
+  having been 0.25 y (90 d, E[J] 3.74) at the seventh, which is the mean and not
   the median. Re-measure the model median at the account's parameters before
   quoting any figure here; do not copy the old digit.
 - **Above-strike lot-time — text carried over from §07** (moved here 2026-08-26). §07 had the
@@ -1395,7 +1401,8 @@ live data, not only simulation.
   > of positions waiting for a date on the calendar.
 
   **Measured 2026-12-09 (IV-10, `model_vs_live.py`'s T3): the attribution holds for five
-  sixths.** Of the 21.2% of lot-days above strike, 17.9 points had a call open and in the money
+  sixths** (the seventh tranche's figures; the eighth's 21.0% splits 17.9, 3.0 and 0.1). Of the
+  21.2% of lot-days above strike, 17.9 points had a call open and in the money
   at the close, waiting for its expiry: the grid. 3.2 had a call struck above the spot, 178 of
   those 191 lot-days SLB's, whose two lots and a legacy holding carried calls at 37 against
   bases of 34.0 and 34.5 from July to December 2025: the call-strike lever the outlook already
@@ -1415,14 +1422,14 @@ live data, not only simulation.
   four omissions: the call-away giveaway, exits measured at the exit price, and a window's open
   calls and the account's uncredited cash. §14 states the identity as exact, and says that the
   cost-basis ledger fails it, with a figure (below).
-- **Claim only the aggregates.** q(x)'s two deepest bins hold 47 and 30 units, and T1's
+- **Claim only the aggregates.** q(x)'s two deepest bins hold 48 and 32 units, and T1's
   buckets are no firmer, so no bucket-level claim should be reintroduced.
 
   **The top bucket's famous miss was the misdated price cache** (2026-11-05, see the record's
   restatement). It read 26.7% predicted against 7.8% realised at the open, and this bullet used to
   explain it as the operator selling into intraday weakness that partly reverts. On corrected dates
-  the sixth tranche's bucket read 26.1% against 23.1%, and in units at lot weights the seventh's
-  reads 26.1% against 14.5% over 55 units. Do not reuse the reversion story: whether
+  the sixth tranche's bucket read 26.1% against 23.1%, and in units at lot weights the eighth's
+  reads 26.4% against 13.1% over 61 units. Do not reuse the reversion story: whether
   any reversion remains is not established either way, and the close-priced comparand that
   supported it was measured on the same misdated cache.
 - **The calendar/session mismatch, found 2026-07-28 and deliberately not fixed.** Every τ in the
@@ -1430,9 +1437,10 @@ live data, not only simulation.
   written Monday at the open for Friday's close — five sessions — is priced with four days of
   diffusion. The units are wrong and the understatement is large: σ·√τ is short by a factor
   √((5/252)/(4/365)) = **1.35** at the median put. **And neither convention fits.** Measured
-  together at the window's drift, the seventh tranche's put units predict **81.7** assignments on
-  the inclusive session count and **59.7** on the calendar count, against the **69** that
-  occurred — a fifth over and a seventh under, as the sixth tranche's contracts did on corrected
+  together at the window's drift, the eighth tranche's put units predict **91.4** assignments on
+  the inclusive session count and **66.6** on the calendar count, against the **72** that
+  occurred — a quarter over and a thirteenth under. The seventh's read a fifth over and a seventh
+  under, as the sixth tranche's contracts did on corrected
   price dates (97.1 and 70.0 against 81). This bullet used to say the
   wrong convention was the one that fits; that was the misdated cache, which put the calendar
   reading within 6% (74.9). The 88.7 it quoted for the session count does not reproduce at
@@ -1441,7 +1449,7 @@ live data, not only simulation.
   operator's entries partly reverting, or session-annualised realised volatility overstating the
   volatility relevant to a five-session option — less the bucket evidence for the first, which
   the date fix withdrew (previous bullet). Resolve it before claiming T1 as a pass, and note that
-  T1's aggregate error is now near P1's ±15% edge on either clock. Nothing was changed in the
+  T1's aggregate error is outside P1's ±15% on the session clock and half of it on the calendar's. Nothing was changed in the
   code; the decision and its evidence are in `model_vs_live.py`'s T1 docstring. Note the article
   itself is unaffected: its τ_p = 1/52 is 4.85 sessions, so its own week is already a trading
   week.
@@ -1473,7 +1481,7 @@ live data, not only simulation.
   gives the model-side comparand, W(H) = E[I over [0,H]]/λ, and at the running example's parameters
   it reads **12.7 weeks at H = 1.25 y** against E[W] = 0.97 years, a factor of **four** (13.5
   weeks against 2.10 years, a factor of eight, at μ = 7%). (The live
-  window is now H = 1.57 y and lengthens with every tranche, so recompute W(H) at the window's own
+  window is now H = 1.66 y and lengthens with every tranche, so recompute W(H) at the window's own
   length rather than reusing the 1.25 y figure.) So the
   quantity to put beside a live mean holding time is W(H) at the live window's own length and the
   live parameters, computed the same way — not 0.97, and not the median either. This bites nothing
@@ -1487,12 +1495,12 @@ live data, not only simulation.
   the statements (positions against transactions), so a disagreement is a **data** fault, not a
   model result. That is Little's own advertised use: Lovejoy's report in the same paper is that
   "Little's Law provides a reality check" on hospital data that "do not add up". Cheap to add
-  beside the 5,978 lot-days already measured, and it belongs with the two internal checks above
+  beside the 6,436 lot-days already measured, and it belongs with the two internal checks above
   rather than in the model comparison, because it can only ever pass or reveal a bug.
 - **What a career-length record cannot test** — owed to §02 (I-4) and not yet written anywhere.
   The natural material is already in Part II: equilibrium is approached over ~90 years and the
   mean holding time is 2.1 years against an 8-week median, so the stationary results are
-  structurally untestable by any operator, and the 19-month window resolves 57 of 69 lots. State
+  structurally untestable by any operator, and the 20-month window resolves 58 of 72 lots. State
   which predictions the data *can* discriminate and which it provably cannot.
 
   **The method for this bullet is Broadie, Chernov & Johannes (2009) [P]** (harvest H7, folded in
@@ -1550,36 +1558,37 @@ live data, not only simulation.
 **IV-2. Write §15, the live account** (`{#sec:live}`, was #20). The ledger and its verdict.
 **Lead with the ledger gap, not the return.**
 
-- **The ledger:** Track A on cost basis **+35.98%/yr** against Track B **+32.22%**; same-names
-  buy-and-hold +41.58%; option-overlay excess **−9.36%/yr**; selection **+39.32%/yr**,
-  exposure-matched. (Seventh tranche, 2026-12-08; the path of all of them is in
+- **The ledger:** Track A on cost basis **+35.80%/yr** against Track B **+29.99%**; same-names
+  buy-and-hold +34.55%; option-overlay excess **−4.56%/yr**; selection **+33.95%/yr**,
+  exposure-matched. (Eighth tranche, 2027-01-02; the path of all of them is in
   `drafts/tranche-record.md`, with the earlier rows' corrected values
-  beside them, and is itself worth a sentence here — Track A has barely moved across six
-  refreshes (+38.11%, +38.36%, +36.96%, +37.36%, +36.69%, +35.98%) while Track B climbed twelve
+  beside them, and is itself worth a sentence here — Track A has barely moved across seven
+  rows (+38.11%, +38.36%, +36.96%, +37.36%, +36.69%, +35.98%, +35.80%) while Track B climbed twelve
   points, gave half of them back and took it all back again (+19.73%, +24.34%, +32.11%, +25.69%,
-  +31.09%, +32.22%), which is the ledger gap this section leads with, drawn from the account's own
+  +31.09%, +32.22%, +29.99%), which is the ledger gap this section leads with, drawn from the account's own
   history: the statement never sees the market, and the economic ledger sees nothing else. Track B
   is the one figure the date fix left alone, within 0.03 points on every row.)
 - **The benchmark ladder replaces the two-way selection split** (2026-09-07, `live_ledger.py`).
   The old report set "same dollars in the universe" against the wheel's own inventory and
   charged the whole gap to the operator. The universe is itself a *chosen* basket — it
-  regresses on NOBL at beta 0.986, R² 0.888, against 0.562 / 0.438 on SPY — so the ladder now
+  regresses on NOBL at beta 0.978, R² 0.888, against 0.574 / 0.468 on SPY — so the ladder now
   splits it four ways, exposure-matched on the same days and additive by construction:
 
   | rung | | annualised |
   |---|---|---|
-  | market | SPY | **+13.21%** |
-  | style | NOBL − SPY | **+7.65%** |
-  | universe tilt | universe − NOBL | **−5.76%** |
-  | entry timing | wheel − universe | **+39.32%** |
-  | | wheel's own inventory | +54.42% |
+  | market | SPY | **+12.22%** |
+  | style | NOBL − SPY | **+3.25%** |
+  | universe tilt | universe − NOBL | **−4.69%** |
+  | entry timing | wheel − universe | **+33.95%** |
+  | | wheel's own inventory | +44.72% |
 
-  **The story is better than the two-way version.** The operator's *basket* choice now adds 1.9
-  points a year against the S&P, where it cost 6.2 at the sixth tranche, 13.8 at the fourth and
-  20.1 at the fifth, as recorded. October and November — aristocrats up while the S&P fell, each
-  weighted by a month of high exposure — took the style rung from −3.06 to +7.65 in two tranches,
-  so its sign carries no verdict either way. Picking these particular aristocrats is still a drag
-  (−5.76). Every bit of the outperformance, and more, is still *when* they entered. That sharpens §15's
+  **The story is better than the two-way version.** The operator's *basket* choice costs 1.4
+  points a year against the S&P, where it added 1.9 at the seventh tranche and cost 6.2 at the
+  sixth, 13.8 at the fourth and 20.1 at the fifth, as recorded. October and November — aristocrats
+  up while the S&P fell, each weighted by a month of high exposure — took the style rung from −3.06
+  to +7.65 in two tranches, and December, when the aristocrats fell twice as far as the S&P, took it
+  back to +3.25, so its sign carries no verdict either way. Picking these particular aristocrats is
+  still a drag (−4.69). Every bit of the outperformance, and more, is still *when* they entered. That sharpens §15's
   verdict rather than softening it: the article says the option machinery is worth nothing and
   the edge is entry, and the ladder says the edge is entry **timing** specifically, not stock
   selection in the sense a reader would assume from "which names".
@@ -1592,19 +1601,19 @@ live data, not only simulation.
   asserts that the overlay shows no gain, with no number anywhere behind it. That is deliberate,
   the statistics belong here, but it means §15 must actually deliver them or the claim is
   unsupported. Required: the
-  point estimate, the 90% resampling interval **−21.1% to +0.7% clustered by name** (quote the
-  clustered one; −25.5% to +6.1% by lot is the looser alternative), P(excess < 0) = 93%, and the
-  sample it rests on (n = 110 names, 236 lots). `live_ledger.py --bootstrap` produces all of it.
+  point estimate, the 90% resampling interval **−15.6% to +5.1% clustered by name** (quote the
+  clustered one; −19.9% to +10.3% by lot is the looser alternative), P(excess < 0) = 75%, and the
+  sample it rests on (n = 115 names, 245 lots). `live_ledger.py --bootstrap` produces all of it.
 
-  **The interval has barely narrowed over seven tranches, and that is the point** (2026-12-08).
-  On corrected prices the six rows' intervals are thirty points wide, then twenty-seven,
-  twenty-six, twenty-four, twenty-three and twenty-two: nineteen months of a real book bought
-  eight points of precision. Say that with the numbers rather than asserting the record is short.
-  **And note what did move**: P(excess < 0) reads 79% → 79% → 84% → 79% → 86% → 93% on corrected
-  prices, and the upper end of the interval, +0.7%, is the nearest zero has come. The interval
-  still contains zero, which is the shape of the result — the sign is leaning and is not
-  established. **It contains zero by seven tenths of a point.** A tranche that moves it as far as
-  the seventh did would exclude it, and then §09's sentence changes to the second version below.
+  **The interval has barely narrowed over eight tranches, and that is the point** (2027-01-02).
+  On corrected prices the seven rows' intervals are thirty points wide, then twenty-seven,
+  twenty-six, twenty-four, twenty-three, twenty-two and twenty-one: twenty months of a real book
+  bought nine points of precision. Say that with the numbers rather than asserting the record is
+  short. **And note what did move**: P(excess < 0) reads 79% → 79% → 84% → 79% → 86% → 93% → 75% on
+  corrected prices. The interval's upper end came within seven tenths of a point of excluding zero
+  at the seventh tranche and stands at +5.1% at the eighth, after one month of falling prices. The
+  interval contains zero on every row, which is the shape of the result — the sign is leaning and is
+  not established.
   The misdated cache had the lean seven to ten points weaker and the excess 2.2 to 2.8 points less
   negative; quote only corrected figures.
 
@@ -1616,9 +1625,10 @@ live data, not only simulation.
   - **§04** no longer states the overlay's result (2026-12-22, Sergei: Part IV is the place). It
     says that the operator's judgment mattered more than the option machinery and that this section
     measures both, which holds in both cases.
-  - **§09, interval containing zero:** in the text since 2026-12-22. The overlay "shows no gain" and
-    "finished behind, by an amount that nineteen months cannot tell from zero". The old "earned
-    **nothing**" and "came to zero" overstated an estimate of −9.36%.
+  - **§09, interval containing zero:** in the text since 2026-12-22, and kept by the December
+    statement. The overlay "shows no gain" and "finished behind, by an amount that twenty months
+    cannot tell from zero". The old "earned **nothing**" and "came to zero" overstated an estimate
+    that was −9.36% in November.
   - **§09, interval wholly below zero:** "Its option overlay nevertheless **lost money**: measured
     against simply holding the same shares over the same days, the entire apparatus of puts,
     assignments, calls and call-aways finished behind, by more than chance would readily explain.
@@ -1639,19 +1649,19 @@ live data, not only simulation.
     follow.
   - **Check two facts before using a version that states them:** that the loss is on the calls (the
     put leg's kept share positive, the call leg's negative), and that the accumulated window is a
-    rally on both regime rules. Both held in November. An interval wholly above zero has no wording,
+    rally on both regime rules. Both held in November and in December. An interval wholly above zero has no wording,
     being some twenty points away.
 
   **Present the width as a property of the object, not of the sample** (harvest H7, folded in
-  2026-08-01). A twenty-two-point interval over nineteen months reads as an apology for a short
+  2026-08-01). A twenty-one-point interval over twenty months reads as an apology for a short
   record; Broadie–Chernov–Johannes make it the *expected* consequence of a known property of
   option returns, which eighteen years does not fix. IV-1 carries the citation and the fuller
   statement — use it here rather than restating it.
 - **The UNH lot is the worked example**, deliberately kept out of Part II so it lands here:
   assigned at 260, a four-week call written at the same 260 basis for 18.10 a share, called away at
   260 with the stock at 393.85 — collected 18.10 a share, surrendered 133.85, over seven times as
-  much. It is also, on its own, about half of the overlay's shortfall (−9.36% → −4.49% without
-  it; nearly all of it until the seventh tranche) **and** 21% of the selection gap. Do not write that it is
+  much. It is also, on its own, nearly all of the overlay's shortfall (−4.56% → −0.04% without
+  it; about half of it at the seventh tranche) **and** 22% of the selection gap. Do not write that it is
   the difference between a negative and a positive excess: every record row said so, and on
   corrected prices it never was (2026-11-05). The same position carries both verdicts, and that is the point rather than
   a caveat: a lot that runs far enough to dominate selection is a lot whose call gave the run
@@ -1662,11 +1672,11 @@ live data, not only simulation.
   on the fifth and became the second-largest position in both decompositions on the sixth, called
   away at 282.5 with the stock at 325.15 — the story a third time; MCD, called away three times
   on the seventh and now in the top five of both, a fourth.
-- **The by-leg decomposition**, which is where the restatement bites: the **put leg keeps 19.9%
-  of premium, the call leg −62.6%**, frictions (commissions and buy-backs) 1.7% of all premium.
+- **The by-leg decomposition**, which is where the restatement bites: the **put leg keeps 23.8%
+  of premium, the call leg −40.9%**, frictions (commissions and buy-backs) 1.7% of all premium.
   The old near-symmetry between the legs was cheap calls on falling names; on the universe the
-  strategy actually claims, the call leg finishes behind by **about three fifths** of its own
-  premium.
+  strategy actually claims, the call leg finishes behind by **about two fifths** of its own
+  premium (three fifths at the seventh tranche).
   Removing those names did not create the effect, it stopped hiding it. (Figures on the leg split
   restated 2026-10-01, which moved the mark on each open contract out of frictions and into its
   own leg, and on the price dates corrected 2026-11-05, which took eight or nine points off the
@@ -1702,6 +1712,16 @@ live data, not only simulation.
   surrendered upside at exercise, as predicted there. The call leg went from −53.1% to −62.6%
   and carried the whole move in the excess, from −7.40% to −9.36%, while the put leg held at a
   fifth kept. Show the sixth and seventh together: the cost seen before exercise, then booked.
+
+  **And the eighth is the other way an open-call mark can end** (2027-01-02). The traded universe
+  fell 3.01% and the S&P 500 2.12%, a second month both regime rules call a drawdown. Of the calls
+  open when it began only OWL's was exercised, at a strike the stock had barely passed, so C rose by
+  a quarter of a percent while the open-call mark fell from 15% of call premium to 4%. The call leg
+  recovered from −62.6% to −40.9% and carried four fifths of the move in the excess, from −9.36% to
+  −4.56%; the put leg, three lots assigned against a month of new premium, went from a fifth kept to
+  a quarter. The sixth tranche's note said the mark "vanishes only if prices fall back": here they
+  did. So the three rows show both endings of an open-call mark: booked as surrendered at exercise, or
+  gone before it, with the fall in the shares.
 - **Selection, reported not modelled** (was #22 and #14). The pre-registered rule
   (`drafts/2026-07-27-selection-rule-preregistration.md`) is fitted: rules 4 and 6 (fallen
   angels, oversold) confirmed at z ≈ −10 to −15 with a permutation check agreeing; rule 5 (avoid
@@ -1709,8 +1729,8 @@ live data, not only simulation.
   partial rescue was withdrawn on the restated choice set, and on the fourth tranche the last prop
   of that rescue, `slope_r2`, crossed from indistinguishable from zero (−0.101, z = −1.8) to
   **significantly the wrong sign** (−0.132, z = −2.4), and moved further on the fifth (−0.148,
-  z = −2.8), the sixth (−0.152, z = −2.9) and the seventh (−0.160, z = −3.2), where rule 6 also
-  firmed for the first time (`pctB` −0.485 → −0.530). The date fix does not move this fit. The operator
+  z = −2.8), the sixth (−0.152, z = −2.9), the seventh (−0.160, z = −3.2), where rule 6 also
+  firmed for the first time (`pctB` −0.485 → −0.530), and the eighth (−0.185, z = −3.7). The date fix does not move this fit. The operator
   prefers falls that are *less*
   linear, which is rules 4 and 6 saying the same thing a third way: a dislocation, not a trend.
   This is refitting, not re-specifying, and it is a pre-registered rule moving further against
@@ -1725,8 +1745,8 @@ live data, not only simulation.
   implied-minus-historical volatility and trading straddles produces large, robust cross-sectional
   returns. That is an **options** signal: it says the *contracts* on some names are mispriced.
   Rules 4 and 6 (fallen angels, oversold) are **stock-selection** signals — a claim about the
-  shares — and the account's own ledger agrees, since the overlay earned −9.36% while the
-  selection earned +39.32%. Cite it to make that distinction sharp, which is the opposite of using
+  shares — and the account's own ledger agrees, since the overlay earned −4.56% while the
+  selection earned +33.95%. Cite it to make that distinction sharp, which is the opposite of using
   it as support; the honest reading is that the published edge lives in the leg this account did
   *not* profit from.
 - **The cadence calibration** (was #7). τ_p = T is a good approximation because the dominant put
@@ -1739,8 +1759,8 @@ live data, not only simulation.
 
   **Both digits are now known stale and must not be copied** (2026-09-07). Every tranche since
   they were measured has landed without either rate being re-run, because neither has a script:
-  the window has gone 1.23 y → 1.57 y, the menu 96 → 110 names, put contracts 956 → 1,174 (828
-  units, the count since 2026-12-08) and assigned lots 55 → 69, so **neither rate describes the
+  the window has gone 1.23 y → 1.66 y, the menu 96 → 115 names, put units 704 → 871 and assigned
+  lots 55 → 72, so **neither rate describes the
   current corpus**. INF-2 (give them a
   script) is the blocker on this bullet and should be done before §15 drafts, not after — this is
   the one place in Part IV where a figure would otherwise be carried forward by hand across every
@@ -1759,13 +1779,14 @@ live data, not only simulation.
   column that is not monotone; quote it with that qualifier or not at all.
 
   **The level is restored, and it is less than half what this bullet used to carry** (IV-5 closed
-  2026-08-05). The put leg runs **+4.4 points** over subsequently realised volatility and the call
-  leg **+0.8** (sixth tranche, corrected prices), against +10.7 and +7.0 as previously measured —
+  2026-08-05). The put leg runs **+5.0 points** over subsequently realised volatility and the call
+  leg **+1.6** (eighth tranche), against +10.7 and +7.0 as previously measured —
   so about six of the old ten points was the calendar/session mismatch, as D2 estimated. The put
-  leg is stable across tranches (+4.9 → +4.8 → +4.8 → +4.6 → +4.4 on corrected prices), which is
+  leg is stable across tranches (+4.9 → +4.8 → +4.8 → +4.6 → +4.4 → +4.7 → +5.0 on corrected prices,
+  the last two counted in units), which is
   worth one sentence: this is the one live quantity in Part IV that has barely moved with the
-  market, through a drawdown month and a rally. The call leg is smaller and noisier (+1.7, +1.3,
-  +1.0, +1.8, +0.8), and the misdated cache read it about a point higher.
+  market, through drawdown months and a rally. The call leg is smaller and noisier (+1.7, +1.3,
+  +1.0, +1.8, +0.8, +0.9, +1.6), and the misdated cache read it about a point higher.
 
   **Do not write "roughly double the call leg's" in any form.** IV-5 found the leg-level ratio is
   not a well-defined quantity: the legs occupy disjoint moneyness ranges by construction, and the
@@ -1773,12 +1794,12 @@ live data, not only simulation.
   What §15 should report instead is what the cross-tab shows, which is a cleaner finding than the
   one it replaces: **the spread is a function of distance from the money first, and of leg
   second.** Near-money contracts on both legs sit within a point of realised volatility (puts
-  −5..−2% read +0.6% over 297 contracts, ATM calls −0.1% over 63), and the spread widens outward
-  on both — puts +5.2% at 5–10% below spot and +8.9% beyond, calls −0.3% / +0.6% / +5.9% (sixth
-  tranche, corrected prices). At matched distance puts run three to five points above calls. This
-  used to say "barely of leg"; it was never quite that, and the 5–10% calls cell holds 42
-  contracts whose median moved two points on two new ones in October (+2.6% at the fifth tranche,
-  corrected), so quote the shape and not a ratio. §09's "Across strikes" paragraph already says
+  −5..−2% read +0.6% over 301 units, ATM calls −0.8% over 69), and the spread widens outward
+  on both — puts +5.2% at 5–10% below spot and +9.4% beyond, calls +0.1% / +2.4% / +6.2% (eighth
+  tranche). At matched distance puts run about three points above calls. This
+  used to say "barely of leg"; it was never quite that, and the 5–10% calls cell holds 44
+  units, whose median has read +2.6%, +0.6% and +2.4% in three months,
+  so quote the shape and not a ratio. §09's "Across strikes" paragraph already says
   this in prose; §15 is where the numbers go.
 
   **And it is the direct evidence for §09's existing caveat** (the paragraph after the
@@ -1786,26 +1807,27 @@ live data, not only simulation.
   measured: that the spread easiest to measure is the one on far-out-of-the-money puts, "and that
   one is quoted precisely because those puts are not as far out of the money as they look". The
   panel now shows exactly that shape. Worth landing the connection explicitly.
-- **The regime caveat, which bounds everything above:** the universe returned +15.15%/yr over the
-  window and the held names +51.30%/yr, and **a covered-call overlay must lag in a strong
+- **The regime caveat, which bounds everything above:** the universe returned +10.77%/yr over the
+  window and the held names +44.72%/yr, and **a covered-call overlay must lag in a strong
   up-market**. That is mechanical, not evidence. Neither the overlay nor the selection result is
   an unconditional estimate.
 
   **Quote the S&P, not the universe return, and the caveat becomes checkable** (2026-09-07). The
-  window is **+23.02% on the S&P 500, +12.7%/yr**, against which a covered-call overlay must lag
+  window is **+20.41% on the S&P 500, +10.8%/yr**, against which a covered-call overlay must lag
   mechanically. That is a sentence a general reader can verify; "the traded universe returned
-  +15.15%/yr exposure-matched" is not, and it is also the *wrong* number for the job — see the
+  +10.77%/yr exposure-matched" is not, and it is also the *wrong* number for the job — see the
   pre-registration's Appendix C. The caveat is not a hedge the section adds at the end; it is the
-  single most important qualification on the headline, and a reader who sees +12.7%/yr cannot
-  mistake −9.36% for an unconditional verdict on covered calls.
+  single most important qualification on the headline, and a reader who sees +10.8%/yr cannot
+  mistake −4.56% for an unconditional verdict on covered calls.
 
   **Do not write "all four tranches are labelled rally" any more.** Both classifiers now run
   (`code/market_regime.py`), and on the market rule `USD2` is a **drawdown** — a −1.33% month the
   old rule called a +19.50%/yr rally. What survives, and is what §15 should actually say, is that
-  the **accumulated window is a rally on the market rule** (+14.9%/yr), so everything the account
+  the **accumulated window is a rally on the market rule** (+10.8%/yr), so everything the account
   has measured it measured in a rising market.
 
-  **"A rally on both rules" is true again, and fragile** (2026-11-05). `USD4` was flat for the S&P
+  **"A rally on both rules" is true, and fragile** (2026-11-05; still true at the eighth tranche,
+  +10.8%/yr on either rule, after two drawdown months running). `USD4` was flat for the S&P
   (+0.32%) and a drawdown for the traded universe, and took the book rule's accumulated window from
   rally to flat (+12.0%/yr → +4.0%/yr as recorded, +4.5% on corrected prices); `USD5` was a −1.11%
   month for the S&P and +8.40% for the universe, and took it back to rally (+15.5%/yr). Each swing
@@ -1814,7 +1836,7 @@ live data, not only simulation.
   says how little that label can bear at freeze. One-month moves on either rule are not the regime
   P7 and P8 wait for, and §15 must not imply they are.
 - Reference III-1's book-width caveat rather than restating it: Track A yields are not
-  comparable between a 106-name put book and a single-name model.
+  comparable between a 114-name put book and a single-name model.
 
 - **Where the operator sits on the dial — moved here from §05 on 2026-08-07, verbatim.**
   It was written as a §05 subsection and it derailed that section's spine: the flow reader
@@ -1837,15 +1859,15 @@ live data, not only simulation.
   income, and moves the strategy's advantage over simply owning the stock by less than a tenth
   of a percentage point." That stated §09's result where §05 had no machinery for it.
 
-  > Two regimes are two settings of one dial, and it is fair to ask which of them describes practice. The account behind this article answers that, though not at first glance. Over nineteen months, 828 of its puts — every contract at one name, strike and expiry counted once — can be priced against the market on the day they were written, and 69 of those were assigned — **8.3%**, apparently more cautious than either regime on offer.
+  > Two regimes are two settings of one dial, and it is fair to ask which of them describes practice. The account behind this article answers that, though not at first glance. Over twenty months, 871 of its puts — every contract at one name, strike and expiry counted once — can be priced against the market on the day they were written, and 72 of those were assigned — **8.3%**, apparently more cautious than either regime on offer.
   >
-  > That number is not comparable, for two reasons that push it the same way. The first is the drift: the window was a bull market, its held names running at roughly +40% a year against the +4.5% assumed here, and a stock that is climbing finishes below the same strike less often. The second is that **a week is not seven days of market**. The account's dominant put is written Monday at the open and expires Friday at the close — five trading sessions, the weekend contributing nothing but a date. That is also exactly what this article's weekly tenor is worth: 1/52 of a year is 4.85 of the 252 sessions a year contains. The two clocks agree; it is only raw calendar arithmetic, which reads that put as four days rather than five sessions, that makes them look different.
+  > That number is not comparable, for two reasons that push it the same way. The first is the drift: the window was a bull market, its held names running at roughly +33% a year against the +7.5% assumed here, and a stock that is climbing finishes below the same strike less often. The second is that **a week is not seven days of market**. The account's dominant put is written Monday at the open and expires Friday at the close — five trading sessions, the weekend contributing nothing but a date. That is also exactly what this article's weekly tenor is worth: 1/52 of a year is 4.85 of the 252 sessions a year contains. The two clocks agree; it is only raw calendar arithmetic, which reads that put as four days rather than five sessions, that makes them look different.
   >
-  > Correct for the drift, then, and put the operator's *own* strikes on the article's week — the same distance out of the money, on the same names, at their own volatilities. The assignment probability they were actually choosing comes to **11.0%**. That is the Conservative regime, to within a point.
+  > Correct for the drift, then, and put the operator's *own* strikes on the article's week — the same distance out of the money, on the same names, at their own volatilities. The assignment probability they were actually choosing comes to **10.6%**. That is the Conservative regime, to within a point.
   >
-  > A second reading confirms it without any of that machinery. The names this operator trades carry volatility near 30%, not the running example's 20%, and the median put was written **5.6% out of the money**. At 30% volatility over one week, a one-in-ten strike sits **5.2%** out. Same dial, different strike — which is [eq:kstar](#eq:kstar) doing precisely the job it exists for: the operator picks a frequency, and volatility decides how far away that puts the strike.
+  > A second reading confirms it without any of that machinery. The names this operator trades carry volatility near 30%, not the running example's 20%, and the median put was written **5.7% out of the money**. At 30% volatility over one week, a one-in-ten strike sits **5.2%** out. Same dial, different strike — which is [eq:kstar](#eq:kstar) doing precisely the job it exists for: the operator picks a frequency, and volatility decides how far away that puts the strike.
   >
-  > So the two regimes bracket practice from above, and Conservative is where a real book sits. Standard leads the worked examples anyway, and the reason is worth being explicit about rather than leaving as inertia. The market of the running example is a **stylized** one — 20% volatility, a 7% total return, a 5% risk-free rate — and p\* = 20% is the round, conventional number that belongs beside them; it is also the calibration practitioners quote to each other. Calibrating the dial alone, while the volatility and the drift stayed round numbers, would suggest more calibration than there is. Little rests on the choice in any case, and [the returns section](#sec:returns) prices exactly how little: halving the dial halves the inventory, the capital and the income, and moves the strategy's advantage over simply owning the stock by less than a tenth of a percentage point — nearly all of which turns out to be an accounting artifact rather than economics.
+  > So the two regimes bracket practice from above, and Conservative is where a real book sits. Standard leads the worked examples anyway, and the reason is worth being explicit about rather than leaving as inertia. The market of the running example is a **stylized** one — 20% volatility, a 10% total return, a 5% risk-free rate — and p\* = 20% is the round, conventional number that belongs beside them; it is also the calibration practitioners quote to each other. Calibrating the dial alone, while the volatility and the drift stayed round numbers, would suggest more calibration than there is. Little rests on the choice in any case, and [the returns section](#sec:returns) prices exactly how little: halving the dial halves the inventory, the capital and the income, and moves the strategy's advantage over simply owning the stock by less than a tenth of a percentage point — nearly all of which turns out to be an accounting artifact rather than economics.
   >
   > One thing the dial does *not* account for, and it belongs here so it is not mistaken for a failure of [eq:kstar](#eq:kstar). The model sells a put every week. The live operator skips weeks, writing far fewer puts on any given name than a weekly cadence would, so lots arrive several times more slowly than even the Conservative regime predicts. None of that gap is p\*'s to close: it is an entry filter the model does not contain, and [the live-account section](#sec:live) takes it up.
 
@@ -1887,9 +1909,10 @@ model has one asset and one σ, so it cannot say what happens when every name fa
 it has no notion of a lot's move being partly the market's. That is not a small omission for a
 strategy whose inventory accumulates in exactly the conditions that correlate names — Part III
 makes the point for portfolios, and the outlook should name it as a *model* gap rather than only
-a portfolio one. The live measurement that makes it concrete is in §15's ladder: **about two fifths** of the
-account's own equity result is the market (+21.32% of +51.30%; three fifths at the fifth tranche
-and half at the fourth, which is how far a month moves it), and the model has no name for it.
+a portfolio one. The live measurement that makes it concrete is in §15's ladder: **about a quarter** of the
+account's own equity result is the market (+12.22% of +44.72%, and the same at the seventh tranche;
+two fifths at the sixth, three fifths at the fifth and half at the fourth, which is how far a month
+moves it), and the model has no name for it.
 
 **One addition to that list, from II-19:** a **σ_IV(τ) term structure** is the minimal extension
 that would let the model speak to cadence at all. Cadence is currently the one dial the model
@@ -2130,9 +2153,10 @@ B was drafted — and the scoring appendix says so.
 
 **What P8 and P7's concavity are waiting for is a regime, not a tranche.** No quantity of monthly
 data in a rising market tests "the selection edge shrinks when dips stop recovering". The
-accumulated window is a rally on the market rule (+12.7%/yr). The book rule's two drawdowns each
-lasted one month: `USD4`, which the next month undid, and `USD6`, the first month both rules call
-a drawdown (−2.21% on the S&P 500). That is the limitation the record exists to outlast.
+accumulated window is a rally on the market rule (+10.8%/yr). `USD4` was a drawdown on the book
+rule for one month, which the next undid. `USD6` and `USD7` are drawdowns on both rules, −2.21% and
+−2.12% on the S&P 500: two months and 4.3% together, a mild fall still. That is the limitation the
+record exists to outlast.
 
 **A name that leaves the market needs a terminal return, chosen by how it leaves** (added
 2026-12-09). AES was taken private for $15.00 a share in cash:
@@ -2169,7 +2193,7 @@ source. From it:
 
 Every window to date ends before AES's last session, so the ledger, the spine, the regime, the
 selection fit and the IV panel reproduce the seventh row exactly; only the per-name run moves,
-through AES's window drift. The December ingest is the first window the payout reaches.
+through AES's window drift. The December ingest was the first window the payout reached.
 **At each ingest, look for names that left the market and add them to `EXITS` first,** from
 the deal's 8-K or the exchange's Form 25, never from the feed.
 
@@ -2197,7 +2221,7 @@ coincidence, not the prediction landing. Tranche 4 reads 56 d a third time, and 
 worth something: it held across a tranche that resolved seven lots, so it is no longer the same
 censored curve reappearing. Tranche 5 reads 57 d, with nine of its sixteen censored lots under
 four weeks old, and tranche 6 reads 63 d as they aged a month. Tranche 7 holds 63 d across eight
-exits.) Every Appendix A baseline also
+exits, and tranche 8 across one.) Every Appendix A baseline also
 restates on corrected price dates (2026-11-05): score against the record's corrected first row,
 not against the appendix.
 
@@ -2508,7 +2532,7 @@ the moves and flags none of them.
   market's most since 1988, and §06 now says so. For §13: a recovery that belongs to the market does not
   diversify.
 - **The size of entry timing.** §04 says only that the operator's judgment mattered more than the
-  option machinery, and leaves both to §15. IV-2's entry-timing rung reads +39.32%. Applied to
+  option machinery, and leaves both to §15. IV-2's entry-timing rung reads +33.95%. Applied to
   every name for seven years, the rules earn about 4 points. The two measures differ and cannot be
   subtracted, but the distance suggests that most of the rung is the window. Weigh it in §15's
   verdict and in the outlook's entry filter, which calls the operator's judgment a different kind of project:
