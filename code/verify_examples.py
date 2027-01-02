@@ -709,9 +709,10 @@ def _check_temporary_process():
         check(f"third model's appendix: measured variance ratio at {q} days", out["VR"][q], want, 0.0006)
     check("sec06: variance ratio 0.89 at a month", out["VR"][21], 0.89, 0.005)
     check("sec06: 0.83 at a quarter", out["VR"][63], 0.83, 0.005)
-    # This estimator reads 0.76; with its bias on a panel of random walks taken out
-    # it is 0.795 (measured 2026-12-23), so the text says "about 0.8".
-    check("sec06: about 0.8 at a year", out["VR"][252], 0.8, 0.05)
+    check("third model's appendix: fully corrected, 0.80 at a year", out["full VR"][252], 0.80, 0.005)
+    check("sec06: about 0.8 at a year", out["full VR"][252], 0.8, 0.05)
+    check("third model's appendix: ...its closest fit 12% at 5 days and 10% at 20",
+          float(out["full fast"] + out["full slow"] == (0.12, 5, 0.10, 20)), 1.0, 0)
     check("third model's appendix: the fit misses by 0.003 on average", out["rms"], 0.003, 0.0005)
     check("sec06: Config pins the fast part reversion.py fits",
           float(out["fast"] == C.temp_fast), 1.0, 0)

@@ -2339,9 +2339,8 @@ for weeks holding a release. Premium less payoff, as a share of the strike, the 
   about one time in six; and before 1988 portfolios' weekly returns continued.
 - **The model stays as it is** (Sergei, 2026-12-23): §06 says how the market has behaved, and §09 what giving
   its part the recent tendency would add, a lead of 1.6 points at thirty years for 0.8.
-- **Open:** `reversion.py` divides its ratios by 1 − q/n̄, which is too weak at long horizons. On random walks
-  with the same panel the 68's year reads 0.895, not 0.933, so §06's 0.76 at a year is nearer 0.80. The pinned
-  parameters fit the 212's corrected ratios well (rms 0.009), so the correction need not move them.
+- The pinned parameters fit the 212's fully corrected ratios well (rms 0.009), so the correction that
+  `reversion.py` now makes as well (`DONE.md`) does not move them.
 
 **Still open:** the outlook, which calls a premium for earnings risk "an edge left to be measured". For weekly and four-week
 puts it now has been. A rule built on the live figures is to be pre-registered before it is used.

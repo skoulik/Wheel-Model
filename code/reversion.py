@@ -29,6 +29,12 @@ a name; each ratio is divided by 1 - q/n. The fit is least squares on a grid: sh
 steps of 0.01, half-lives from a list of round numbers of sessions. The name-specific share
 is 1 - R^2 of each name on the equal-weight index of the others, averaged over names.
 
+**The full correction.** At long horizons q/n is too little: a year's ratio reads 0.89 on a
+random walk in this panel, where 1 - q/n has 0.93. `walk_ratios` is what the estimator
+expects of a random walk made of the data's own daily moves, and `measure` gives the ratios
+and the fit with that divided out as well. It is the second fit in the third model's appendix, there to
+say how certain the pinned parameters are; the pinned ones stay on 1 - q/n.
+
 **The market's own ratios** (`market_ratios`) are those of the S&P 500's daily total return since
 1988, crises in, by the same estimator. The model keeps the market's part permanent (section 06
 says why); `with_market` refits the two components to the whole return, the pinned ones on
@@ -93,22 +99,53 @@ def residuals(R, E):
     return np.where(E, 0.0, out)
 
 
-def variance_ratios(X, qs=QS):
-    """{q: VR(q)}: the overlapping estimator per name, averaged over names with at least
-    MIN_SESSIONS clean sessions, its small-sample bias divided out."""
-    vr, nobs = {q: [] for q in qs}, []
-    for row in X:
-        x = row[~np.isnan(row)]
-        if len(x) < MIN_SESSIONS:
-            continue
+def clean_rows(X):
+    """The clean sessions of each name that has at least MIN_SESSIONS of them."""
+    rows = [row[~np.isnan(row)] for row in X]
+    return [x for x in rows if len(x) >= MIN_SESSIONS]
+
+
+def raw_ratios(X, qs=QS):
+    """{q: VR(q)}: the overlapping estimator per name, averaged over names, uncorrected."""
+    vr = {q: [] for q in qs}
+    for x in clean_rows(X):
         x = x - x.mean()
         v1 = x.var()
         c = np.cumsum(np.concatenate([[0.0], x]))
-        nobs.append(len(x))
         for q in qs:
             vr[q].append((c[q:] - c[:-q]).var() / (q * v1))
-    n_bar = float(np.mean(nobs))
-    return {q: float(np.mean(vr[q])) / (1 - q / n_bar) for q in qs}
+    return {q: float(np.mean(vr[q])) for q in qs}
+
+
+def variance_ratios(X, qs=QS):
+    """`raw_ratios` with the small-sample bias divided out as 1 - q/n, n the mean sessions."""
+    n_bar = float(np.mean([len(x) for x in clean_rows(X)]))
+    return {q: v / (1 - q / n_bar) for q, v in raw_ratios(X, qs).items()}
+
+
+def walk_ratios(X, qs=QS):
+    """{q: what `raw_ratios` expects of a random walk made of X's own moves}.
+
+    The walk keeps the size of every daily move and gives each a random sign, so E[x_i x_j]
+    is zero for i != j and x_i^2 for i = j. With m = n - q + 1 overlapping windows, w_t the
+    sum over window t and c_i the number of windows that hold session i,
+
+        E[var(w)]  =  sum_i c_i x_i^2 / m  -  sum_i c_i^2 x_i^2 / m^2,
+
+    and the daily variance's is (1/n - 1/n^2) sum_i x_i^2. Their ratio is the estimator's
+    expectation but for the covariance of the two, which is under 0.0001 here. One sign
+    for the whole panel's session, which keeps the names' correlation, gives the same mean.
+    """
+    out = {q: [] for q in qs}
+    for x in clean_rows(X):
+        n, x2 = len(x), x * x
+        i = np.arange(n)
+        for q in qs:
+            m = n - q + 1
+            c = np.minimum(np.minimum(i + 1, n - i), min(q, m)).astype(float)
+            num = (c * x2).sum() / m - (c * c * x2).sum() / m ** 2
+            out[q].append(num / (q * x2.sum() * (1 / n - 1 / n ** 2)))
+    return {q: float(np.mean(out[q])) for q in qs}
 
 
 def model_vr(theta1, hl1, theta2, hl2, q):
@@ -163,10 +200,15 @@ def name_specific_share(R):
 def measure():
     """Everything model.Config pins, from the cached universe."""
     names, R, E = universe_matrix()
-    VR = variance_ratios(residuals(R, E))
+    X = residuals(R, E)
+    VR = variance_ratios(X)
     a, h1, b, h2, rms = fit(VR)
+    raw, walk = raw_ratios(X), walk_ratios(X)
+    full = {q: raw[q] / walk[q] for q in QS}
+    fa, fh1, fb, fh2, _ = fit(full)
     idio, n = name_specific_share(R)
     return {"names": len(names), "VR": VR, "fast": (a, h1), "slow": (b, h2), "rms": rms,
+            "walk": walk, "full VR": full, "full fast": (fa, fh1), "full slow": (fb, fh2),
             "idio": idio, "idio names": n}
 
 
@@ -203,6 +245,10 @@ def main():
     print(f"slow component: {b:.0%}, half-life {h2} sessions"
           f"   (pinned {C.temp_slow[0]:.0%}, {C.temp_slow[1]:g})")
     print(f"root-mean-square error {out['rms']:.4f}")
+    print("a random walk   " + "  ".join(f"{out['walk'][q]:5.3f}" for q in QS) + "   uncorrected")
+    print("  corrected     " + "  ".join(f"{out['full VR'][q]:5.3f}" for q in QS) + "   the bias divided out in full")
+    (a, h1), (b, h2) = out["full fast"], out["full slow"]
+    print(f"  closest fit: fast {a:.0%} with a half-life of {h1} sessions, slow {b:.0%} with one of {h2}")
     print(f"name-specific share of sigma^2, 1 - R^2 over {out['idio names']} names: "
           f"{out['idio']:.3f}   (pinned {C.temp_idio:.3f})")
     try:
