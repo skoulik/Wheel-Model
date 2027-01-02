@@ -715,17 +715,6 @@ Where the prose must change its argument and not only its figures:
   (`wheel_sim.DEBT_TAIL` 0.50), the old quarter having fallen inside the rule's third.
 - §15 (revised 2026-12-12): x\* sits 69% below the strike, 1.4% of the thirty-year book past it.
 
-**II-45. Kaplan and Meier's paper, to be found.** (Opened 2027-01-01, Sergei, who looks for the copy.)
-Kaplan, E. L. & Meier, P. (1958), *Nonparametric Estimation from Incomplete Observations*, JASA
-53(282):457–481, doi 10.1080/01621459.1958.10501452. §07 cites it at [eq:kaplan-meier](#eq:kaplan-meier)
-as the estimator's origin, and nobody here has read it. When the copy is in `literature/`:
-
-- read it, and raise its entry in §98 from [A];
-- check the title, the issue and the pages off the copy, and remove **[cite unverified]**;
-- check what §07 takes from it: the product of the shares that stayed, and the assumption that the
-  lots bought recently behave like the older ones, which the abstract, as quoted online, states as
-  independence of the lifetime and the time at which an observation is cut off.
-
 ## Part III — Many assets
 
 Neither file exists. This is Stage 3 of the restructure and the largest single block of

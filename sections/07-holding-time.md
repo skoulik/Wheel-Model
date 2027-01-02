@@ -79,7 +79,7 @@ The remedy is to count the lots that are still held too. Nobody knows yet how lo
 
 S_j  ≈  (1 − left₁/ended₁) · (1 − left₂/ended₂) · … · (1 − left_j/ended_j)    {#eq:kaplan-meier}
 
-Here ended_i is the number of lots whose i-th call has expired, and left_i is how many of them left at it. A lot that is still held counts at every call it has completed. This is the **Kaplan–Meier estimator**, after [the paper](#ref:kaplan-meier-1958) that introduced it.[^kaplan-meier]
+Here ended_i is the number of lots whose i-th call has expired, and left_i is how many of them left at it. A lot that is still held counts at every call it has completed. This is the **Kaplan–Meier estimator**, named after the authors of [the 1958 paper](#ref:kaplan-meier-1958) that worked out its properties. The formula itself had been proposed in 1912 and then largely forgotten.[^kaplan-meier]
 
 Suppose the two-year-old account has bought 100 lots. In the first model, 96 of them have completed their first call, and 41 left at it. Of the others, 53 have completed a second call, and 13 left at that one. So S₁ ≈ 1 − 41/96 = 0.57 and S₂ ≈ 0.57 × (1 − 13/53) = 0.43. These are close to the true shares, 0.58 and 0.43, and the median comes out at eight weeks, as it should. The estimator assumes that the lots bought recently behave like the older ones. The mean needs more patience, because it depends on lots that stay for many years.
 
