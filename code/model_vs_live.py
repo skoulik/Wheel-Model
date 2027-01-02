@@ -34,14 +34,14 @@ the depth process itself.
 Run:  python code/model_vs_live.py            (from the repo root)
 """
 
-import glob
-import sys
+import argparse
 from collections import defaultdict
 from datetime import timedelta
 from math import exp, log, sqrt
 
 import prices
-from analyze_statement import (STATEMENTS_GLOB, build_lots,
+import statements
+from analyze_statement import (build_lots,
                                excluded_symbols, parse, units)
 from live_ledger import realized_vol, wheel_universe
 from model import (N, Config, assign_prob, daily_census, expected_drop,
@@ -138,9 +138,9 @@ def test_entry_law(positions, px, universe, sigma_by_sym, drift,
     that is a decision, not an oversight: neither clock fits. Priced on the
     inclusive session count `iv_panel.session_tenor` uses, the puts overshoot
     the assignments that occurred by about a fifth; on the calendar count they
-    fall short by about a seventh (2026-11-05, on the corrected price dates --
-    the earlier reading that the calendar count fits was the misdated cache,
-    see drafts/tranche-record.md). Which to use, and why the truth sits between,
+    fall short by about a sixth (2027-01-02, on the trades' true days --
+    earlier readings rested on misdated prices, then on misdated trades, see
+    drafts/tranche-record.md). Which to use, and why the truth sits between,
     is TODO IV-1's business -- see the note there before changing anything
     here. See also [the entry section](#sec:entry).
     """
@@ -540,10 +540,11 @@ def test_survival(completed, open_lots, C, end):
 
 
 def main():
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB}")
-    positions, stock_tx, divs, live = parse(paths)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    statements.add_through(ap)
+    args = ap.parse_args()
+
+    positions, stock_tx, divs, live = parse(args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)

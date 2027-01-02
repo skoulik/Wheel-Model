@@ -62,14 +62,13 @@ Run:  python code/live_ledger.py              (from the repo root)
 """
 
 import argparse
-import glob
 import random
-import sys
 from collections import defaultdict
 from datetime import date, timedelta
 
 import prices
-from analyze_statement import (STATEMENTS_GLOB, build_lots,
+import statements
+from analyze_statement import (build_lots,
                                excluded_symbols, parse)
 from model import bs_call, bs_put
 
@@ -426,12 +425,10 @@ def main():
     ap.add_argument("--bootstrap", action="store_true",
                     help="resampling interval for the excess, and what "
                          "concentration the point estimate rests on")
+    statements.add_through(ap)
     args = ap.parse_args()
 
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB}")
-    positions, stock_tx, divs, live = parse(paths)
+    positions, stock_tx, divs, live = parse(args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)

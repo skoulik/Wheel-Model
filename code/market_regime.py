@@ -13,10 +13,9 @@ reason this module exists rather than a preference about benchmarks.
   * **The universe is selected.** It is the names the operator judged
     wheel-grade -- a quality-dividend basket -- so its return over a window
     mixes what the world did with what the operator chose. Over the corpus to
-    date the account's universe regresses on NOBL at beta 0.95, R^2 0.89,
-    against 0.57 / 0.47 on SPY: it is a dividend-aristocrat basket to two
-    decimal places, and a rotation into or out of that style reads on this
-    rule as a market move.
+    date the account's universe regresses on NOBL at beta 0.95, R^2 0.86,
+    against 0.49 / 0.29 on SPY: it is a dividend-aristocrat basket, and a
+    rotation into or out of that style reads on this rule as a market move.
   * **Exposure-matching puts the book inside its own classifier.** Weighting
     days by the wheel's inventory market value answers "what did these names
     do on the days we were long", which is the right question for attribution
@@ -50,12 +49,10 @@ is the one that carries meaning.
 """
 
 import argparse
-import glob
-import sys
-from datetime import date
 
 import prices
-from analyze_statement import STATEMENTS_GLOB, build_lots, excluded_symbols, parse
+import statements
+from analyze_statement import build_lots, excluded_symbols, parse
 from live_ledger import universe_benchmark, wheel_universe
 
 # Appendix B's thresholds, in annualised simple return. Not a free parameter:
@@ -74,42 +71,6 @@ def classify(annualised):
     if annualised < DRAWDOWN:
         return "drawdown"
     return "flat"
-
-
-def statement_windows(paths):
-    """[(name, start, end)] -- one contiguous window per statement tranche.
-
-    A tranche's window runs from the *previous* tranche's last statement date
-    to its own, so the windows tile the corpus with no gaps and no overlaps and
-    every day of market history is counted exactly once. The first tranche runs
-    from the first statement date; files that overlap at the seam (USD/USD1)
-    collapse into one window, which is what makes this the tranche list rather
-    than the file list.
-
-    Derived from the files rather than typed in: the windows in
-    `drafts/tranche-record.md` were hand-entered, and a window that is retyped
-    each refresh is a window that can drift.
-    """
-    import csv
-    spans = []
-    for path in sorted(paths):
-        with open(path, newline="") as f:
-            rows = [r for r in csv.reader(f)][1:]
-        days = [r[0] for r in rows if len(r) > 4 and r[0][:2] == "20"]
-        if days:
-            spans.append((path, date.fromisoformat(min(days)),
-                          date.fromisoformat(max(days))))
-    windows, cursor = [], None
-    for path, lo, hi in spans:
-        name = path.replace("\\", "/").rsplit("/", 1)[-1]
-        # A file adding no new dates is a seam re-export, not a tranche of its
-        # own; fold its name onto the row already covering that range.
-        if cursor is not None and hi <= cursor:
-            windows[-1] = (windows[-1][0] + "+" + name,) + windows[-1][1:]
-            continue
-        windows.append((name, cursor if cursor is not None else lo, hi))
-        cursor = hi
-    return windows
 
 
 def window_return(ser, a, b):
@@ -206,24 +167,22 @@ def main():
                     help="also print the indices exposure-matched to the "
                          "book, which is an attribution figure and not a "
                          "regime one -- see the module docstring")
+    statements.add_through(ap)
     args = ap.parse_args()
 
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB}")
-    positions, stock_tx, _divs, _live = parse(paths)
+    positions, stock_tx, _divs, _live = parse(args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)
     px = prices.load_all(universe)
     idx = prices.load_indices()
 
-    windows = statement_windows(paths)
+    windows = statements.windows(statements.read(args.through).last)
     corpus = (windows[0][1], windows[-1][2])
     rows = windows + [("ALL to date", corpus[0], corpus[1])]
 
     refs = (CLASSIFIER,) + DIAGNOSTICS
-    print(f"\nwindows derived from {len(paths)} statement files; "
+    print(f"\nwindows from statements.TRANCHES, {len(windows)} of them; "
           f"corpus {corpus[0]} .. {corpus[1]}")
     print(f"thresholds: rally > {RALLY:+.0%}/yr, drawdown < {DRAWDOWN:+.0%}/yr, "
           f"annualised simple\n")

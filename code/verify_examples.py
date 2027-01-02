@@ -848,6 +848,86 @@ def _check_temporary_boundaries():
         check(f"sec10: ...against {theory_q:.2%}", var - (hi.mu - hi.delta), theory_q, 0.00005)
 
 
+def _check_statements():
+    """The live account's reader on made-up rows, needing no account.
+
+    The day of a trade is what this guards. Until 2027-01-02 it was inferred
+    from a date alone, one session early for the first half hour of a session
+    from April to October, and every live figure priced on an entry carried it:
+    nothing failed, and the entry law read 66.6 assignments for 59.7.
+    """
+    import contextlib
+    import io
+    from datetime import date, datetime
+    from types import SimpleNamespace as NS
+    from zoneinfo import ZoneInfoNotFoundError
+    try:
+        import statements
+        from analyze_statement import parse
+    except ZoneInfoNotFoundError:
+        print("  SKIP  no time zone data here (pip install tzdata)")
+        return
+
+    def trade(stamp, symbol, qty, px, codes, reported):
+        return NS(currency="USD", symbol=symbol, when=datetime(*stamp),
+                  asset_class=NS(value="OPTION" if " " in symbol else "STOCK"),
+                  quantity=qty, price=px, commission=-1.0,
+                  codes=frozenset(codes.split(";")), report_date=reported)
+
+    def cash(day, reported, kind, text, amount):
+        return NS(currency="USD", date=day, report_date=reported,
+                  kind=NS(value=kind), description=text, amount=amount)
+
+    # Sydney is 14 hours ahead of New York in July and 16 in January.
+    account = NS(last=date(2026, 1, 31), corporate_actions=[], trades=[
+        # before the record starts: must not be read
+        trade((2025, 4, 30, 1, 0), "ABT 02MAY25 90 P", -1, 1.0, "O", date(2025, 4, 29)),
+        # Monday 9:40 in New York, still Monday in Sydney
+        trade((2025, 7, 14, 23, 40), "ABT 18JUL25 94 P", -2, 0.5, "O", date(2025, 7, 14)),
+        # a Friday expiry, stamped on Saturday and reported on Monday
+        trade((2025, 7, 19, 6, 20), "ABT 18JUL25 94 P", 2, 0.0, "A;C", date(2025, 7, 21)),
+        trade((2025, 7, 19, 6, 20), "ABT", 200, 94.0, "A;O", date(2025, 7, 21)),
+        # Monday 9:40 in New York, Tuesday in Sydney
+        trade((2026, 1, 13, 1, 40), "ABT 16JAN26 95 C", -2, 0.7, "O", date(2026, 1, 12)),
+    ], cash_txns=[
+        cash(date(2025, 8, 16), date(2025, 8, 15), "Dividends",
+             "ABT(US1) Cash Dividend USD 0.59 per Share (Ordinary Dividend)", 118.0),
+        cash(date(2025, 8, 16), date(2025, 8, 15), "Withholding Tax",
+             "ABT(US1) CASH DIVIDEND USD 0.59 PER SHARE - US TAX", -17.7),
+        cash(date(2025, 8, 20), date(2025, 8, 19), "Interest", "USD DEBIT INT FOR JUL-2025", -3.0),
+        cash(date(2025, 9, 2), date(2025, 9, 1), "Fees", "ABT(US1) ADR Fee USD 0.02 per Share", -4.0),
+    ])
+
+    def run(through=None):
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            return parse(through), err.getvalue()
+
+    real, statements._account = statements._account, lambda: account
+    try:
+        (positions, shares, divs, live), err = run()
+        early, _ = run(date(2025, 7, 20))
+    finally:
+        statements._account = real
+    p = positions[0]
+    check("one position and one lot, nothing from before the record starts",
+          (len(positions), len(shares), len(live)) == (1, 1, 1), True, 0)
+    check("a sale in a summer session's first half hour is on its own Monday",
+          p["open"] == date(2025, 7, 14), True, 0)
+    check("an assignment is on its expiry, whenever it was reported",
+          p["close"] == p["exp"] == shares[0][0] == date(2025, 7, 18), True, 0)
+    check("a winter sale stamped on Tuesday is on Monday",
+          live[0]["open"] == date(2026, 1, 12), True, 0)
+    check("dividend rows are read in either letter case, on New York's day",
+          [(d["kind"], d["country"], d["per_share"], d["day"]) for d in divs]
+          == [("recv", None, 0.59, date(2025, 8, 15)), ("tax", "US", 0.59, date(2025, 8, 15))],
+          True, 0)
+    check("a security row the reader cannot use is reported, and only that",
+          err.count("UNREAD SECURITY ROW") == 1 and "ADR Fee" in err, True, 0)
+    check("--through leaves out what was reported later",
+          (len(early[0]), len(early[1]), len(early[3])) == (0, 0, 1), True, 0)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--full", action="store_true",
@@ -1282,6 +1362,9 @@ def main():
     check("no text file holds a carriage return", not _crlf, True, 0)
     for _msg in _crlf:
         print(f"      {_msg}")
+
+    print("--- Structural: the day of a live trade ---")
+    _check_statements()
 
     # ------------------------------------------------------------------
     # Section 09 sets its betas beside the ones published for BXM, and

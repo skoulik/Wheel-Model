@@ -53,13 +53,13 @@ than dropped silently.
 Run:  python code/iv_panel.py            (from the repo root)
 """
 
-import glob
-import sys
+import argparse
 from collections import defaultdict
 from math import log, sqrt
 
 import prices
-from analyze_statement import (STATEMENTS_GLOB, build_lots,
+import statements
+from analyze_statement import (build_lots,
                                excluded_symbols, parse, units)
 from live_ledger import RF, wheel_universe
 from model import bs_call, bs_put
@@ -120,7 +120,7 @@ def session_tenor(ser, a, exp):
     it gets reports the account's premium as *less* rich than it was.
 
     `extrapolated` flags the one case the price history cannot answer: a
-    contract still open at the last statement date can expire after the last
+    contract still open at the record's last day can expire after the last
     cached session, and its tail is estimated at 252/365 sessions per calendar
     day. Counted and reported by the caller rather than silently absorbed.
     """
@@ -469,10 +469,11 @@ def report_leverage(rows):
 
 
 def main():
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB}")
-    positions, stock_tx, divs, live = parse(paths)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    statements.add_through(ap)
+    args = ap.parse_args()
+
+    positions, stock_tx, divs, live = parse(args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)

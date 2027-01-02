@@ -1,58 +1,14 @@
-"""Wheel-strategy statistics from Interactive Brokers cash-flow statements.
+"""Wheel-strategy statistics from the live account's record.
 
-Reads every CSV under statements/ (private, gitignored — see .gitignore) and
-prints the aggregates cited in drafts/2026-07-10-statement-vs-model-observations.md:
-option outcome rates by tenor bucket, premium levels, inventory lot lifecycles,
-aging open inventory, and assignment-date clustering.
+Takes the account's trades and dividends from `statements.py`, which reads them
+out of IBKR-to-Xero's store, drops the names outside the universe, matches every
+close to its open, and prints the aggregates cited in
+drafts/2026-07-10-statement-vs-model-observations.md: option outcome rates by
+tenor bucket, premium levels, inventory lot lifecycles, aging open inventory,
+and assignment-date clustering. `parse()` is what every other live script
+starts from.
 
-Run:  python code/analyze_statement.py     (from the repo root)
-
-Statement row format (columns: Date, Amount, Payee, Description, Reference):
-  OPTION rows
-    "-1 ABT 24APR26 94 P price: 0.2 comm: -1.05"   sell to open
-    "+1 ABT 24APR26 94 P (expired)"                expired worthless
-    "+1 ABT 24APR26 94 P (assigned)"               exercised (assignment/call-away)
-    "+1 ABT 20FEB26 105 P price: 0.06 comm: -0.77" bought back early
-  STOCK rows
-    "+100 ABT (assigned) price: 94"                shares delivered by put assignment
-    "-100 ACN (assigned) price: 240 comm: -0.02"   shares called away
-    "-5 CHPT price: 6.02 comm: -0.3"               plain sale (legacy cleanup)
-  DIVIDEND rows (Reference column empty)
-    "TGT(US87612E1064) Cash Dividend USD 1.12 per Share (Ordinary Dividend)"
-    "TLT(US4642874329) Payment in Lieu of Dividend (Ordinary Dividend)"   lent-out shares
-    "SLB(...) Cash Dividend USD 0.285 per Share (Ordinary Div - NRA Withholding Exempt)"
-    "EMLC(...) Cash Dividend USD 0.1206 per Share - US Tax"   withholding (both signs:
-                                                   negative = withheld, positive = refund)
-    "NVO(...) Cash Dividend USD 0.58432 per Share - FEE"      ADR/handling fee
-    The same rows come in capitals when the export was made from IBKR's Flex
-    reports rather than from its Activity Statement ("ZTS(US98978V1035) CASH
-    DIVIDEND USD 0.53 PER SHARE - US TAX"), so they are read in either case.
-  CORP rows — corporate actions, read only for the ticker map below
-    "CMCSA(US20030N1019) Spinoff  1 for 25 (VSNT, VERSANT MEDIA GROUP INC-WI, ...)"
-
-Two properties of the exports themselves, both of which cost a real figure
-before they were found (TODO IV-6 and IV-7), and both handled in `_read_rows`:
-
-  * The rows are NOT in date order, and open/close matching cannot assume they
-    are. IBKR emitted one renamed close thirty-five rows ABOVE the open it
-    belonged to, so the close was discarded as unmatched and the open stood
-    forever. Rows are stably sorted by posting date before anything is matched.
-  * Successive exports OVERLAP at the seam — USD.csv ends 2026-05-02 and
-    USD1.csv starts 2026-05-01 — so nine rows are exported twice. A row
-    repeated in a LATER file is one event seen twice and is dropped; a row
-    repeated INSIDE one file is two genuine fills (there is such a pair) and is
-    kept. Deduplicating the corpus as a whole would destroy the second kind.
-
-Dates: the statement's Date column is the CASH POSTING date, not the trade
-date. Trades post one business day later (options and equities both settle
-T+1), and expiry/assignment processing posts one calendar day after expiry —
-which is why 526 of 530 expiry rows land exactly one day after the contract's
-expiry date, why 55 assignment stock rows are dated Saturday, and why opens
-cluster on Tuesday for an operator who sells on Monday. Every date is shifted
-back to its event date at parse time (`_trade_day` / `_expiry_day`), so a put
-sold Monday and expiring Friday reads as the 4-calendar-day option it is, not
-a 3-day one. Residual error: a holiday between trade and posting shifts the
-inferred trade date one extra day back.
+Run:  python code/analyze_statement.py [--through DATE]     (from the repo root)
 
 Caveats baked into the analysis:
   * Universe: defined by exclusion. Every out-of-universe name is listed
@@ -76,20 +32,19 @@ Caveats baked into the analysis:
     anything is keyed on the symbol — see `_variant_map`. A contract renamed
     mid-life otherwise loses both of its legs at once.
 
-Stdlib only (Python 3.8+).
+Stdlib only, but for IBKR-to-Xero, which `statements.py` reads through.
 """
 
-import csv
-import glob
+import argparse
 import re
 import sys
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date
 
+import statements
 # Model formulas: model.py is the single source (same directory).
 from model import Config, assign_prob, bs_call, expected_drop, strike
 
-STATEMENTS_GLOB = "statements/*.csv"
 # Symbols outside the universe the article claims to trade. Every name is
 # listed explicitly -- there is no price rule or other heuristic -- and the
 # list is enforced in parse(): a row naming one of these is dropped as it is
@@ -171,16 +126,6 @@ SYMBOLS_SEEN = {}
 # universe_report().
 VARIANT_PARENT = {}
 
-OPT_OPEN = re.compile(
-    r"^-(\d+) (\S+) (\d{2}[A-Z]{3}\d{2}) ([\d.]+) ([PC]) price: ([\d.]+)(?: comm: (-?[\d.]+))?$")
-OPT_CLOSE = re.compile(
-    r"^\+(\d+) (\S+) (\d{2}[A-Z]{3}\d{2}) ([\d.]+) ([PC]) "
-    r"(?:\((expired|assigned)\)|price: ([\d.]+)(?: comm: (-?[\d.]+))?)$")
-STOCK = re.compile(
-    r"^([+-])(\d+) (\S+)(?: \((assigned)\))? price: ([\d.]+)(?: comm: (-?[\d.]+))?$")
-DIV = re.compile(r"^(\S+?) ?\((\S+)\) (.*)$")  # optional space: "TRI (CA...)"
-DIV_PER_SHARE = re.compile(r"USD ([\d.]+) per Share", re.I)
-DIV_TAX = re.compile(r"- ([A-Z]{2}) Tax$", re.I)
 # An adjusted option's symbol: a letters-only root with one digit appended.
 # The digit-only tickers in the statements (9988, an HK listing) are not this
 # shape, and would find no parent even if they were.
@@ -200,68 +145,6 @@ def _excluded(sym, parent=None):
         return False
     EXCLUDED_SEEN[sym] += 1
     return True
-
-
-def _row_symbol(row):
-    """(kind, symbol) named by a raw row; symbol None if the row parses no name."""
-    desc, ref = row[3].strip(), row[4]
-    if ref == "OPTION":
-        m = OPT_OPEN.match(desc) or OPT_CLOSE.match(desc)
-        return "OPTION", m[2] if m else None
-    if ref == "STOCK":
-        m = STOCK.match(desc)
-        return "STOCK", m[3] if m else None
-    if ref == "CORP":
-        m = DIV.match(desc)          # same "SYM(ISIN) ..." shape as a dividend
-        return "CORP", m[1] if m else None
-    if ref == "" and "dividend" in desc.lower():
-        m = DIV.match(desc)
-        return "DIVIDEND", m[1] if m else None
-    return None, None
-
-
-def _read_rows(paths):
-    """Every data row from every file, in event order and without re-exports.
-
-    Returns (rows, n_duplicates). Two properties of the exports are handled
-    here rather than left for the matching to trip over — see the module
-    docstring for what each one cost.
-
-    ORDER. Rows are stably sorted by posting date, so an open always precedes
-    the close it belongs to. The files are not ordered, and the case that
-    matters is not hypothetical: the close of the renamed CMCSA contract sits
-    thirty-five rows above its own open. The sort is stable, so file order
-    survives within a day and the read order of everything already contiguous
-    is untouched — no in-universe contract has an open and a close posted on
-    the same day, so nothing can be re-paired by this.
-
-    OVERLAP. Successive exports repeat the days at the seam. A row already
-    carried by an EARLIER file is dropped, at most as many times as that file
-    carried it; repeats INSIDE one file are genuine repeat fills and are kept.
-    Headers are skipped per file, so the whole-corpus dedupe that would eat
-    the second file's header — and the data row behind it — cannot happen.
-    """
-    seen = Counter()
-    rows = []
-    n_dup = 0
-    for path in paths:
-        with open(path, newline="") as f:
-            reader = csv.reader(f)
-            next(reader)  # header, one per file
-            body = [r for r in reader if len(r) >= 5]
-        budget = Counter(seen)     # how many of each row earlier files carried
-        kept = []
-        for r in body:
-            t = tuple(r)
-            if budget[t]:
-                budget[t] -= 1
-                n_dup += 1
-                continue
-            kept.append(r)
-        seen.update(tuple(r) for r in kept)
-        rows.extend(kept)
-    rows.sort(key=lambda r: r[0])
-    return rows, n_dup
 
 
 def _variant_map(census):
@@ -308,23 +191,22 @@ def _variant_map(census):
     return parent
 
 
-def parse(paths):
-    """Return (option_positions, stock_transactions, dividend_rows).
+def parse(through=None):
+    """Return (option_positions, stock_transactions, dividend_rows, live).
 
-    Option positions are open/close pairs matched FIFO per contract
-    (symbol, expiry, strike, right). Closes without a matching open (contract
-    opened before the statement window) are dropped. Dividend rows keep every
-    dividend-related cash flow (receipt, payment in lieu, withholding tax,
-    fee) tagged by kind.
+    `through` cuts the record at a report date (statements.read); None reads
+    all of it. Option positions are open/close pairs matched FIFO per contract
+    (symbol, expiry, strike, right), and `live` the contracts still open. Closes
+    without a matching open (contract opened before the record starts) are
+    dropped. Dividend rows keep every dividend-related cash flow (receipt,
+    payment in lieu, withholding tax, fee) tagged by kind.
 
-    Matching is by CONTRACT COUNT, not by row: a row can carry any number of
+    Matching is by CONTRACT COUNT, not by row: an order can carry any number of
     contracts (1 is the mode, but 2, 3, 6 and even 60 all occur), and an open
-    of six can be closed by two rows of three. Each emitted position therefore
-    carries `qty`, and its cash is prorated to that quantity. Ignoring the
+    of six can be closed by two orders of three. Each emitted position therefore
+    carries `qty`, and its commission is prorated to that quantity. Ignoring the
     count understates gross premium by 14% on the put leg and 30% on the call
     leg, which is enough to flip the calls/puts income ratio from 0.90 to 1.03.
-    Every option row's Amount reconciles to qty*price*100 + commission exactly
-    (1198 of 1198 rows), so the count is real and Amount is authoritative.
 
     Rows naming a symbol in EXCLUDED_LIST are dropped here, at the point of
     reading, rather than filtered downstream. That is the whole enforcement:
@@ -333,10 +215,8 @@ def parse(paths):
     together, so the open/close matching below never sees a half pair.
 
     Every symbol is folded onto its underlying before it is used as a key --
-    see `_variant_map` -- and the corpus itself is de-overlapped and put in
-    event order by `_read_rows`. Neither is cosmetic: without the first the
-    two legs of a renamed contract never meet, and without the second they
-    still do not, because the rename also moves the close in the file.
+    see `_variant_map`. Without it the two legs of a renamed contract never
+    meet. The record comes in time order, which the matching relies on.
     """
     opens = {}
     positions = []
@@ -346,127 +226,83 @@ def parse(paths):
     SYMBOLS_SEEN.clear()
     VARIANT_PARENT.clear()
 
-    rows, n_dup = _read_rows(paths)
+    record = statements.read(through)
     census = defaultdict(Counter)
-    for row in rows:
-        kind, sym = _row_symbol(row)
-        if sym:
+    for kind, syms in (("OPTION", (o.sym for o in record.options)),
+                       ("STOCK", (s.sym for s in record.shares)),
+                       ("DIVIDEND", (d.sym for d in record.dividends)),
+                       ("CORP", record.actions)):
+        for sym in syms:
             census[sym][kind] += 1
     VARIANT_PARENT.update(_variant_map(census))
     for sym, kinds in census.items():          # the census, folded on parents
         SYMBOLS_SEEN.setdefault(VARIANT_PARENT.get(sym, sym), Counter()).update(kinds)
 
-    for row in rows:
-        day, desc, ref = row[0], row[3].strip(), row[4]
-        if ref == "OPTION":
-            m = OPT_OPEN.match(desc)
-            if m:
-                sym = VARIANT_PARENT.get(m[2], m[2])
-                if _excluded(m[2], sym):
-                    continue
-                key = (sym, m[3], float(m[4]), m[5])
-                n = int(m[1])
-                opens.setdefault(key, []).append(dict(
-                    day=_trade_day(day), qty=n, px=float(m[6]),
-                    comm_per=float(m[7] or 0) / n))
-                continue
-            m = OPT_CLOSE.match(desc)
-            if m:
-                sym = VARIANT_PARENT.get(m[2], m[2])
-                if _excluded(m[2], sym):
-                    continue
-                key = (sym, m[3], float(m[4]), m[5])
-                pending = opens.get(key, [])
-                # Expiry/assignment posts +1 calendar day; a buy-back
-                # is a trade and posts +1 business day.
-                close_day = (_expiry_day(day) if m[6]
-                             else _trade_day(day))
-                close_px = float(m[7]) if m[7] else 0.0
-                close_comm_per = float(m[8] or 0) / int(m[1])
-                remaining = int(m[1])
-                while remaining > 0 and pending:
-                    o = pending[0]
-                    take = min(remaining, o["qty"])
-                    positions.append(dict(
-                        sym=sym, exp=_exp(m[3]), strike=float(m[4]),
-                        right=m[5], open=o["day"], close=close_day,
-                        qty=take, open_px=o["px"],
-                        comm=o["comm_per"] * take,
-                        close_comm=close_comm_per * take,
-                        how=m[6] or "closed", close_px=close_px))
-                    o["qty"] -= take
-                    remaining -= take
-                    if o["qty"] == 0:
-                        pending.pop(0)
-                continue
-            print("UNPARSED OPTION ROW:", desc, file=sys.stderr)
-        elif ref == "STOCK":
-            m = STOCK.match(desc)
-            if m:
-                sym = VARIANT_PARENT.get(m[3], m[3])
-                if _excluded(m[3], sym):
-                    continue
-                sign = 1 if m[1] == "+" else -1
-                assigned = m[4] == "assigned"
-                d_ev = _expiry_day(day) if assigned else _trade_day(day)
-                stock_tx.append((d_ev, sym, sign * int(m[2]),
-                                 float(m[5]), assigned))
-            else:
-                print("UNPARSED STOCK ROW:", desc, file=sys.stderr)
-        elif ref == "" and "dividend" in desc.lower():
-            m = DIV.match(desc)
-            if not m:
-                print("UNPARSED DIVIDEND ROW:", desc, file=sys.stderr)
-                continue
-            sym, rest = VARIANT_PARENT.get(m[1], m[1]), m[3]
-            if _excluded(m[1], sym):
-                continue
-            tax = DIV_TAX.search(rest)
-            per_share = DIV_PER_SHARE.search(rest)
-            divs.append(dict(
-                day=_d(day), sym=sym, amount=float(row[1]),
-                kind=("fee" if rest.endswith("FEE")
-                      else "tax" if tax else "recv"),
-                country=tax[1] if tax else None,
-                pil="in lieu" in rest.lower(),
-                per_share=float(per_share[1]) if per_share else None))
-        elif ref == "":
-            # Interest, fees and transfers name no security and are not ours to
-            # read. A row that names one in the universe is cash on a lot, and
-            # one this parser cannot read has to say so: dropped in silence, it
-            # leaves every figure a little wrong and nothing to notice it by.
-            m = DIV.match(desc)
-            if m and not {m[1], VARIANT_PARENT.get(m[1], m[1])} & EXCLUDED_LIST:
-                print("UNPARSED SECURITY ROW:", desc, file=sys.stderr)
-    live = [dict(sym=k[0], exp=_exp(k[1]), strike=k[2], right=k[3],
+    for o in record.options:
+        sym = VARIANT_PARENT.get(o.sym, o.sym)
+        if _excluded(o.sym, sym):
+            continue
+        key = (sym, o.exp, o.strike, o.right)
+        if o.qty < 0:
+            opens.setdefault(key, []).append(dict(
+                day=o.day, qty=-o.qty, px=o.px, comm_per=o.comm / -o.qty))
+            continue
+        pending = opens.get(key, [])
+        remaining = o.qty
+        while remaining > 0 and pending:
+            sold = pending[0]
+            take = min(remaining, sold["qty"])
+            positions.append(dict(
+                sym=sym, exp=o.exp, strike=o.strike, right=o.right,
+                open=sold["day"], close=o.day, qty=take, open_px=sold["px"],
+                comm=sold["comm_per"] * take, close_comm=o.comm / o.qty * take,
+                how=o.how or "closed", close_px=o.px))
+            sold["qty"] -= take
+            remaining -= take
+            if sold["qty"] == 0:
+                pending.pop(0)
+    for s in record.shares:
+        sym = VARIANT_PARENT.get(s.sym, s.sym)
+        if not _excluded(s.sym, sym):
+            stock_tx.append((s.day, sym, s.qty, s.px, s.assigned))
+    for d in record.dividends:
+        sym = VARIANT_PARENT.get(d.sym, d.sym)
+        if not _excluded(d.sym, sym):
+            divs.append(dict(day=d.day, sym=sym, amount=d.amount, kind=d.kind,
+                             country=d.country, pil=d.pil, per_share=d.per_share))
+    for sym, text in record.unread:
+        # Cash on a lot that nothing here counts has to say so: dropped in
+        # silence, it leaves every figure a little wrong and nothing to notice
+        # it by.
+        if not {sym, VARIANT_PARENT.get(sym, sym)} & EXCLUDED_LIST:
+            print("UNREAD SECURITY ROW:", text, file=sys.stderr)
+
+    live = [dict(sym=k[0], exp=k[1], strike=k[2], right=k[3],
                  open=o["day"], qty=o["qty"], open_px=o["px"],
                  comm=o["comm_per"] * o["qty"])
             for k, v in opens.items() for o in v if o["qty"]]
     still_open = sum(o["qty"] for o in live)
     n_contracts = sum(p["qty"] for p in positions)
-    print(f"parsed: {len(positions)} closed option positions "
-          f"({n_contracts} contracts; {still_open} contracts still open), "
-          f"{len(stock_tx)} stock transactions, "
+    print(f"the record through {record.last}: {len(positions)} closed option "
+          f"positions ({n_contracts} contracts; {still_open} contracts still "
+          f"open), {len(stock_tx)} stock transactions, "
           f"{len(divs)} dividend-related cash flows")
     print(f"        ({sum(EXCLUDED_SEEN.values())} rows in "
           f"{len(EXCLUDED_SEEN)} excluded symbols dropped at read; "
           f"see EXCLUDED_LIST)")
-    if n_dup:
-        print(f"        ({n_dup} rows dropped as re-exports of a row an "
-              f"earlier file already carried)")
     if VARIANT_PARENT:
         print("        (corporate-action renames folded onto the underlying: "
               + " ".join(f"{v}->{p}" for v, p in sorted(VARIANT_PARENT.items()))
               + ")")
-    _check_live(live, _d(max(r[0] for r in rows)) if rows else None)
+    _check_live(live, record.last)
     return positions, stock_tx, divs, live
 
 
 def _check_live(live, last_day):
-    """Warn about contracts left standing that the statements say are gone.
+    """Warn about contracts left standing that the record says are gone.
 
     A contract still in `live` at the end of the read has no close anywhere in
-    the corpus. If it expired BEFORE the last statement date, that is not a
+    the record. If it expired BEFORE the record's last day, that is not a
     live position — it is a lost close, and the open will be carried as a
     standing short for the rest of time. Today's cost is a misclassification;
     the expensive version is a ledger whose window ends before such an expiry,
@@ -482,34 +318,9 @@ def _check_live(live, last_day):
     for o in stale:
         print(f"STALE OPEN CONTRACT: {o['sym']} {o['exp']} {o['strike']:g}"
               f"{o['right']} x{o['qty']} opened {o['open']} — expired before "
-              f"the last statement date {last_day} and was never closed; its "
+              f"the record's last day, {last_day}, and was never closed; its "
               "close is probably keyed under a renamed symbol (TODO IV-6)",
               file=sys.stderr)
-
-
-def _d(s):
-    return datetime.strptime(s, "%Y-%m-%d").date()
-
-
-def _trade_day(s):
-    """Trade date behind a T+1 cash posting: the previous business day."""
-    d = _d(s) - timedelta(days=1)
-    while d.weekday() >= 5:          # posted Mon or Sat -> traded Friday
-        d -= timedelta(days=1)
-    return d
-
-
-def _expiry_day(s):
-    """Event date behind an expiry/assignment posting: one calendar day back.
-
-    Not a business-day shift: the OCC processes Friday expiries over the
-    weekend, so these rows are dated Saturday.
-    """
-    return _d(s) - timedelta(days=1)
-
-
-def _exp(s):
-    return datetime.strptime(s, "%d%b%y").date()
 
 
 def excluded_symbols():
@@ -566,9 +377,9 @@ def median(sorted_vals):
 
 
 def option_report(positions, excluded):
-    # Calendar days between trade and expiry, after the posting-date shift.
-    # The dominant pattern is Mon-open/Fri-close = 4d; a put sold the previous
-    # Friday for the same expiry is a true 7d weekly, hence the split at 6-8.
+    # Calendar days between trade and expiry. The dominant pattern is
+    # Mon-open/Fri-close = 4d; a put sold the previous Friday for the same
+    # expiry is a true 7d weekly, hence the split at 6-8.
     buckets = {"P": [(1, 5, "intraweek(<=5d)"), (6, 8, "weekly(7d)"),
                      (9, 14, "~2wk"), (15, 27, "2-4wk"), (28, 45, "monthly")],
                "C": [(1, 7, "<=1wk"), (8, 21, "1-3wk"),
@@ -852,12 +663,10 @@ def cluster_report(stock_tx, excluded):
 
 
 def main():
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB} "
-                 "(they are private and not in the repository)")
-    print("reading:", ", ".join(paths))
-    positions, stock_tx, divs, _live = parse(paths)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    statements.add_through(ap)
+    args = ap.parse_args()
+    positions, stock_tx, divs, _live = parse(args.through)
     excluded = excluded_symbols()
     universe_report(positions, stock_tx, excluded)
     option_report(positions, excluded)

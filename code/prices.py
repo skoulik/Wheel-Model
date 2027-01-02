@@ -1,6 +1,6 @@
-"""Daily price history for the names in the statements, cached locally.
+"""Daily price history for the names the live account trades, cached locally.
 
-The statements (see `analyze_statement.py`) are a *cash* ledger: they record
+The account's record (see `statements.py`) is a *cash* ledger: it records
 what was paid and received, never what anything was worth. That is enough for
 Track A and nothing else. Marking open inventory, reconstructing the depth
 x = ln(K_c/S) of a live lot, inverting an option premium for its implied
@@ -12,15 +12,15 @@ split and dividend events as JSON. Chosen after stooq — the original plan —
 put a JavaScript proof-of-work challenge in front of its CSV endpoint. No API
 key, no package: stdlib `urllib` only, so the project's stdlib-only guarantee
 survives. The endpoint is unofficial and could change; everything fetched is
-cached under `data/` (gitignored, like `statements/`) so that an analysis run
+cached under `data/` (gitignored) so that an analysis run
 is reproducible offline and a change upstream cannot silently move a published
 number. The cache refreshes itself when it falls behind the calendar -- see
-`is_stale()` -- so adding statements that run past the cached range fetches the
+`is_stale()` -- so a record that runs past the cached range fetches the
 missing days instead of quietly dropping those dates from the marks; and a
 day the source stops serving -- a delisted name's whole history, typically --
 stays in the cache rather than being erased by the refresh (see `merge()`).
 
-    python code/prices.py            # every symbol in statements/, plus the indices
+    python code/prices.py            # every symbol the account trades, plus the indices
     python code/prices.py ABT ACN    # just these
     python code/prices.py --refresh  # force, ignoring cache freshness
 
@@ -80,7 +80,7 @@ CHART_URL = ("https://query1.finance.yahoo.com/v8/finance/chart/{sym}"
              "?period1={p1}&period2={p2}&interval=1d&events=div%7Csplit")
 UA = {"User-Agent": "Mozilla/5.0"}
 
-# Five years of lookback before the earliest statement activity (2025-02), so
+# Five years of lookback before the record starts (2025-05), and some more, so
 # that the trailing 5-year range of the pre-registered `pct5y` feature is
 # defined on the first day of the window rather than growing into existence.
 HISTORY_START = date(2019, 1, 1)
@@ -96,7 +96,7 @@ HISTORY_START = date(2019, 1, 1)
 #         one of the three that is exogenous to the operator's style.
 #   NOBL  the S&P 500 Dividend Aristocrats -- equal-weighted, 25+ consecutive
 #         years of dividend increases. The style control: the account's own
-#         universe regresses on it at beta 0.95, R^2 0.89, against 0.57 / 0.47
+#         universe regresses on it at beta 0.95, R^2 0.86, against 0.49 / 0.29
 #         on SPY, so most of the account's gap to the S&P is *being a
 #         quality-dividend basket* rather than anything the operator did.
 #   RSP   the equal-weighted S&P 500. A diagnostic only, never quoted: NOBL is
@@ -250,11 +250,9 @@ class Series:
         close instead prices a premium received at ~10am against the 4pm mark
         — a look-ahead the entry never had.
 
-        The trade day itself is *inferred* (the statement posts an event a day
-        or more later, see `analyze_statement`), and the open is more exposed
-        to an off-by-one there than the close is, because overnight gaps are
-        where news lands. That error is occasional and unsigned; the bias it
-        replaces was systematic.
+        The trade day has to be right for this: an open a day out is further
+        from the trade than a close a day out, because overnight gaps are where
+        news lands. `statements.py` has it from the trade's own timestamp.
 
         Falls back to the close of the same day when no open is recorded, so a
         stale version-1 cache degrades to the old behaviour rather than
@@ -275,9 +273,9 @@ class Series:
 
         The *date* behind `open_on_or_before`'s price. A caller that needs
         both the spot an entry faced and the tenor from that entry to its
-        expiry must measure the two from the same session: the trade day is
-        inferred (see `analyze_statement`), and a day counted one out shifts
-        the spot and the tenor independently. Returns the same session
+        expiry must measure the two from the same session: a day without a
+        row falls back to an earlier one, and the spot and the tenor would
+        shift independently. Returns the same session
         `open_on_or_before` prices against, including its close fallback,
         because both search the days that carry a row.
         """
@@ -420,7 +418,7 @@ def is_stale(payload, today=None):
     """Should this cache entry be refetched?
 
     True when its last row predates the most recent plausible trading day.
-    Without this the cache is permanent: a statement extending past the cached
+    Without this the cache is permanent: a record extending past the cached
     range would find no price for its new dates, and the failure is quiet
     rather than loud — `close_on_or_before` searches back a week, finds
     nothing, returns None, and the affected lots drop out of the marks. The
@@ -578,28 +576,12 @@ def load_indices(refresh=False):
     return load_all(INDEX_SYMBOLS, refresh=refresh)
 
 
-def statement_symbols(pattern="statements/*.csv"):
-    """Every symbol appearing in an option or stock row of the statements.
-
-    Parsed with deliberately loose patterns rather than by importing
-    analyze_statement: this is the *superset* of names to fetch, including the
-    excluded and the legacy, and it should not inherit that module's filters.
-    """
-    opt = re.compile(r"^[+-]\d+ (\S+) \d{2}[A-Z]{3}\d{2} ")
-    stk = re.compile(r"^[+-]\d+ (\S+?)(?: \(assigned\))? price: ")
-    syms = set()
-    import csv
-    for path in sorted(glob.glob(pattern)):
-        with open(path, newline="") as f:
-            reader = csv.reader(f)
-            next(reader)
-            for row in reader:
-                if len(row) < 5 or row[4] not in ("OPTION", "STOCK"):
-                    continue
-                m = opt.match(row[3].strip()) or stk.match(row[3].strip())
-                if m:
-                    syms.add(m[1])
-    return sorted(syms)
+def statement_symbols():
+    """Every symbol the live account's record trades: the *superset* of names to
+    fetch, the excluded and the legacy included. Imported here so that naming
+    symbols on the command line needs no account."""
+    import statements
+    return statements.symbols()
 
 
 def main():
@@ -607,7 +589,7 @@ def main():
     refresh = "--refresh" in args
     named = [a for a in args if not a.startswith("-")]
     # A bare run refreshes the market references too, so the ladder and the
-    # regime classifier never run against a cache the statements extended past.
+    # regime classifier never run against a cache the record extended past.
     want = named or (statement_symbols() + list(INDEX_SYMBOLS))
     print(f"symbols: {len(want)}  cache: {CACHE_DIR}/"
           f"{'  (forced refresh)' if refresh else ''}")

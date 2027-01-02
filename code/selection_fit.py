@@ -37,15 +37,15 @@ mean reversion, and 29 lots in one bull market cannot carry it.
 Stdlib only. Run:  python code/selection_fit.py
 """
 
-import glob
+import argparse
 import random
-import sys
 from collections import defaultdict
 from datetime import timedelta
 from math import exp, isfinite, log, sqrt
 
 import prices
-from analyze_statement import STATEMENTS_GLOB, excluded_symbols, parse
+import statements
+from analyze_statement import excluded_symbols, parse
 from live_ledger import wheel_universe
 
 LOOKBACK_5Y = 1250        # trading days
@@ -266,10 +266,11 @@ def rank_test(sets, names, trials=2000, seed=11):
 
 
 def main():
-    paths = sorted(glob.glob(STATEMENTS_GLOB))
-    if not paths:
-        sys.exit(f"no statement files found at {STATEMENTS_GLOB}")
-    positions, stock_tx, divs, live = parse(paths)
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    statements.add_through(ap)
+    args = ap.parse_args()
+
+    positions, stock_tx, divs, live = parse(args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     px = prices.load_all(universe)

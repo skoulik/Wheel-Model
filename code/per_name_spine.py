@@ -38,8 +38,8 @@ still held, which is the shape any post-entry drift would have to reproduce.
 Run:  python code/per_name_spine.py            (from the repo root; ~5 min)
 """
 
+import argparse
 import contextlib
-import glob
 import io
 import random
 import sys
@@ -47,7 +47,8 @@ from collections import defaultdict
 from datetime import timedelta
 
 import prices
-from analyze_statement import (STATEMENTS_GLOB, build_lots, excluded_symbols,
+import statements
+from analyze_statement import (build_lots, excluded_symbols,
                                parse, units)
 from live_ledger import realized_vol, wheel_universe
 from model import (Config, census_weights, depth_census, expected_drop, occupation,
@@ -98,7 +99,11 @@ def quantile(xs, q):
 
 
 def main():
-    positions, stock_tx, _divs, _live = _quiet(parse, sorted(glob.glob(STATEMENTS_GLOB)))
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    statements.add_through(ap)
+    args = ap.parse_args()
+
+    positions, stock_tx, _divs, _live = _quiet(parse, args.through)
     excluded = excluded_symbols()
     universe = wheel_universe(positions, stock_tx, excluded)
     completed, open_lots = build_lots(stock_tx, excluded)
